@@ -5,12 +5,12 @@ import { PeriodicControls } from '../components/PeriodicControls'
 import { ReminderControls } from '../components/ReminderControls'
 import { TajweedGuide } from '../components/TajweedGuide'
 import { backupFileName, exportBackup, importBackup } from '../lib/backup'
-import { cloudAvailable } from '../lib/cloud'
+import { accountsShown } from '../lib/cloud'
 import { useQuran } from '../lib/context'
 import { mistakes } from '../lib/hifz'
 import { arabicDigits } from '../lib/quran'
 import { deleteAllTakes, recordingsUsage } from '../lib/recorder'
-import { back, navigate } from '../lib/router'
+import { back, navigate, useRoute } from '../lib/router'
 import { readerPrefs, settings, useStore, type Theme } from '../lib/store'
 import { widgetAvailable } from '../lib/widget'
 
@@ -25,6 +25,7 @@ export function SettingsScreen() {
   const q = useQuran()
   const s = useStore(settings)
   const prefs = useStore(readerPrefs)
+  const accounts = accountsShown(useRoute().params)
 
   return (
     <div className="screen">
@@ -35,7 +36,7 @@ export function SettingsScreen() {
         <h1 className="topbar-title">الإعدادات</h1>
       </header>
       <main className="content">
-        {cloudAvailable() && <Account />}
+        {accounts && <Account />}
 
         <section className="card settings-section">
           <h2>المظهر</h2>
@@ -99,7 +100,7 @@ export function SettingsScreen() {
           <h2>عن التطبيق</h2>
           <p>
             <strong>لَوْح</strong> مصحف مجاني بالكامل، بدون إعلانات، ولا يتتبّعك. كل ما تحفظه من علامات وإعدادات يبقى
-            على جهازك{cloudAvailable() ? '، إلا إن سجّلت الدخول: فعندها تُحفظ نسخة منه مع بريدك على خادم التطبيق، ويمكنك حذفها في أي وقت.' : ' فقط.'}
+            على جهازك{accounts ? '، إلا إن سجّلت الدخول: فعندها تُحفظ نسخة منه مع بريدك على خادم التطبيق، ويمكنك حذفها في أي وقت.' : ' فقط.'}
           </p>
           <h3>مصدر النص</h3>
           <p>

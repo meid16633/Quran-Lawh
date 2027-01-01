@@ -8,6 +8,22 @@ const KEY = import.meta.env.VITE_CLOUD_KEY ?? ''
 
 export const cloudAvailable = () => Boolean(URL_ && KEY)
 
+/** Turned on once signing in has been tried on real phones. Until then only the test link shows it. */
+const ACCOUNTS_OPEN: boolean = false
+const TESTER = 'lawh-test-accounts'
+
+/** Whether to offer signing in. Opening `#/settings?account=1` turns it on for that browser. */
+export function accountsShown(params?: URLSearchParams): boolean {
+  if (!cloudAvailable()) return false
+  if (ACCOUNTS_OPEN) return true
+  try {
+    if (params?.get('account') === '1') localStorage.setItem(TESTER, '1')
+    return localStorage.getItem(TESTER) === '1'
+  } catch {
+    return params?.get('account') === '1'
+  }
+}
+
 export interface Session {
   access: string
   refresh: string

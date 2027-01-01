@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useQuran } from '../lib/context'
-import { player, playerSettings, playerState } from '../lib/player'
+import { player, playerSettings, playerState, playlist } from '../lib/player'
 import { arabicDigits } from '../lib/quran'
-import { reciterById } from '../lib/reciters'
 import { useStore } from '../lib/store'
 import { Icon } from './Icon'
 import { PlayerSheet } from './PlayerSheet'
@@ -11,6 +10,7 @@ export function PlayerBar() {
   const q = useQuran()
   const state = useStore(playerState)
   const settings = useStore(playerSettings)
+  const list = useStore(playlist)
   const [open, setOpen] = useState(false)
   if (state.status === 'idle' || !state.pos) return open ? <PlayerSheet onClose={() => setOpen(false)} /> : null
 
@@ -23,7 +23,9 @@ export function PlayerBar() {
       ? 'تعذّر تحميل التلاوة – تأكد من الإنترنت'
       : state.status === 'waiting'
         ? 'دورك… ردّد الآية'
-        : `${reciterById(settings.reciter).name}${repeat}`
+        : `${player.currentReciter().name}${repeat}${
+            state.list !== null ? ` • القائمة ${arabicDigits(state.list + 1)}/${arabicDigits(list.length)}` : ''
+          }`
   const playing = state.status === 'playing' || state.status === 'loading' || state.status === 'waiting'
 
   return (

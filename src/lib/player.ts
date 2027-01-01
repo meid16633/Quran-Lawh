@@ -36,9 +36,20 @@ export interface PlayerState {
   status: Status
   pos: Position | null
   range: Range | null
+  /** The item of the playlist now playing, when the playlist is playing. */
+  list: number | null
 }
 
-export const playerState = createMemoryStore<PlayerState>({ status: 'idle', pos: null, range: null })
+export const playerState = createMemoryStore<PlayerState>({ status: 'idle', pos: null, range: null, list: null })
+
+/** A whole surah with a chosen reciter; the playlist plays them one after another. */
+export interface PlaylistItem {
+  /** Surah index, 0-based. */
+  surah: number
+  reciter: string
+}
+
+export const playlist = createStore<PlaylistItem[]>('lawh:playlist', [])
 
 /** The last ayah of the range playback should stop at, starting from ayah `i`. */
 export function rangeEnd(q: Quran, i: number, until: Until): number {
@@ -65,6 +76,8 @@ class Player {
   private loadToken = 0
   /** Play the range once, with no repeats and no pause after each ayah (to compare with a recording). */
   private once = false
+  /** The reciter of the playlist item now playing, instead of the chosen one. */
+  private listReciter: string | null = null
 
   private get state() {
     return playerState.get()
@@ -96,10 +109,31 @@ class Player {
   play(quran: Quran, from: number, to?: number, { once = false } = {}) {
     this.quran = quran
     this.once = once
+    this.listReciter = null
     const until = to ?? rangeEnd(quran, from, playerSettings.get().until)
     this.clearGap()
-    this.set({ range: { from, to: Math.max(from, until) } })
+    this.set({ range: { from, to: Math.max(from, until) }, list: null })
     this.load(startAt(from, quran))
+  }
+
+  /** Play the playlist from item `k`: each surah whole, with its own reciter, then the next. */
+  playList(quran: Quran, k = 0) {
+    const item = playlist.get()[k]
+    if (!item) return
+    this.quran = quran
+    this.once = false
+    this.listReciter = item.reciter
+    const from = quran.surahStarts[item.surah]
+    this.clearGap()
+    this.set({ range: { from, to: from + quran.surahs[item.surah].ayahs - 1 }, list: k })
+    // The same file may be loaded under another reciter, so load it afresh.
+    this.loadedUrl = null
+    this.load(startAt(from, quran))
+  }
+
+  /** The reciter heard now. */
+  currentReciter() {
+    return reciterById(this.listReciter ?? playerSettings.get().reciter)
   }
 
   toggle() {
@@ -122,7 +156,8 @@ class Player {
   stop() {
     this.clearGap()
     this.audio?.pause()
-    this.set({ status: 'idle', pos: null, range: null })
+    this.listReciter = null
+    this.set({ status: 'idle', pos: null, range: null, list: null })
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none'
   }
 
@@ -143,7 +178,7 @@ class Player {
 
   private url(pos: Position): string {
     const q = this.quran!
-    const reciter = reciterById(playerSettings.get().reciter)
+    const reciter = this.currentReciter()
     if (pos.basmala) return ayahUrl(reciter, 1, 1)
     return ayahUrl(reciter, q.surahOf(pos.i) + 1, q.ayahNo(pos.i))
   }
@@ -203,7 +238,9 @@ class Player {
     if (!pos) return
     const next = this.peek(pos)
     if (!next) {
-      this.stop()
+      const k = this.state.list
+      if (k !== null && this.quran && k + 1 < playlist.get().length) this.playList(this.quran, k + 1)
+      else this.stop()
       return
     }
     const gap = pos.basmala || this.once ? 0 : playerSettings.get().gap
@@ -235,7 +272,7 @@ class Player {
     const q = this.quran
     navigator.mediaSession.metadata = new MediaMetadata({
       title: `${q.surahs[q.surahOf(pos.i)].name} – آية ${q.ayahNo(pos.i)}`,
-      artist: reciterById(playerSettings.get().reciter).name,
+      artist: this.currentReciter().name,
       album: 'لوح',
     })
     navigator.mediaSession.playbackState = 'playing'

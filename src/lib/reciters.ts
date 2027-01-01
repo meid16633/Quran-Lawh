@@ -1,16 +1,38 @@
 import list from '../data/reciters.json'
+import { createStore } from './store'
+
+export type ReciterGroup = 'murattal' | 'mujawwad' | 'hadr' | 'muallim' | 'makki' | 'madani' | 'mutarjam'
 
 export interface Reciter {
   id: string
   name: string
   folder: string
   note?: string
+  groups: ReciterGroup[]
 }
 
-export const RECITERS: Reciter[] = list
+export const RECITERS: Reciter[] = list as Reciter[]
+
+/** The kinds of recitation, in the order they are offered. A reciter can be in more than one. */
+export const GROUPS: [ReciterGroup, string][] = [
+  ['murattal', 'مرتّل'],
+  ['mujawwad', 'مجوّد'],
+  ['hadr', 'حدر'],
+  ['muallim', 'تعليمي'],
+  ['makki', 'الحرم المكي'],
+  ['madani', 'الحرم النبوي'],
+  ['mutarjam', 'مترجم'],
+]
 
 export function reciterById(id: string): Reciter {
   return RECITERS.find((r) => r.id === id) ?? RECITERS[0]
+}
+
+/** Reciters marked with a star, shown first. */
+export const favoriteReciters = createStore<string[]>('lawh:reciter-favorites', [])
+
+export function toggleFavorite(id: string) {
+  favoriteReciters.set((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
 }
 
 const pad = (n: number) => String(n).padStart(3, '0')

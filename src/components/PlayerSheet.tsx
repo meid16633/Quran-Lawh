@@ -1,7 +1,7 @@
 import { type PlayerSettings, type Until, player, playerSettings } from '../lib/player'
-import { RECITERS } from '../lib/reciters'
 import { navigate } from '../lib/router'
 import { useStore } from '../lib/store'
+import { ReciterPicker } from './ReciterPicker'
 import { Choice, Sheet } from './Sheet'
 
 export function PlayerSheet({ onClose }: { onClose: () => void }) {
@@ -15,20 +15,17 @@ export function PlayerSheet({ onClose }: { onClose: () => void }) {
     <Sheet title="إعدادات التلاوة" onClose={onClose}>
       <div className="field">
         <div className="field-label">القارئ</div>
-        <div className="reciter-list">
-          {RECITERS.map((r) => (
-            <button
-              key={r.id}
-              className="reciter"
-              aria-pressed={s.reciter === r.id}
-              onClick={() => set({ reciter: r.id })}
-            >
-              <span>{r.name}</span>
-              {r.note && <small>{r.note}</small>}
-            </button>
-          ))}
-        </div>
+        <ReciterPicker value={s.reciter} onChange={(reciter) => set({ reciter })} />
       </div>
+      <button
+        className="button secondary"
+        onClick={() => {
+          onClose()
+          navigate('playlist')
+        }}
+      >
+        قائمة التشغيل: سور متتالية بقرّاء تختارهم
+      </button>
       <Choice<Until>
         label="التشغيل حتى"
         value={s.until}

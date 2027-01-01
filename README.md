@@ -17,6 +17,19 @@
 - Tap an ayah to listen from it, bookmark, copy or share it
 - Full-screen pages: the whole mushaf page fits the screen without scrolling, between a slim line with the surah and
   juz and a small plate with the hizb quarter and page number; a tap shows the controls
+- The surah's name at the top opens the index over the page: the surahs under the juz each begins in, the current one
+  marked and in view, and a search by name or number. Picking a far surah flips the pages to it
+- After a jump, a small copy of the page you came from waits at the side (a chip in the top line while reading): a tap
+  takes you back, and back again
+- Tools float over the page as translucent glass while it dims behind them: a khatma button with its progress ring, a
+  tools button, and a page bar with a line showing where the page is in the mushaf, marked at every juz
+- While listening with the tools hidden, the player shrinks beside the page number, with play and a repeat button
+  (once, three times, without end)
+- A slider on the side makes the Quran text larger by a ratio (up to 200%); at 100% the page is the printed page as
+  always, whole on the screen
+- Screens slide in and back, and sheets slide away when closed (or pulled down)
+- The surah bands, the basmala ornaments, the page-number medallion and the ruled page edge are our own SVG drawings,
+  made for this app (eight-pointed stars and plain rules, no images)
 - The 15 lines of the printed mushaf, each line with the same words (larger flowing text can be chosen in the settings)
 - Morning and evening adhkar with a counter for each, starting over every day
 - Light, paper and night themes; works offline

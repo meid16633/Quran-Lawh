@@ -1,6 +1,8 @@
 import { type RefObject, useLayoutEffect, useRef } from 'react'
 
 const SETTLE = 'transform 320ms cubic-bezier(0.22, 0.8, 0.3, 1)'
+/** A far jump: the pages in between fly past, quickly, whatever the distance. */
+const flight = (sheets: number) => `transform ${420 + sheets * 110}ms cubic-bezier(0.5, 0, 0.2, 1)`
 
 /**
  * Which page a released drag goes to: 1 next, -1 previous, 0 back to rest. Distances are positive to the right, which
@@ -41,23 +43,38 @@ export function usePageSwipe(track: RefObject<HTMLElement | null>, { page, pageC
     const t = getComputedStyle(track.current!).transform
     return t === 'none' ? 0 : new DOMMatrix(t).m41
   }
-  const place = (x: number, animate = false) => {
+  const place = (x: number, animate: boolean | string = false) => {
     const el = track.current!
-    el.style.transition = animate ? SETTLE : 'none'
+    el.style.transition = animate === true ? SETTLE : animate || 'none'
     el.style.transform = x === 0 && !animate ? '' : `translate3d(${x}px, 0, 0)`
   }
+  // Sheets to fly past on the next change of page, when it is a far jump (see flyTo).
+  const sheets = useRef(0)
 
   useLayoutEffect(() => {
     const step = page - last.current
     last.current = page
+    const flying = sheets.current
+    sheets.current = 0
     if (!step || !track.current) return
-    if (Math.abs(step) !== 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return place(0)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return place(0)
+    if (Math.abs(step) !== 1) {
+      if (!flying) return place(0)
+      // The page left behind waits beyond the sheets (the reader draws them), and everything slides in from there.
+      place(-Math.sign(step) * (flying + 1) * width())
+      void track.current.offsetWidth
+      return place(0, flight(flying))
+    }
     place(position() - step * width())
     void track.current.offsetWidth // start the slide from here
     place(0, true)
   }, [page])
 
   return {
+    /** The next change of page is a far jump with this many sheets flying past. */
+    flyTo(count: number) {
+      sheets.current = count
+    },
     /** True right after a drag, so that lifting the finger is not taken for a tap. */
     wasDragged: () => dragged.current,
     onTouchStart(e: React.TouchEvent) {

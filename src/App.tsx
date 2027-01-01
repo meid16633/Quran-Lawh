@@ -5,7 +5,7 @@ import { QuranContext } from './lib/context'
 import { khatma, wirdMark } from './lib/hifz'
 import { applyPeriodic, periodic, periodicAvailable } from './lib/periodic'
 import { loadQuran, type Quran } from './lib/quran'
-import { navigate, useRoute } from './lib/router'
+import { lastDirection, navigate, useRoute } from './lib/router'
 import { lastRead, settings, useStore } from './lib/store'
 import { startSync } from './lib/sync'
 import { checkForUpdate } from './lib/update'
@@ -164,9 +164,13 @@ export function App() {
     content = <Home />
   }
 
+  // Each screen slides in the way it was reached: a new one from the left (the reading direction), back from the right.
+  const slide = lastDirection()
   return (
     <QuranContext.Provider value={quran}>
-      {content}
+      <div key={screen ?? ''} className={'screen-host' + (slide === 'none' ? '' : ` slide-${slide}`)}>
+        {content}
+      </div>
       {celebrate && (
         <button className="celebrate-toast" onClick={() => navigate('achievements')}>
           🏆 {celebrate}

@@ -98,6 +98,34 @@ body {
 
 #root {
   height: 100%;
+  overflow-x: clip;
+}
+
+/* Screens slide in the way they were reached: forward from the left (Arabic reads right to left), back from the right. */
+.screen-host {
+  height: 100%;
+}
+
+.screen-host.slide-forward {
+  animation: screen-forward 0.34s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.screen-host.slide-back {
+  animation: screen-back 0.3s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+@keyframes screen-forward {
+  from {
+    transform: translateX(-32%);
+    opacity: 0;
+  }
+}
+
+@keyframes screen-back {
+  from {
+    transform: translateX(22%);
+    opacity: 0;
+  }
 }
 
 button {
@@ -468,14 +496,32 @@ button:disabled {
   position: relative;
 }
 
+/* ---- the bars over the page: floating glass that lets the page show through ---- */
+
+.reader {
+  --glass: color-mix(in srgb, var(--surface) 86%, transparent);
+  --glass-edge: color-mix(in srgb, var(--surface) 70%, var(--border));
+  --glass-shadow: 0 6px 22px rgba(0, 0, 0, 0.14), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+}
+
+.reader-bar,
+.bottom-stack.floating {
+  z-index: 20;
+}
+
 .reader-bar {
   position: absolute;
   inset-inline: 0;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(var(--safe-top) + 6px) 12px 6px;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.25, 1), opacity 0.22s ease;
 }
 
 .reader-bar.hidden {
-  transform: translateY(-100%);
+  transform: translateY(-110%);
   opacity: 0;
   pointer-events: none;
 }
@@ -485,6 +531,125 @@ button:disabled {
 .bottom-stack.docked {
   position: relative;
   flex: none;
+}
+
+.reader-bar.docked {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+}
+
+.glass-button,
+.glass-title,
+.pager,
+.mini-player,
+.font-slider,
+.return-card,
+.floating-bars .player-bar {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}
+
+.glass-button {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--text);
+  transition: transform 0.12s ease;
+}
+
+.glass-button:active,
+.glass-title:active {
+  transform: scale(0.94);
+}
+
+.glass-button.on {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 80%, transparent);
+}
+
+/* A tool in use (tajweed colours, the player) behind the tools button. */
+.glass-button.dot::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.glass-title {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 6px;
+  padding: 0 16px;
+  border-radius: 24px;
+  text-align: center;
+  transition: transform 0.12s ease;
+}
+
+.glass-title-name {
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.glass-title .reader-meta {
+  grid-row: 2;
+  line-height: 1.2;
+}
+
+.glass-title svg {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  color: var(--muted);
+}
+
+.khatma-ring {
+  position: absolute;
+  inset: 2px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 2.4;
+  stroke: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.khatma-ring .done {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+/* The page dims behind the tools. */
+.page-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.22), transparent 22%, transparent 74%, rgba(0, 0, 0, 0.26)),
+    rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.page-dim.on {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .reader-title {
@@ -600,7 +765,13 @@ button:disabled {
 }
 
 .page-foot {
-  height: 24px;
+  height: 30px;
+  gap: 10px;
+}
+
+/* Room for the small player beside the page number. */
+.mushaf-page.roomy-foot .page-foot {
+  height: 44px;
 }
 
 .page-foot.left {
@@ -610,13 +781,47 @@ button:disabled {
 .page-plate {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 20px;
-  padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--gold) 9%, transparent);
+  gap: 6px;
   font-size: 11px;
+}
+
+.page-foot.left .page-plate {
+  flex-direction: row-reverse;
+}
+
+/* The page number in its eight-pointed medallion. */
+.page-medallion {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-medallion svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, var(--gold) 10%, var(--bg));
+  stroke: color-mix(in srgb, var(--gold) 80%, transparent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.page-medallion svg circle {
+  fill: none;
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+
+.page-medallion b {
+  position: relative;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .page-hizb {
@@ -630,10 +835,35 @@ button:disabled {
 }
 
 .page-body {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   overflow: hidden;
+  margin-inline: 6px;
+}
+
+/* The ruled edge of the page, as printed mushafs frame their text: a fine double line. */
+.page-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 2px var(--bg),
+    inset 0 0 0 2.6px color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+.page-body.overflowing::before {
+  position: sticky;
+  inset: auto;
+  flex: none;
+  width: 0;
+  border: 0;
+  box-shadow: none;
 }
 
 /* Only when the whole page cannot fit at a readable size (see lib/fit.ts). */
@@ -653,7 +883,7 @@ button:disabled {
 /* The lines of the printed mushaf; sizes and word spacing come from lib/fit.ts. */
 .page.printed {
   height: 100%;
-  padding: 0 12px;
+  padding: 3px 9px;
   display: flex;
   flex-direction: column;
 }
@@ -755,32 +985,87 @@ button:disabled {
   margin-top: 0;
 }
 
+/* The surah's band: two pointed ends around a stretch of double rules (drawn in MushafPage's SurahFrame). */
 .surah-frame {
+  display: flex;
+  align-items: stretch;
+  height: calc(var(--quran-size) * 2.2);
+  color: var(--gold);
+}
+
+.surah-frame svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.surah-frame .fill {
+  fill: color-mix(in srgb, var(--gold) 11%, var(--surface));
+  stroke: none;
+}
+
+.surah-frame-end {
+  flex: none;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 60 / 100;
+  margin-inline: -1px;
+}
+
+/* The right-hand end points right; the left one is its mirror image. */
+.surah-frame-end.flip {
+  transform: scaleX(-1);
+}
+
+.surah-frame-end .star {
+  stroke-width: 1.4;
+  fill: color-mix(in srgb, var(--gold) 22%, var(--surface));
+}
+
+.surah-frame-end .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.surah-frame-mid {
+  position: relative;
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 14px;
-  border: 2px solid var(--gold);
-  border-radius: 14px;
-  background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 70%),
-    var(--surface);
-  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in srgb, var(--gold) 55%, transparent);
+  gap: 6px;
+  padding-inline: 2px;
+}
+
+.surah-frame-band {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.surah-frame-band path {
+  stroke-width: 1.2;
 }
 
 .surah-frame-name {
-  font-size: calc(var(--quran-size) * 1.15);
-  line-height: 1.7;
+  position: relative;
+  font-size: calc(var(--quran-size) * 1.12);
+  line-height: 1;
   color: var(--text);
+  white-space: nowrap;
 }
 
 .surah-frame-side {
+  position: relative;
+  flex: 1;
   font-family: var(--ui-font);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 11px;
+  line-height: 1.2;
   color: var(--muted);
-  min-width: 52px;
+  white-space: nowrap;
 }
 
 .surah-frame-side:last-child {
@@ -791,6 +1076,36 @@ button:disabled {
   margin: 10px 0 2px;
   font-size: var(--quran-size);
   line-height: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+}
+
+.basmala-text {
+  white-space: nowrap;
+}
+
+/* The small ornaments either side of the basmala. */
+.flourish {
+  flex: none;
+  width: 1.6em;
+  height: 0.5em;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.flourish .leaf,
+.flourish circle {
+  fill: var(--gold);
+  stroke: none;
+}
+
+.flourish.flip {
+  transform: scaleX(-1);
 }
 
 .bottom-stack {
@@ -802,27 +1117,83 @@ button:disabled {
   flex-direction: column;
 }
 
-.pager {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 12px calc(var(--safe-bottom) + 6px);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-top: 1px solid var(--border);
-  transition: transform 0.2s ease, opacity 0.2s ease;
+/* Only what is showing in it can be touched: the page stays tappable under the hidden bars. */
+.bottom-stack.floating {
+  pointer-events: none;
 }
 
-.pager.hidden {
-  transform: translateY(100%);
+.bottom-stack.floating > * {
+  pointer-events: auto;
+}
+
+/* The player and the page bar float above the bottom edge, apart from it. */
+.floating-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px calc(var(--safe-bottom) + 8px);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.25, 1), opacity 0.22s ease;
+}
+
+.floating-bars.hidden {
+  transform: translateY(110%);
   opacity: 0;
   pointer-events: none;
 }
 
+.floating-bars .player-bar {
+  border-radius: 22px;
+  padding: 6px;
+}
+
+.floating-bars .player-bar:last-child {
+  padding-bottom: 6px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 6px;
+  border-radius: 28px;
+}
+
+.pager-mid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
 .pager-label {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text);
+}
+
+/* Where the page is in the whole mushaf, with a fine mark for each juz. */
+.position-line {
+  position: relative;
+  width: min(220px, 100%);
+  height: 4px;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(
+      to left,
+      transparent 0 calc(100% / 30 - 1px),
+      color-mix(in srgb, var(--muted) 40%, transparent) calc(100% / 30 - 1px) calc(100% / 30)
+    ),
+    color-mix(in srgb, var(--muted) 18%, transparent);
+  overflow: hidden;
+}
+
+.position-line i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .sheet {
@@ -831,13 +1202,18 @@ button:disabled {
   border-top: 1px solid var(--border);
   border-radius: 18px 18px 0 0;
   box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
-  animation: sheet-in 0.18s ease-out;
+  animation: sheet-in 0.3s cubic-bezier(0.2, 0.85, 0.25, 1);
 }
 
 @keyframes sheet-in {
   from {
     transform: translateY(100%);
   }
+}
+
+.sheet.closing {
+  animation: sheet-out 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
 }
 
 .sheet-title {
@@ -1070,15 +1446,51 @@ button:disabled {
   flex-direction: column;
   background: var(--surface);
   border-radius: 20px 20px 0 0;
-  animation: sheet-in 0.2s ease-out;
+  animation: sheet-in 0.32s cubic-bezier(0.2, 0.85, 0.25, 1);
 }
 
 .modal-head {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px 4px 8px;
+  padding: 14px 12px 4px 8px;
   padding-inline-start: 18px;
+  touch-action: none;
+}
+
+/* The handle that says the sheet can be pulled down. */
+.grabber {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 38px;
+  height: 5px;
+  margin-left: -19px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--muted) 35%, transparent);
+}
+
+/* Sheets slide away and the dimming fades when they close (see useClosing). */
+.backdrop.closing {
+  animation: fade-out 0.22s ease-in forwards;
+  pointer-events: none;
+}
+
+.backdrop.closing .modal-sheet {
+  animation: sheet-out 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
 }
 
 .modal-head h2 {
@@ -2642,4 +3054,461 @@ select.input {
 
 .dhikr {
   scroll-margin-top: calc(var(--safe-top) + 126px);
+}
+
+/* Text made larger with the side slider: it flows and the page scrolls (see MushafPage's scale). */
+.page.scaled {
+  --quran-size: calc(min(100vw, 720px) / 18 * var(--scale, 1));
+  --leading: 2.05;
+  padding: 12px 14px 24px;
+  margin: 0 auto;
+}
+
+/* ---------- reading screen, phase 1: index, way back, small player, text size ---------- */
+
+/* The surah's name at the top of the page opens the index. */
+.page-surah-name {
+  font-size: 21px;
+  line-height: 1;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  border-radius: 8px;
+  color: inherit;
+}
+
+.page-surah-name:active {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+/* The player made small beside the page number, faded so the page comes first. */
+.mini-player {
+  position: absolute;
+  z-index: 12;
+  bottom: calc(max(8px, var(--safe-bottom) - 14px) + 5px);
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 3px;
+  border-radius: 17px;
+  opacity: 0.82;
+  animation: mini-in 0.35s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.mini-player.left {
+  left: 14px;
+}
+
+.mini-player.right {
+  right: 14px;
+}
+
+@keyframes mini-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.mini-button {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.mini-button.play {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.mini-button.repeat.on {
+  color: var(--accent);
+}
+
+.mini-button.repeat b {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+}
+
+.mini-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The way back to the page the reader came from: a small chip in the page's top line while reading, the page
+   itself shown small at the side when the tools are out. */
+.return-thumb {
+  position: absolute;
+  z-index: 18;
+  top: calc(var(--safe-top) + 1px);
+  left: 50%;
+  transform: translateX(-50%);
+  animation: chip-in 0.35s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
+.return-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+
+.return-thumb:not(.open) .return-card {
+  height: 28px;
+  justify-content: center;
+  padding: 0 10px 0 8px;
+  border-radius: 14px;
+  opacity: 0.9;
+}
+
+.return-thumb.open {
+  top: 44%;
+  left: auto;
+  right: 0;
+  transform: translateY(-50%);
+  animation: thumb-in 0.35s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+@keyframes thumb-in {
+  from {
+    transform: translate(100%, -50%);
+  }
+}
+
+.return-thumb.open .return-card {
+  padding: 8px;
+  border-right: 0;
+  border-radius: 16px 0 0 16px;
+}
+
+/* The page itself, drawn at full size and shrunk: 0.2 of the screen. */
+.return-mini {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 176px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.return-mini-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 440px;
+  height: 880px;
+  transform: scale(0.2);
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.return-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  writing-mode: horizontal-tb;
+}
+
+.return-thumb:not(.open) .return-label {
+  font-size: 12px;
+}
+
+.return-dismiss {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* The text-size slider on the side of the page. */
+.font-slider {
+  position: absolute;
+  z-index: 18;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 44px;
+  padding: 10px 0;
+  border-radius: 22px;
+  animation: slider-in 0.3s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+@keyframes slider-in {
+  from {
+    opacity: 0;
+    transform: translate(-60%, -50%);
+  }
+}
+
+.font-slider-big {
+  color: var(--muted);
+  line-height: 0;
+}
+
+.font-slider-track {
+  position: relative;
+  width: 44px;
+  height: 180px;
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.font-slider-track::before,
+.font-slider-fill {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+}
+
+.font-slider-track::before {
+  top: 0;
+  background: color-mix(in srgb, var(--muted) 25%, transparent);
+}
+
+.font-slider-fill {
+  background: var(--accent);
+}
+
+.font-slider-thumb {
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: 0 0 -11px -11px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--border);
+  transition: transform 0.15s ease;
+}
+
+.font-slider.dragging .font-slider-thumb {
+  transform: scale(1.2);
+}
+
+.font-slider-value {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 2px 4px;
+}
+
+/* A blank sheet flying past on a far jump. */
+.mushaf-page.ghost .page-body {
+  flex: 1;
+}
+
+.ghost-lines {
+  flex: 1;
+  margin: 16px 18px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(100% / 15 - 10px),
+    color-mix(in srgb, var(--text) 9%, transparent) calc(100% / 15 - 10px) calc(100% / 15 - 4px),
+    transparent calc(100% / 15 - 4px) calc(100% / 15)
+  );
+}
+
+/* While the pages fly past, the page bar and tools wait. */
+.page-view.flying {
+  pointer-events: none;
+}
+
+/* The reading tools. */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.tool-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 4px 12px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.tool-tile.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tool-tile:active {
+  transform: scale(0.96);
+}
+
+/* ---- the index of surahs over the page ---- */
+
+.index-sheet {
+  height: 92vh;
+  max-height: 92vh;
+  overflow: hidden;
+}
+
+.index-head {
+  --shrink: 0;
+  flex: none;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) calc(var(--shrink) * 100%), transparent);
+}
+
+.index-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding-top: 8px;
+  touch-action: none;
+}
+
+.index-bar .icon-button {
+  position: absolute;
+  left: -8px;
+  top: 8px;
+}
+
+/* The small title takes over as the large one scrolls away. */
+.index-small-title {
+  font-size: 16px;
+  font-weight: 700;
+  opacity: var(--shrink);
+  transform: translateY(calc((1 - var(--shrink)) * 6px));
+}
+
+.index-large-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+  height: calc((1 - var(--shrink)) * 44px);
+  opacity: calc(1 - var(--shrink) * 1.4);
+  transform: scale(calc(1 - var(--shrink) * 0.2));
+  transform-origin: right center;
+  overflow: hidden;
+}
+
+.index-search {
+  width: 100%;
+  margin-top: calc(6px + (1 - var(--shrink)) * 4px);
+}
+
+.index-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 12px calc(var(--safe-bottom) + 16px);
+}
+
+.index-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.juz-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 8px 6px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.juz-head.here {
+  color: var(--accent);
+}
+
+.juz-continues {
+  padding: 2px 10px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.index-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 14px;
+}
+
+.index-row:active {
+  background: var(--surface-2);
+}
+
+.index-row.here {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.index-row.here .badge {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.here-mark {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
 }

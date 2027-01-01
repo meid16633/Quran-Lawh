@@ -118,6 +118,8 @@ export interface ReaderPrefs {
   tajweedGuideSeen: boolean
   /** The reader was told once that a tap shows the hidden bars. */
   tapHintSeen: boolean
+  /** Size of the Quran text from the side slider: 1 is the whole printed page on screen, up to 2 for larger text. */
+  scale: number
 }
 
 export const readerPrefs = createStore<ReaderPrefs>('lawh:reader', {
@@ -128,6 +130,7 @@ export const readerPrefs = createStore<ReaderPrefs>('lawh:reader', {
   tajweed: false,
   tajweedGuideSeen: false,
   tapHintSeen: false,
+  scale: 1,
 })
 
 export const settings = createStore<Settings>('lawh:settings', { theme: 'auto' })
@@ -139,3 +142,6 @@ export function toggleBookmark(i: number) {
     list.some((b) => b.i === i) ? list.filter((b) => b.i !== i) : [{ i, at: Date.now() }, ...list],
   )
 }
+
+/** The page the reader came from by a far jump (the index, a search), offered as a way back; kept for this visit. */
+export const returnTrail = createMemoryStore<{ page: number; turns: number } | null>(null)

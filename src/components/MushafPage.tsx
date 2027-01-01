@@ -1,4 +1,4 @@
-import { Fragment, type MouseEvent, type ReactNode, memo, useRef } from 'react'
+import { type CSSProperties, Fragment, type MouseEvent, type ReactNode, memo, useRef } from 'react'
 import { useQuran } from '../lib/context'
 import { useFitLines, useFitPage } from '../lib/fit'
 import { type Mistake, setWirdMark, type WirdMark } from '../lib/hifz'
@@ -15,6 +15,8 @@ export interface PageActions {
   onWord: (key: string) => boolean
   onToast: (msg: string) => void
   onWirdDone: () => void
+  /** The surah's name at the top of the page opens the index. */
+  onIndex?: () => void
 }
 
 interface Props {
@@ -36,6 +38,12 @@ interface Props {
   revealed: Set<string>
   marks: Set<string>
   actions: PageActions | null
+  /** Font scale chosen with the side slider: 1 keeps the whole page on screen, more makes the text larger and scroll. */
+  scale?: number
+  /** Leaves room in the footer for the small player beside the page number. */
+  roomyFoot?: boolean
+  /** A copy shown small (the way back to an earlier page): nothing on it can be touched. */
+  mini?: boolean
 }
 
 export const MushafPage = memo(function MushafPage(p: Props) {
@@ -45,10 +53,12 @@ export const MushafPage = memo(function MushafPage(p: Props) {
   const bodyRef = useRef<HTMLDivElement>(null)
   const pageRef = useRef<HTMLElement>(null)
   const marked = mark?.page === page
+  const scale = p.scale ?? 1
+  const scaled = scale > 1
 
   const content = [page, p.tajweed ? 't' : '', p.wirdEnds ? 'w' : ''].join('/')
-  useFitPage(bodyRef, pageRef, `${content}/${marked ? mark.ayah : ''}`, !p.printed)
-  useFitLines(bodyRef, pageRef, content, p.printed)
+  useFitPage(bodyRef, pageRef, `${content}/${marked ? mark.ayah : ''}`, !p.printed && !scaled)
+  useFitLines(bodyRef, pageRef, content, p.printed && !scaled)
 
   /** An ayah, or the part of it on one line. */
   const ayah = (i: number, all: string[], start = 0, end = all.length) => {
@@ -134,7 +144,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
           <div key={`h${s}`} className="surah-opening">
             <SurahFrame surah={s} />
             {/* Al-Fatiha's first ayah is the basmala itself; At-Tawbah has none. */}
-            {s !== 0 && s !== 8 && <p className="basmala quran-font">{q.text[0]}</p>}
+            {s !== 0 && s !== 8 && <Basmala text={q.text[0]} block />}
           </div>,
         )
       }
@@ -153,7 +163,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
             {line.kind === 'surah' ? (
               <SurahFrame surah={line.surah} />
             ) : line.kind === 'basmala' ? (
-              <span className="basmala quran-font">{q.text[0]}</span>
+              <Basmala text={q.text[0]} />
             ) : (
               <span className="mline-text" data-middle={line.middle || undefined}>
                 {line.pieces.map((x, n) => (
@@ -175,12 +185,23 @@ export const MushafPage = memo(function MushafPage(p: Props) {
 
   return (
     <section
-      className={'mushaf-page' + (p.offset === 0 ? ' current' : '')}
+      className={'mushaf-page' + (p.offset === 0 && !p.mini ? ' current' : '') + (p.roomyFoot ? ' roomy-foot' : '')}
       style={{ transform: `translateX(calc(${-p.offset} * (100% + var(--page-gap))))` }}
-      inert={p.offset !== 0}
+      inert={p.offset !== 0 || p.mini}
     >
       <header className="page-head">
-        <span className="page-surah quran-font">{q.surahs[q.surahOf(first)].name}</span>
+        <span className="page-surah">
+          <button
+            className="page-surah-name quran-font"
+            aria-label="فهرس السور"
+            onClick={(e) => {
+              e.stopPropagation()
+              actions?.onIndex?.()
+            }}
+          >
+            {q.surahs[q.surahOf(first)].name}
+          </button>
+        </span>
         <Icon name="tune" size={16} />
         <span className="page-juz">
           الجزء {arabicDigits(q.juzOf(first))}
@@ -199,9 +220,13 @@ export const MushafPage = memo(function MushafPage(p: Props) {
           </button>
         </span>
       </header>
-      <div className="page-body" ref={bodyRef}>
-        <article className={'page' + (p.printed ? ' printed' : '')} ref={pageRef}>
-          {p.printed ? printed() : flowing()}
+      <div className={'page-body' + (scaled ? ' overflowing scaled' : '')} ref={bodyRef}>
+        <article
+          className={'page' + (p.printed && !scaled ? ' printed' : '') + (scaled ? ' scaled' : '')}
+          style={scaled ? ({ '--scale': scale } as CSSProperties) : undefined}
+          ref={pageRef}
+        >
+          {p.printed && !scaled ? printed() : flowing()}
           {p.wirdEnds && (
             <button
               className="button wide wird-done"
@@ -218,21 +243,95 @@ export const MushafPage = memo(function MushafPage(p: Props) {
       {/* On the outer edge, as in a printed mushaf: right-hand pages have odd numbers. */}
       <footer className={'page-foot' + (page % 2 ? '' : ' left')}>
         <span className="page-plate">
+          <PageMedallion page={page} />
           <span className={'page-hizb' + (quarterStarts ? ' starts' : '')}>{hizbLabel(quarter)}</span>
-          <b>{arabicDigits(page)}</b>
         </span>
       </footer>
     </section>
   )
 })
 
+/**
+ * The band at the head of a surah: a cartouche with pointed ends and a small eight-pointed star in each, drawn in
+ * three parts so that the ends keep their shape however wide the line is.
+ */
 function SurahFrame({ surah }: { surah: number }) {
   const s = useQuran().surahs[surah]
   return (
     <div className="surah-frame">
-      <span className="surah-frame-side">{s.meccan ? 'مكية' : 'مدنية'}</span>
-      <span className="surah-frame-name quran-font">{s.name}</span>
-      <span className="surah-frame-side">{arabicDigits(s.ayahs)} آية</span>
+      <FrameEnd />
+      <div className="surah-frame-mid">
+        <svg className="surah-frame-band" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="0" y="16" width="100" height="68" className="fill" />
+          <path d="M0 8H100M0 16H100M0 84H100M0 92H100" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <span className="surah-frame-side">{s.meccan ? 'مكية' : 'مدنية'}</span>
+        <span className="surah-frame-name quran-font">{s.name}</span>
+        <span className="surah-frame-side">{arabicDigits(s.ayahs)} آية</span>
+      </div>
+      <FrameEnd flip />
     </div>
+  )
+}
+
+/** Eight-pointed star (two squares, one turned) around (cx, cy). */
+function star(cx: number, cy: number, r: number): string {
+  const pts = (turn: number) =>
+    [0, 1, 2, 3].map((k) => {
+      const a = turn + (k * Math.PI) / 2
+      return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`
+    })
+  const square = (turn: number) => `M${pts(turn).join('L')}Z`
+  return square(0) + square(Math.PI / 4)
+}
+
+const FRAME_STAR = star(25, 50, 12)
+const FRAME_DOT = star(25, 50, 4.5)
+
+function FrameEnd({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg className={'surah-frame-end' + (flip ? ' flip' : '')} viewBox="0 0 60 100" aria-hidden="true">
+      <path className="fill" d="M0 16H26L48 50L26 84H0Z" />
+      <path d="M0 8H30L58 50L30 92H0M0 16H26L48 50L26 84H0" />
+      <path className="star" d={FRAME_STAR} />
+      <path className="dot" d={FRAME_DOT} />
+    </svg>
+  )
+}
+
+/** The basmala between two small ornaments. */
+function Basmala({ text, block = false }: { text: string; block?: boolean }) {
+  const Tag = block ? 'p' : 'span'
+  return (
+    <Tag className="basmala quran-font">
+      <Flourish />
+      <span className="basmala-text">{text}</span>
+      <Flourish flip />
+    </Tag>
+  )
+}
+
+function Flourish({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg className={'flourish' + (flip ? ' flip' : '')} viewBox="0 0 40 12" aria-hidden="true">
+      <path d="M2 6H26" />
+      <path className="leaf" d="M26 6L31 2.5L36 6L31 9.5Z" />
+      <circle cx="38.5" cy="6" r="1.4" />
+    </svg>
+  )
+}
+
+const MEDALLION = star(20, 20, 17)
+
+/** The page number in an eight-pointed medallion. */
+function PageMedallion({ page }: { page: number }) {
+  return (
+    <span className="page-medallion">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d={MEDALLION} />
+        <circle cx="20" cy="20" r="11.5" />
+      </svg>
+      <b>{arabicDigits(page)}</b>
+    </span>
   )
 }

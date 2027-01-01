@@ -1,6 +1,6 @@
 import { arabicDigits } from './quran'
 
-interface Forms {
+export interface Forms {
   one: string
   two: string
   /** 3–10 */

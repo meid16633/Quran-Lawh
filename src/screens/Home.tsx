@@ -4,6 +4,7 @@ import { UpdateCard } from '../components/UpdateCard'
 import { ShareImage } from '../components/ShareImage'
 import { TabLayout } from '../components/TabLayout'
 import { TopBar } from '../components/TopBar'
+import { adhkarState, doneToday, listFor, whenNow } from '../lib/adhkar'
 import { useQuran } from '../lib/context'
 import { count, pagesWord } from '../lib/arabic'
 import { ayahOfTheDay } from '../lib/daily'
@@ -53,6 +54,7 @@ export function Home() {
         <UpdateCard />
         <ContinueCard />
         <TodayCards />
+        <AdhkarCard />
         <DailyAyah />
         <GoToPage />
 
@@ -110,6 +112,26 @@ function TodayCards() {
         </span>
       </button>
     </div>
+  )
+}
+
+/** The adhkar of this time of day. */
+function AdhkarCard() {
+  const state = useStore(adhkarState)
+  const when = whenNow()
+  const total = listFor(when).length
+  const done = doneToday(state, when)
+  return (
+    <button className="card adhkar-link" onClick={() => navigate('adhkar')}>
+      <Icon name={when === 'morning' ? 'sun' : 'moon'} />
+      <span className="row-main">
+        <span className="mini-title">{when === 'morning' ? 'أذكار الصباح' : 'أذكار المساء'}</span>
+        <span className="mini-sub">
+          {done === total ? 'أتممتها، تقبل الله ✓' : done ? `${arabicDigits(done)} من ${arabicDigits(total)}` : 'بعدّاد لكل ذكر'}
+        </span>
+      </span>
+      <Icon name="chevronLeft" size={18} />
+    </button>
   )
 }
 

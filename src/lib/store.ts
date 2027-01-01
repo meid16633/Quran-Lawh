@@ -110,6 +110,8 @@ export interface ReaderPrefs {
   /** Mode to return to when memorization is switched back on. */
   lastHifz: Exclude<HifzMode, 'off'>
   showMistakes: boolean
+  /** Pages with the lines of the printed mushaf, instead of larger flowing text. */
+  printed: boolean
   /** Colour the tajweed rules in the mushaf. */
   tajweed: boolean
   /** The colour guide was shown once, when tajweed colours were first switched on. */
@@ -122,6 +124,7 @@ export const readerPrefs = createStore<ReaderPrefs>('lawh:reader', {
   hifz: 'off',
   lastHifz: 'hide',
   showMistakes: true,
+  printed: true,
   tajweed: false,
   tajweedGuideSeen: false,
   tapHintSeen: false,

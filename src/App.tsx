@@ -11,6 +11,7 @@ import { startSync } from './lib/sync'
 import { checkForUpdate } from './lib/update'
 import { syncWidget, widgetAvailable } from './lib/widget'
 import { Achievements } from './screens/Achievements'
+import { Adhkar } from './screens/Adhkar'
 import { Downloads } from './screens/Downloads'
 import { Hifz } from './screens/Hifz'
 import { Home } from './screens/Home'
@@ -147,6 +148,8 @@ export function App() {
     content = <Hifz done={route.params.get('done') === '1'} />
   } else if (screen === 'achievements') {
     content = <Achievements />
+  } else if (screen === 'adhkar') {
+    content = <Adhkar />
   } else if (screen === 'downloads') {
     content = <Downloads />
   } else if (screen === 'quiz') {

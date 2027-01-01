@@ -20,6 +20,30 @@ export interface QuranData {
   sajdas: number[]
 }
 
+/** Where the lines of the printed mushaf break (public/data/lines.json, built by scripts/build-lines.mjs). */
+export interface LineData {
+  /** Per ayah: the line it starts on, then the index of the first word of each further line. */
+  ayahs: number[][]
+  /** Per page: [line, 0-based surah, 1 for the basmala or 0 for the surah name]. */
+  heads: Record<string, [number, number, 0 | 1][]>
+  /** [page, line] of the short lines set in the middle. */
+  middle: [number, number][]
+}
+
+/** Part of an ayah on one line: words [from, to). */
+export interface Piece {
+  ayah: number
+  from: number
+  to: number
+  /** The ayah ends here, with its number. */
+  end: boolean
+}
+
+export type Line =
+  | { kind: 'surah'; surah: number }
+  | { kind: 'basmala'; surah: number }
+  | { kind: 'text'; pieces: Piece[]; middle: boolean }
+
 /** Index of the last element of a sorted array that is <= value. */
 function floorIndex(sorted: number[], value: number): number {
   let lo = 0
@@ -39,7 +63,10 @@ export class Quran {
   readonly surahStarts: number[]
   readonly pageCount: number
 
-  constructor(private readonly data: QuranData) {
+  constructor(
+    private readonly data: QuranData,
+    private readonly lineData: LineData | null = null,
+  ) {
     this.surahs = data.surahs
     this.text = data.text
     this.plain = data.plain
@@ -102,6 +129,38 @@ export class Quran {
     return [first, end]
   }
 
+  get hasLines(): boolean {
+    return this.lineData !== null
+  }
+
+  /** The lines of a page as printed: 15, or 8 on the first two pages. */
+  lines(page: number): Line[] {
+    const d = this.lineData!
+    const out: Line[] = []
+    for (const [line, surah, basmala] of d.heads[page] ?? []) out[line - 1] = { kind: basmala ? 'basmala' : 'surah', surah }
+    const [first, end] = this.pageRange(page)
+    for (let i = first; i < end; i++) {
+      const [start, ...breaks] = d.ayahs[i]
+      const count = this.text[i].split(' ').length
+      for (let k = 0; k <= breaks.length; k++) {
+        const at = start - 1 + k
+        const line = (out[at] ??= {
+          kind: 'text',
+          pieces: [],
+          middle: page <= 2 || d.middle.some(([p, l]) => p === page && l === at + 1),
+        })
+        if (line.kind !== 'text') throw new Error(`page ${page}: line ${at + 1} is used twice`)
+        line.pieces.push({
+          ayah: i,
+          from: k ? breaks[k - 1] : 0,
+          to: breaks[k] ?? count,
+          end: k === breaks.length,
+        })
+      }
+    }
+    return out
+  }
+
   isSajda(i: number): boolean {
     return this.data.sajdas.includes(i)
   }
@@ -110,7 +169,9 @@ export class Quran {
 export async function loadQuran(): Promise<Quran> {
   const res = await fetch('data/quran.json')
   if (!res.ok) throw new Error(`failed to load Quran data (${res.status})`)
-  return new Quran((await res.json()) as QuranData)
+  // Without the line data the pages still work, as flowing text.
+  const lines = fetch('data/lines.json').then((r) => (r.ok ? (r.json() as Promise<LineData>) : null), () => null)
+  return new Quran((await res.json()) as QuranData, await lines)
 }
 
 const DIGITS = '٠١٢٣٤٥٦٧٨٩'

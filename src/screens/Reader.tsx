@@ -313,6 +313,7 @@ export function Reader({ page, highlight, review }: Props) {
               page={p}
               offset={p - page}
               mode={mode}
+              printed={prefs.printed && q.hasLines}
               tajweed={prefs.tajweed ? tajweed : null}
               mistakes={mistakeMap}
               showMistakes={prefs.showMistakes || mode !== 'off' || pen}

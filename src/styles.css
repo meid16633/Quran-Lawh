@@ -4,6 +4,14 @@
   font-display: block;
 }
 
+/* For text outside the Quran: the font's comma and colon are drawn as ornaments, so those come from the next font. */
+@font-face {
+  font-family: 'Hafs Text';
+  src: url('./assets/fonts/kfgqpc-hafs-v18.woff2') format('woff2');
+  font-display: block;
+  unicode-range: U+20, U+A0, U+621-6FF;
+}
+
 :root {
   --bg: #fbf7ee;
   --surface: #ffffff;
@@ -642,6 +650,76 @@ button:disabled {
   padding: 0 16px;
 }
 
+/* The lines of the printed mushaf; sizes and word spacing come from lib/fit.ts. */
+.page.printed {
+  height: 100%;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mlines {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  font-family: 'Hafs', serif;
+  font-size: var(--quran-size);
+  line-height: 1.7;
+}
+
+.mlines.opening {
+  flex: none;
+  height: min(100%, 560px);
+  margin-block: auto;
+}
+
+.mline {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.mline-text {
+  flex: none;
+  display: inline-block;
+}
+
+.mline .ayah {
+  position: relative;
+}
+
+.mline .wird-ribbon {
+  position: absolute;
+  top: -0.15em;
+  inset-inline-start: -4px;
+  margin: 0;
+  line-height: 0;
+}
+
+.mline .wird-ribbon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mline .surah-frame {
+  width: var(--line-width, 100%);
+  height: 84%;
+  padding-block: 0;
+}
+
+.mline .surah-frame-name {
+  line-height: 1.2;
+}
+
+.mline .basmala {
+  margin: 0;
+  line-height: 1.2;
+}
+
 .ayat {
   margin: 0;
   font-family: 'Hafs', serif;
@@ -698,9 +776,15 @@ button:disabled {
 }
 
 .surah-frame-side {
+  font-family: var(--ui-font);
   font-size: 12px;
+  line-height: 1.4;
   color: var(--muted);
   min-width: 52px;
+}
+
+.surah-frame-side:last-child {
+  text-align: end;
 }
 
 .basmala {
@@ -2456,4 +2540,106 @@ select.input {
   margin: 4px 0;
   font-size: 14px;
   line-height: 1.7;
+}
+
+/* ---------- adhkar ---------- */
+
+.card.adhkar-link {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent);
+}
+
+.adhkar-link .row-main {
+  color: var(--text);
+}
+
+.adhkar-link .mini-title {
+  margin: 0;
+}
+
+.adhkar-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adhkar-progress .bar-track {
+  flex: 1;
+  margin: 0;
+}
+
+.dhikr {
+  gap: 10px;
+  transition: opacity 0.2s;
+}
+
+.dhikr.done {
+  opacity: 0.55;
+}
+
+.dhikr-head {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.dhikr-text {
+  margin: 0;
+  font-family: 'Hafs', serif;
+  font-size: 23px;
+  line-height: 1.95;
+}
+
+.dhikr-text.plain {
+  font-family: 'Hafs Text', var(--ui-font);
+}
+
+.dhikr-text.basmala-line {
+  text-align: center;
+}
+
+.dhikr-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dhikr-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 128px;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 26px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 20px;
+  font-weight: 700;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dhikr-count small {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.dhikr-count:active {
+  transform: scale(0.97);
+}
+
+.dhikr.done .dhikr-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dhikr {
+  scroll-margin-top: calc(var(--safe-top) + 126px);
 }

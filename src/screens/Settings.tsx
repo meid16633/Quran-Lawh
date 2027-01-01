@@ -54,6 +54,21 @@ export function SettingsScreen() {
           </div>
         </section>
 
+        {q.hasLines && (
+          <section className="card settings-section">
+            <h2>صفحة المصحف</h2>
+            <label className="toggle-row">
+              <input
+                type="checkbox"
+                checked={prefs.printed}
+                onChange={(e) => readerPrefs.set((p) => ({ ...p, printed: e.target.checked }))}
+              />
+              <span>سطور المصحف المطبوع (١٥ سطرًا)، لتثبيت موضع الآية في الحفظ</span>
+            </label>
+            {!prefs.printed && <p className="muted">السطور الآن حرة، والخط أكبر قليلًا.</p>}
+          </section>
+        )}
+
         <TajweedSection />
 
         <section className="card settings-section">

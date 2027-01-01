@@ -1,6 +1,6 @@
 import { Fragment, type MouseEvent, type ReactNode, memo, useRef } from 'react'
 import { useQuran } from '../lib/context'
-import { useFitPage } from '../lib/fit'
+import { useFitLines, useFitPage } from '../lib/fit'
 import { type Mistake, setWirdMark, type WirdMark } from '../lib/hifz'
 import { arabicDigits, hizbLabel } from '../lib/quran'
 import type { HifzMode } from '../lib/store'
@@ -22,6 +22,8 @@ interface Props {
   /** Position beside the page being read: 1 is the next page (to its left), -1 the previous one. */
   offset: number
   mode: HifzMode
+  /** With the 15 lines of the printed mushaf, or as flowing text. */
+  printed: boolean
   tajweed: TajweedData | null
   mistakes: Record<string, Mistake>
   showMistakes: boolean
@@ -44,26 +46,18 @@ export const MushafPage = memo(function MushafPage(p: Props) {
   const pageRef = useRef<HTMLElement>(null)
   const marked = mark?.page === page
 
-  useFitPage(bodyRef, pageRef, [page, p.tajweed ? 't' : '', marked ? mark.ayah : '', p.wirdEnds ? 'w' : ''].join('/'))
+  const content = [page, p.tajweed ? 't' : '', p.wirdEnds ? 'w' : ''].join('/')
+  useFitPage(bodyRef, pageRef, `${content}/${marked ? mark.ayah : ''}`, !p.printed)
+  useFitLines(bodyRef, pageRef, content, p.printed)
 
-  const blocks: ReactNode[] = []
-  let run: ReactNode[] = []
-  const flush = () => {
-    if (run.length) blocks.push(<p key={`r${blocks.length}`} className="ayat">{run}</p>)
-    run = []
-  }
-  for (let i = first; i < end; i++) {
-    const s = q.surahOf(i)
-    const n = q.ayahNo(i)
-    if (n === 1) {
-      flush()
-      blocks.push(<SurahHeader key={`h${s}`} surah={s} />)
-    }
+  /** An ayah, or the part of it on one line. */
+  const ayah = (i: number, all: string[], start = 0, end = all.length) => {
     const runs = p.tajweed ? runsOf(p.tajweed, i) : null
     let offset = 0
-    run.push(
+    for (let k = 0; k < start; k++) offset += all[k].length + 1
+    return (
       <span
-        key={i}
+        key={`${i}-${start}`}
         data-ayah={i}
         className={'ayah' + (p.selected === i ? ' selected' : '') + (p.playing === i ? ' playing' : '')}
         onClick={(e) => {
@@ -71,12 +65,13 @@ export const MushafPage = memo(function MushafPage(p: Props) {
           actions?.onAyah(i)
         }}
       >
-        {mark?.ayah === i && (
+        {mark?.ayah === i && start === 0 && (
           <span className="wird-ribbon" title="علامة الورد" aria-label="علامة الورد">
             <Icon name="flag" size={20} />
           </span>
         )}
-        {words(q.text[i]).map((w, k) => {
+        {all.slice(start, end).map((w, n) => {
+          const k = start + n
           const key = wordKey(i, k)
           const from = offset
           offset += w.length + 1
@@ -88,7 +83,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
           if (p.marks.has(key)) cls += ' marked'
           return (
             <Fragment key={k}>
-              {k > 0 && ' '}
+              {n > 0 && ' '}
               <span
                 className={cls}
                 data-word={key}
@@ -112,13 +107,68 @@ export const MushafPage = memo(function MushafPage(p: Props) {
             </Fragment>
           )
         })}
-        {/* A no-break space keeps the ayah number on the same line as the last word. */}
-        {'\u00A0'}
-        <span className={'ayah-num' + (p.noted[i] ? ' noted' : '')}>{arabicDigits(n)}</span>{' '}
-      </span>,
+        {end === all.length && (
+          <>
+            {/* A no-break space keeps the ayah number on the same line as the last word. */}
+            {'\u00A0'}
+            <span className={'ayah-num' + (p.noted[i] ? ' noted' : '')}>{arabicDigits(q.ayahNo(i))}</span>
+          </>
+        )}
+      </span>
     )
   }
-  flush()
+
+  /** The page as flowing text, a paragraph for each surah on it. */
+  const flowing = () => {
+    const blocks: ReactNode[] = []
+    let run: ReactNode[] = []
+    const flush = () => {
+      if (run.length) blocks.push(<p key={`r${blocks.length}`} className="ayat">{run}</p>)
+      run = []
+    }
+    for (let i = first; i < end; i++) {
+      if (q.ayahNo(i) === 1) {
+        flush()
+        const s = q.surahOf(i)
+        blocks.push(
+          <div key={`h${s}`} className="surah-opening">
+            <SurahFrame surah={s} />
+            {/* Al-Fatiha's first ayah is the basmala itself; At-Tawbah has none. */}
+            {s !== 0 && s !== 8 && <p className="basmala quran-font">{q.text[0]}</p>}
+          </div>,
+        )
+      }
+      run.push(ayah(i, words(q.text[i])), ' ')
+    }
+    flush()
+    return blocks
+  }
+
+  const printed = () => {
+    const lines = q.lines(page)
+    return (
+      <div className={'mlines' + (lines.length === 8 ? ' opening' : '')}>
+        {lines.map((line, k) => (
+          <div key={k} className="mline">
+            {line.kind === 'surah' ? (
+              <SurahFrame surah={line.surah} />
+            ) : line.kind === 'basmala' ? (
+              <span className="basmala quran-font">{q.text[0]}</span>
+            ) : (
+              <span className="mline-text" data-middle={line.middle || undefined}>
+                {line.pieces.map((x, n) => (
+                  <Fragment key={n}>
+                    {n > 0 && ' '}
+                    {ayah(x.ayah, words(q.text[x.ayah]), x.from, x.to)}
+                  </Fragment>
+                ))}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    )
+  }
 
   const quarter = q.hizbQuarterOf(end - 1)
   const quarterStarts = q.hizbQuarterStart(quarter) >= first
@@ -150,8 +200,8 @@ export const MushafPage = memo(function MushafPage(p: Props) {
         </span>
       </header>
       <div className="page-body" ref={bodyRef}>
-        <article className="page" ref={pageRef}>
-          {blocks}
+        <article className={'page' + (p.printed ? ' printed' : '')} ref={pageRef}>
+          {p.printed ? printed() : flowing()}
           {p.wirdEnds && (
             <button
               className="button wide wird-done"
@@ -176,19 +226,13 @@ export const MushafPage = memo(function MushafPage(p: Props) {
   )
 })
 
-function SurahHeader({ surah }: { surah: number }) {
-  const q = useQuran()
-  const s = q.surahs[surah]
-  // Al-Fatiha's first ayah is the basmala itself; At-Tawbah has none.
-  const basmala = surah !== 0 && surah !== 8
+function SurahFrame({ surah }: { surah: number }) {
+  const s = useQuran().surahs[surah]
   return (
-    <div className="surah-opening">
-      <div className="surah-frame">
-        <span className="surah-frame-side">{s.meccan ? 'مكية' : 'مدنية'}</span>
-        <span className="surah-frame-name quran-font">{s.name}</span>
-        <span className="surah-frame-side">{arabicDigits(s.ayahs)} آية</span>
-      </div>
-      {basmala && <p className="basmala quran-font">{q.text[0]}</p>}
+    <div className="surah-frame">
+      <span className="surah-frame-side">{s.meccan ? 'مكية' : 'مدنية'}</span>
+      <span className="surah-frame-name quran-font">{s.name}</span>
+      <span className="surah-frame-side">{arabicDigits(s.ayahs)} آية</span>
     </div>
   )
 }

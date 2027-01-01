@@ -17,6 +17,8 @@
 - Tap an ayah to listen from it, bookmark, copy or share it
 - Full-screen pages: the whole mushaf page fits the screen without scrolling, between a slim line with the surah and
   juz and a small plate with the hizb quarter and page number; a tap shows the controls
+- The 15 lines of the printed mushaf, each line with the same words (larger flowing text can be chosen in the settings)
+- Morning and evening adhkar with a counter for each, starting over every day
 - Light, paper and night themes; works offline
 - Tajweed colours (madd by length, ghunnah, qalqalah, idgham, silent letters) with a colour guide, checked against a
   second, independent rule set
@@ -96,6 +98,11 @@ all 6236 verses match apart from known differences in hamza spelling and in how 
 (for example بَعۡدَمَا / بَعۡدَ مَا). A unit test pins a SHA-256 checksum of the text so any accidental change
 fails CI.
 
+The line breaks (`public/data/lines.json`) follow the 1441H printing, built by `scripts/build-lines.mjs` from
+[quran-qcf4](https://www.npmjs.com/package/quran-qcf4) (MIT). The script compares them with the first and last line of
+every ayah in the King Fahd release, and word by word with a second layout of the same printing
+([quran-madina-html](https://www.npmjs.com/package/quran-madina-html)), and stops at any difference.
+
 Tafsir al-Muyassar and *al-Muyassar fi Gharib al-Qur'an* (word meanings) are from the King Fahd Complex, via
 Tarteel's Quranic Universal Library as packaged in [tafsir_api](https://github.com/spa5k/tafsir_api)
 (`scripts/build-tafsir.mjs`). Similar verses (المتشابهات) are computed from the text by
@@ -104,6 +111,11 @@ Tarteel's Quranic Universal Library as packaged in [tafsir_api](https://github.c
 The hadiths and adhkar of the lock-screen reminders (`src/data/reminders.ts`) are short texts from Sahih
 al-Bukhari and Sahih Muslim only. `scripts/check-reminders.mjs` checks each one, word for word, against the full text
 of the book it is attributed to (both books for «متفق عليه»).
+
+The morning and evening adhkar (`src/data/adhkar.ts`) were chosen from *Hisn al-Muslim*, by way of
+[Morning-And-Evening-Adhkar-DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (MIT).
+`scripts/check-adhkar.mjs` looks each one up, word for word, in the book named under it; those that could not be found
+were left out. Verses among them are shown from the mushaf text itself.
 
 Tajweed colours come from [quran-tajweed](https://github.com/cpfair/quran-tajweed) (CC BY 4.0), built from the
 Dar al-Maarifah colour-coded mushaf. Its annotations point into the Tanzil text, so `scripts/build-tajweed.mjs` moves

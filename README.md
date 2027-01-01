@@ -1,6 +1,6 @@
 # لَوْح – احفظ وراجع
 
-**Lawh** is a free, ad-free Quran app for reading, memorization and review. It works fully offline, collects no data, and runs on:
+**Lawh** is a free, ad-free Quran app for reading, memorization and review. It works fully offline, does not track you, and runs on:
 
 - **iPhone** – as an installable web app (open the site in Safari → Share → *Add to Home Screen*)
 - **Android** – as an APK you install directly
@@ -11,11 +11,12 @@
 **Reading**
 - The Madinah mushaf text in Uthmani script with the King Fahd Complex Hafs font
 - Navigation by the 604 Madinah mushaf pages, with surah openings, basmala, juz and hizb-quarter
-- Swipe between pages (swipe right for the next page, like a printed mushaf)
+- Pages follow your finger as you swipe (right for the next page, like a printed mushaf)
 - Surah and juz index, "go to page", and continue from where you stopped
 - Search without diacritics, in modern spelling (الصلاة finds ٱلصَّلَوٰة), by surah name, or by reference (`2:255`, `البقرة ٢٥٥`)
 - Tap an ayah to listen from it, bookmark, copy or share it
-- Full-screen pages: the whole mushaf page fits the screen without scrolling, and a tap shows the controls
+- Full-screen pages: the whole mushaf page fits the screen without scrolling, between a slim line with the surah and
+  juz and a small plate with the hizb quarter and page number; a tap shows the controls
 - Light, paper and night themes; works offline
 - Tajweed colours (madd by length, ghunnah, qalqalah, idgham, silent letters) with a colour guide, checked against a
   second, independent rule set
@@ -64,7 +65,11 @@
   Cache Storage and played from there)
 
 **Your data**
-- Everything stays on the device; no account, no tracking
+- Everything stays on the device by default; no tracking
+- Optional account: sign in with a code sent by email, and the wird mark, khatma, memorized pages, mistakes, notes and
+  settings are kept in an online copy that comes back after reinstalling or on a new phone. The account and its copy can
+  be deleted from the settings. Sign-ins and copies live in a [Supabase](https://supabase.com) project
+  (`supabase/schema.sql`), whose address and public key go in `.env.production`; without them the app has no accounts
 - Backup and restore as a file (or copied text) to move to another phone
 
 ## Get the app
@@ -74,7 +79,8 @@
 | iPhone | Open https://meid16633.github.io/Quran-Lawh in **Safari**, tap Share, then **Add to Home Screen** |
 | Android | Download [`lawh.apk`](https://github.com/meid16633/Quran-Lawh/releases/download/android-latest/lawh.apk) and open it (allow installing from your browser when asked) |
 
-Both are built automatically from `main` by GitHub Actions.
+Both are built automatically from `main` by GitHub Actions. The web app updates itself; the Android app shows a notice with
+a download button when a newer APK is out.
 
 ## Text source and accuracy
 

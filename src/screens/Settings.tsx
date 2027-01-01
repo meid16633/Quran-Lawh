@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Account } from '../components/Account'
 import { Icon } from '../components/Icon'
 import { PeriodicControls } from '../components/PeriodicControls'
 import { ReminderControls } from '../components/ReminderControls'
 import { TajweedGuide } from '../components/TajweedGuide'
 import { backupFileName, exportBackup, importBackup } from '../lib/backup'
+import { cloudAvailable } from '../lib/cloud'
 import { useQuran } from '../lib/context'
 import { mistakes } from '../lib/hifz'
 import { arabicDigits } from '../lib/quran'
@@ -33,6 +35,8 @@ export function SettingsScreen() {
         <h1 className="topbar-title">الإعدادات</h1>
       </header>
       <main className="content">
+        {cloudAvailable() && <Account />}
+
         <section className="card settings-section">
           <h2>المظهر</h2>
           <div className="segmented" role="radiogroup" aria-label="المظهر">
@@ -94,8 +98,8 @@ export function SettingsScreen() {
         <section className="card settings-section about">
           <h2>عن التطبيق</h2>
           <p>
-            <strong>لَوْح</strong> مصحف مجاني بالكامل، بدون إعلانات، ولا يجمع أي بيانات عنك. كل ما تحفظه من علامات
-            وإعدادات يبقى على جهازك فقط.
+            <strong>لَوْح</strong> مصحف مجاني بالكامل، بدون إعلانات، ولا يتتبّعك. كل ما تحفظه من علامات وإعدادات يبقى
+            على جهازك{cloudAvailable() ? '، إلا إن سجّلت الدخول: فعندها تُحفظ نسخة منه مع بريدك على خادم التطبيق، ويمكنك حذفها في أي وقت.' : ' فقط.'}
           </p>
           <h3>مصدر النص</h3>
           <p>
@@ -240,7 +244,7 @@ function Backup() {
     <section className="card settings-section">
       <h2>النسخ الاحتياطي</h2>
       <p className="muted">
-        محفوظك وأخطاؤك وختمتك وعلاماتك محفوظة على هذا الجهاز فقط. احفظ نسخة احتياطية لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.
+        احفظ محفوظك وأخطاءك وختمتك وعلاماتك في ملف، لتنقلها إلى جهاز آخر أو تستعيدها لاحقًا.
       </p>
       <div className="backup-actions">
         <button className="button" onClick={save}>

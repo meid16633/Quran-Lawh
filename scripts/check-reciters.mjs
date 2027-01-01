@@ -18,12 +18,17 @@ for (const r of reciters) {
   for (const file of ['001001', '114006']) {
     const url = `https://everyayah.com/data/${r.folder}/${file}.mp3`
     let status
-    try {
-      const res = await fetch(url, { method: 'HEAD' })
-      status = res.status
-      if (res.ok && !String(res.headers.get('content-type')).includes('audio')) status = `not audio (${res.headers.get('content-type')})`
-    } catch (e) {
-      status = e.message
+    // The host sometimes drops a connection, so only a file that fails three times in a row counts as missing.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if (attempt > 1) await new Promise((done) => setTimeout(done, attempt * 2000))
+      try {
+        const res = await fetch(url, { method: 'HEAD' })
+        status = res.status
+        if (res.ok && !String(res.headers.get('content-type')).includes('audio')) status = `not audio (${res.headers.get('content-type')})`
+      } catch (e) {
+        status = e.message
+      }
+      if (status === 200) break
     }
     const ok = status === 200
     if (!ok) failed = true

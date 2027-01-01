@@ -7,6 +7,8 @@ import { applyPeriodic, periodic, periodicAvailable } from './lib/periodic'
 import { loadQuran, type Quran } from './lib/quran'
 import { navigate, useRoute } from './lib/router'
 import { lastRead, settings, useStore } from './lib/store'
+import { startSync } from './lib/sync'
+import { checkForUpdate } from './lib/update'
 import { syncWidget, widgetAvailable } from './lib/widget'
 import { Achievements } from './screens/Achievements'
 import { Downloads } from './screens/Downloads'
@@ -26,6 +28,17 @@ export function App() {
 
   useEffect(() => {
     loadQuran().then(setQuran, (e: Error) => setError(e.message))
+  }, [])
+
+  // The user's online copy, when signed in.
+  useEffect(startSync, [])
+
+  // Android: look for a newer APK when the app opens or comes back.
+  useEffect(() => {
+    void checkForUpdate()
+    const onVisible = () => document.visibilityState === 'visible' && void checkForUpdate()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
 
   // Celebrate newly earned badges, whatever screen earned them.
@@ -128,7 +141,7 @@ export function App() {
     const page = Math.min(Math.max(Number(arg) || 1, 1), quran.pageCount)
     const ayah = route.params.get('a')
     content = (
-      <Reader key={page} page={page} highlight={ayah === null ? null : Number(ayah)} review={route.params.get('review') === '1'} />
+      <Reader page={page} highlight={ayah === null ? null : Number(ayah)} review={route.params.get('review') === '1'} />
     )
   } else if (screen === 'hifz') {
     content = <Hifz done={route.params.get('done') === '1'} />

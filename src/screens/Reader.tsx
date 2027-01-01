@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AyahStudy, type StudyTab } from '../components/AyahStudy'
 import { Icon } from '../components/Icon'
+import { MushafPage, type PageActions } from '../components/MushafPage'
 import { PlayerBar } from '../components/PlayerBar'
 import { ReciteBar } from '../components/ReciteBar'
 import { ShareImage } from '../components/ShareImage'
@@ -9,7 +10,6 @@ import { TajweedGuide } from '../components/TajweedGuide'
 import { count, mistakesWord } from '../lib/arabic'
 import { useQuran } from '../lib/context'
 import { dayNumber } from '../lib/dates'
-import { useFitPage } from '../lib/fit'
 import {
   addMistake,
   gradePage,
@@ -31,9 +31,10 @@ import { arabicDigits } from '../lib/quran'
 import { back, navigate } from '../lib/router'
 import { type Grade, suggestGrade } from '../lib/srs'
 import { type SimilarData, loadSimilar } from '../lib/study'
-import { bookmarks, createMemoryStore, lastRead, readerPrefs, toggleBookmark, useStore } from '../lib/store'
-import { type TajweedData, loadTajweed, pieces, runsOf } from '../lib/tajweed'
-import { firstLetter, wordKey, words } from '../lib/words'
+import { bookmarks, lastRead, readerPrefs, toggleBookmark, useStore } from '../lib/store'
+import { usePageSwipe } from '../lib/swipe'
+import { type TajweedData, loadTajweed } from '../lib/tajweed'
+import { wordKey, words } from '../lib/words'
 
 interface Props {
   page: number
@@ -41,25 +42,24 @@ interface Props {
   review: boolean
 }
 
-// Whether the bars are shown. The mushaf opens full screen; a tap brings them back. Kept outside the component because
-// the reader remounts for every page.
-const chromeStore = createMemoryStore(false)
+const NONE: Set<string> = new Set()
 
 export function Reader({ page, highlight, review }: Props) {
   const q = useQuran()
   const [first, end] = q.pageRange(page)
   const prefs = useStore(readerPrefs)
-  const chrome = useStore(chromeStore)
   const mistakeMap = useStore(mistakes)
   const memo = useStore(memorized)
   const plan = useStore(khatma)
   const pstate = useStore(playerState)
   const psettings = useStore(playerSettings)
+  // The mushaf opens full screen; a tap shows the bars.
+  const [chrome, setChrome] = useState(false)
   const [selected, setSelected] = useState<number | null>(highlight)
   const [toast, setToast] = useState<string | null>(null)
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set())
+  const [revealed, setRevealed] = useState<Set<string>>(NONE)
   const [pen, setPen] = useState(false)
-  const [marks, setMarks] = useState<Set<string>>(() => new Set())
+  const [marks, setMarks] = useState<Set<string>>(NONE)
   const [grading, setGrading] = useState(false)
   const [study, setStudy] = useState<{ index: number; tab: StudyTab } | null>(null)
   const [sharing, setSharing] = useState<number | null>(null)
@@ -69,8 +69,29 @@ export function Reader({ page, highlight, review }: Props) {
   const [reciting, setReciting] = useState(false)
   const noteMap = useStore(notes)
   const mark = useStore(wirdMark)
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const pageRef = useRef<HTMLElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+
+  // A new page starts clean.
+  const [shown, setShown] = useState(page)
+  if (shown !== page) {
+    setShown(page)
+    setSelected(highlight)
+    setRevealed(NONE)
+    setMarks(NONE)
+    setPen(false)
+    setGrading(false)
+    setStudy(null)
+    setSharing(null)
+    setReciting(false)
+  }
+
+  // The pages beside this one, prepared while nothing moves (laying out a page takes a moment).
+  const [ready, setReady] = useState<number[]>([])
+  const prepare = useCallback(() => setReady([page + 1, page - 1]), [page])
+  useEffect(() => {
+    const t = setTimeout(prepare, 360)
+    return () => clearTimeout(t)
+  }, [prepare])
 
   useEffect(() => {
     loadSimilar().then(setSimilar, () => {})
@@ -110,21 +131,13 @@ export function Reader({ page, highlight, review }: Props) {
     showToast('اضغط على الصفحة لإظهار الأدوات', 3500)
   }, [])
 
-  // Leaving the mushaf (not turning a page): it opens full screen again next time.
-  useEffect(
-    () => () => {
-      if (!location.hash.startsWith('#/read/')) chromeStore.set(false)
-    },
-    [],
-  )
-
   useEffect(() => {
     lastRead.set({ page, at: Date.now() })
     if (review && readerPrefs.get().hifz === 'off') readerPrefs.set((p) => ({ ...p, hifz: p.lastHifz }))
   }, [page, review])
 
   useEffect(() => {
-    if (highlight !== null) document.querySelector(`[data-ayah="${highlight}"]`)?.scrollIntoView({ block: 'center' })
+    if (highlight !== null) show(`[data-ayah="${highlight}"]`, 'center')
   }, [highlight])
 
   // Follow the recitation: turn to its page and keep the ayah in view.
@@ -132,7 +145,7 @@ export function Reader({ page, highlight, review }: Props) {
     if (playing === null || !psettings.follow) return
     const p = q.pageOf(playing)
     if (p !== page) navigate(`read/${p}${suffix}`, { replace: true })
-    else document.querySelector(`[data-ayah="${playing}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    else show(`[data-ayah="${playing}"]`)
   }, [playing])
 
   // Arabic mushaf: the next page is to the left.
@@ -145,20 +158,15 @@ export function Reader({ page, highlight, review }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const touch = useRef<{ x: number; y: number } | null>(null)
-  const onTouchStart = (e: React.TouchEvent) => {
-    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
-  }
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (!touch.current) return
-    const dx = e.changedTouches[0].clientX - touch.current.x
-    const dy = e.changedTouches[0].clientY - touch.current.y
-    touch.current = null
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      chromeStore.set(false)
-      goTo(dx > 0 ? page + 1 : page - 1)
-    }
-  }
+  const swipe = usePageSwipe(trackRef, {
+    page,
+    pageCount: q.pageCount,
+    onDrag: prepare,
+    onTurn: (p) => {
+      setChrome(false)
+      goTo(p)
+    },
+  })
 
   // ---- memorization ----
   const pageWords: string[][] = []
@@ -178,7 +186,7 @@ export function Reader({ page, highlight, review }: Props) {
     if (!next) return showToast('ظهرت الصفحة كلها')
     const key = wordKey(...next)
     reveal([key])
-    document.querySelector(`[data-word="${key}"]`)?.scrollIntoView({ block: 'nearest' })
+    show(`[data-word="${key}"]`)
   }
 
   const revealNextAyah = () => {
@@ -186,7 +194,7 @@ export function Reader({ page, highlight, review }: Props) {
     if (!next) return showToast('ظهرت الصفحة كلها')
     const [a] = next
     reveal(pageWords[a - first].map((_, w) => wordKey(a, w)))
-    document.querySelector(`[data-ayah="${a}"]`)?.scrollIntoView({ block: 'nearest' })
+    show(`[data-ayah="${a}"]`)
   }
 
   const toggleMark = (key: string) => {
@@ -200,15 +208,36 @@ export function Reader({ page, highlight, review }: Props) {
     }
   }
 
-  const onWord = (key: string) => (e: React.MouseEvent) => {
-    if (pen) {
-      e.stopPropagation()
-      toggleMark(key)
-    } else if (isHidden(key)) {
-      e.stopPropagation()
-      reveal([key])
-    }
+  // The page keeps the same callbacks from one render to the next, so the ones beside it are not drawn again.
+  const handlers: PageActions = {
+    onAyah(i) {
+      if (pen) return
+      setChrome(false)
+      setSelected(selected === i ? null : i)
+    },
+    onWord(key) {
+      if (pen) toggleMark(key)
+      else if (isHidden(key)) reveal([key])
+      else return false
+      return true
+    },
+    onToast: showToast,
+    onWirdDone() {
+      pageFinished(page, page < q.pageCount ? q.pageRange(page + 1)[0] : null)
+      showToast(page === q.pageCount ? 'ختمت القرآن، تقبّل الله منك' : 'أتممت ورد اليوم، بارك الله فيك')
+    },
   }
+  const latest = useRef(handlers)
+  latest.current = handlers
+  const actions = useMemo<PageActions>(
+    () => ({
+      onAyah: (i) => latest.current.onAyah(i),
+      onWord: (key) => latest.current.onWord(key),
+      onToast: (msg) => latest.current.onToast(msg),
+      onWirdDone: () => latest.current.onWirdDone(),
+    }),
+    [],
+  )
 
   const setMode = (hifz: 'off' | 'hide' | 'first') => {
     readerPrefs.set((p) => ({ ...p, hifz, lastHifz: hifz === 'off' ? p.lastHifz : hifz }))
@@ -216,91 +245,17 @@ export function Reader({ page, highlight, review }: Props) {
     if (hifz === 'off') setPen(false)
   }
 
-  // ---- page content ----
-  const blocks: ReactNode[] = []
-  let run: ReactNode[] = []
-  const flush = () => {
-    if (run.length) blocks.push(<p key={`r${blocks.length}`} className="ayat">{run}</p>)
-    run = []
-  }
-  for (let i = first; i < end; i++) {
-    const s = q.surahOf(i)
-    const n = q.ayahNo(i)
-    if (n === 1) {
-      flush()
-      blocks.push(<SurahHeader key={`h${s}`} surah={s} />)
-    }
-    const ws = pageWords[i - first]
-    const runs = prefs.tajweed && tajweed ? runsOf(tajweed, i) : null
-    let offset = 0
-    run.push(
-      <span
-        key={i}
-        data-ayah={i}
-        className={'ayah' + (selected === i ? ' selected' : '') + (playing === i ? ' playing' : '')}
-        onClick={(e) => {
-          e.stopPropagation()
-          if (pen) return
-          chromeStore.set(false)
-          setSelected(selected === i ? null : i)
-        }}
-      >
-        {mark?.ayah === i && (
-          <span className="wird-ribbon" title="علامة الورد" aria-label="علامة الورد">
-            <Icon name="flag" size={20} />
-          </span>
-        )}
-        {ws.map((w, k) => {
-          const key = wordKey(i, k)
-          const from = offset
-          offset += w.length + 1
-          const m = mistakeMap[key]
-          let cls = 'w'
-          if (isHidden(key)) cls += mode === 'hide' ? ' hidden' : ' first'
-          if (m && (prefs.showMistakes || mode !== 'off' || pen)) cls += ` mistake m${Math.min(m.n, 3)}`
-          if (marks.has(key)) cls += ' marked'
-          return (
-            <Fragment key={k}>
-              {k > 0 && ' '}
-              <span
-                className={cls}
-                data-word={key}
-                data-first={mode === 'first' ? firstLetter(w) : undefined}
-                onClick={onWord(key)}
-              >
-                {runs && !isHidden(key)
-                  ? pieces(q.text[i], runs, from, from + w.length).map((p, n) =>
-                      p.cls ? (
-                        <span key={n} className={`tj-${p.cls}`}>
-                          {p.text}
-                        </span>
-                      ) : (
-                        p.text
-                      ),
-                    )
-                  : w}
-              </span>
-            </Fragment>
-          )
-        })}
-        {/* A no-break space keeps the ayah number on the same line as the last word. */}
-        {'\u00A0'}
-        <span className={'ayah-num' + (noteMap[i] ? ' noted' : '')}>{arabicDigits(n)}</span>{' '}
-      </span>,
-    )
-  }
-  flush()
-
   const headerSurah = q.surahs[q.surahOf(first)]
   const isMemorized = Boolean(memo[page])
   const wird = plan ? khatmaStatus(plan, dayNumber()) : null
-  const wirdEndsHere = wird && !wird.doneToday && page === plan!.progress + 1 && (page === wird.to || page === q.pageCount)
+  const wirdEndsOn = (p: number) =>
+    Boolean(wird && !wird.doneToday && p === plan!.progress + 1 && (p === wird.to || p === q.pageCount))
   const playerActive = pstate.status !== 'idle'
   // Tools in use keep their place beside the page; everything else floats over it for a moment.
   const tools = mode !== 'off' || reciting || playerActive
   const showBar = chrome || selected !== null || mode !== 'off'
 
-  useFitPage(scrollRef, pageRef, [page, prefs.tajweed, tajweed, mode, mark, wirdEndsHere])
+  const pages = [page, ...ready.filter((p) => Math.abs(p - page) === 1 && p >= 1 && p <= q.pageCount)].sort((a, b) => a - b)
 
   return (
     <div className="reader">
@@ -343,33 +298,42 @@ export function Reader({ page, highlight, review }: Props) {
       </header>
 
       <div
-        className={'page-scroll' + (pen ? ' pen-mode' : '') + (mode !== 'off' ? ' below-bar' : '') + (tools ? ' above-tools' : '')}
-        ref={scrollRef}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-        onClick={() => (selected !== null ? setSelected(null) : chromeStore.set((c) => !c))}
+        className={'page-view' + (pen ? ' pen-mode' : '') + (mode !== 'off' ? ' below-bar' : '') + (tools ? ' above-tools' : '')}
+        onTouchStart={swipe.onTouchStart}
+        onTouchMove={swipe.onTouchMove}
+        onTouchEnd={swipe.onTouchEnd}
+        onTouchCancel={swipe.onTouchCancel}
+        onClickCapture={(e) => swipe.wasDragged() && e.stopPropagation()}
+        onClick={() => (selected !== null ? setSelected(null) : setChrome((c) => !c))}
       >
-        <article className="page" ref={pageRef}>
-          {blocks}
-          {wirdEndsHere && (
-            <button
-              className="button wide wird-done"
-              onClick={(e) => {
-                e.stopPropagation()
-                pageFinished(page, page < q.pageCount ? q.pageRange(page + 1)[0] : null)
-                showToast(page === q.pageCount ? 'ختمت القرآن، تقبّل الله منك' : 'أتممت ورد اليوم، بارك الله فيك')
-              }}
-            >
-              <Icon name="check" /> {page === q.pageCount ? 'أتممت الختمة' : 'أتممت ورد اليوم'}
-            </button>
-          )}
-        </article>
+        <div className="page-track" ref={trackRef}>
+          {pages.map((p) => (
+            <MushafPage
+              key={p}
+              page={p}
+              offset={p - page}
+              mode={mode}
+              tajweed={prefs.tajweed ? tajweed : null}
+              mistakes={mistakeMap}
+              showMistakes={prefs.showMistakes || mode !== 'off' || pen}
+              mark={mark}
+              noted={noteMap}
+              wirdEnds={wirdEndsOn(p)}
+              selected={p === page ? selected : null}
+              playing={p === page ? playing : null}
+              revealed={p === page ? revealed : NONE}
+              marks={p === page ? marks : NONE}
+              actions={p === page ? actions : null}
+            />
+          ))}
+        </div>
       </div>
 
       {tools && (
         <div className="bottom-stack docked" onClick={(e) => e.stopPropagation()}>
           {reciting && (
             <ReciteBar
+              key={page}
               page={page}
               pen={pen}
               marks={marks.size}
@@ -455,21 +419,9 @@ export function Reader({ page, highlight, review }: Props) {
   )
 }
 
-function SurahHeader({ surah }: { surah: number }) {
-  const q = useQuran()
-  const s = q.surahs[surah]
-  // Al-Fatiha's first ayah is the basmala itself; At-Tawbah has none.
-  const basmala = surah !== 0 && surah !== 8
-  return (
-    <div className="surah-opening">
-      <div className="surah-frame">
-        <span className="surah-frame-side">{s.meccan ? 'مكية' : 'مدنية'}</span>
-        <span className="surah-frame-name quran-font">{s.name}</span>
-        <span className="surah-frame-side">{arabicDigits(s.ayahs)} آية</span>
-      </div>
-      {basmala && <p className="basmala quran-font">{q.text[0]}</p>}
-    </div>
-  )
+/** Scrolls to a word or ayah on the rare page that does not fit the screen. */
+function show(selector: string, block: ScrollLogicalPosition = 'nearest') {
+  document.querySelector(`.mushaf-page.current .overflowing ${selector}`)?.scrollIntoView({ block, inline: 'nearest' })
 }
 
 interface HifzBarProps {

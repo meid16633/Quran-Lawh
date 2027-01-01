@@ -7,18 +7,41 @@ export interface Store<T> {
   subscribe(listener: () => void): () => void
 }
 
+const loaders = new Map<string, (stored: unknown) => void>()
+const savedListeners = new Set<(key: string) => void>()
+
+/** Called with the key of every value the user changes (not for values put in place by applyStored). */
+export function onSaved(listener: (key: string) => void): () => void {
+  savedListeners.add(listener)
+  return () => savedListeners.delete(listener)
+}
+
+/** Replaces a stored value with one from elsewhere (the user's online copy), on the device and in the running app. */
+export function applyStored(key: string, stored: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(stored))
+  } catch {
+    // still shown in this session
+  }
+  loaders.get(key)?.(stored)
+}
+
 export function createStore<T>(key: string, initial: T): Store<T> {
   let value = initial
+  const load = (parsed: unknown) => {
+    value = isRecord(initial) && isRecord(parsed) ? { ...initial, ...parsed } : (parsed as T)
+  }
   try {
     const raw = localStorage.getItem(key)
-    if (raw !== null) {
-      const parsed = JSON.parse(raw)
-      value = isRecord(initial) && isRecord(parsed) ? { ...initial, ...parsed } : parsed
-    }
+    if (raw !== null) load(JSON.parse(raw))
   } catch {
     // keep the default
   }
   const listeners = new Set<() => void>()
+  loaders.set(key, (stored) => {
+    load(stored)
+    listeners.forEach((l) => l())
+  })
   return {
     get: () => value,
     set(next) {
@@ -29,6 +52,7 @@ export function createStore<T>(key: string, initial: T): Store<T> {
         // not persisted, still kept in memory for this session
       }
       listeners.forEach((l) => l())
+      savedListeners.forEach((l) => l(key))
     },
     subscribe(listener) {
       listeners.add(listener)

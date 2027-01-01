@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
+import { UpdateCard } from '../components/UpdateCard'
 import { ShareImage } from '../components/ShareImage'
 import { TabLayout } from '../components/TabLayout'
 import { TopBar } from '../components/TopBar'
@@ -49,6 +50,7 @@ export function Home() {
       </TopBar>
 
       <main className="content">
+        <UpdateCard />
         <ContinueCard />
         <TodayCards />
         <DailyAyah />

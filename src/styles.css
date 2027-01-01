@@ -497,25 +497,139 @@ button:disabled {
   color: var(--muted);
 }
 
-.page-scroll {
+.page-view {
+  --page-gap: 24px;
   flex: 1;
   min-height: 0;
-  display: flex;
-  padding: calc(var(--safe-top) + 8px) 0 calc(var(--safe-bottom) * 0.6 + 8px);
+  position: relative;
   overflow: hidden;
   touch-action: pinch-zoom;
 }
 
-.page-scroll.below-bar {
-  padding-top: 8px;
+.page-track {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
 }
 
-.page-scroll.above-tools {
-  padding-bottom: 8px;
+.mushaf-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  contain: layout style;
+  padding: calc(var(--safe-top) + 2px) 0 max(8px, calc(var(--safe-bottom) - 14px));
+}
+
+/* The edges of the page, seen in the gap while it is turned. */
+.mushaf-page::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  box-sizing: border-box;
+  width: var(--page-gap);
+  border-inline: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: linear-gradient(to right, var(--surface-2), transparent 35%, transparent 65%, var(--surface-2));
+}
+
+.page-view.below-bar .mushaf-page {
+  padding-top: 4px;
+}
+
+.page-view.below-bar .page-head {
+  display: none;
+}
+
+.page-view.above-tools .mushaf-page {
+  padding-bottom: 4px;
+}
+
+.page-head,
+.page-foot {
+  flex: none;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--gold) 70%, var(--text));
+}
+
+.page-head {
+  height: 30px;
+  justify-content: space-between;
+}
+
+.page-head > svg {
+  opacity: 0.6;
+}
+
+.page-surah,
+.page-juz {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.page-surah {
+  font-size: 21px;
+}
+
+.page-juz {
+  justify-content: flex-end;
+}
+
+/* Larger to touch than it looks. */
+.page-mark {
+  padding: 8px;
+  margin: -8px -8px -8px -2px;
+  line-height: 0;
+}
+
+.page-foot {
+  height: 24px;
+}
+
+.page-foot.left {
+  justify-content: flex-end;
+}
+
+.page-plate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--gold) 9%, transparent);
+  font-size: 11px;
+}
+
+.page-hizb {
+  opacity: 0.7;
+}
+
+/* The quarter begins on this page. */
+.page-hizb.starts {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.page-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
 }
 
 /* Only when the whole page cannot fit at a readable size (see lib/fit.ts). */
-.page-scroll.overflowing {
+.page-body.overflowing {
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y pinch-zoom;
@@ -2259,4 +2373,87 @@ select.input {
 .periodic-sample p {
   margin: 4px 0 0;
   line-height: 1.8;
+}
+
+/* ---------- account and updates ---------- */
+
+.account form,
+.account-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 16px or more, or iPhones zoom in on the field. */
+.account-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.account-input.code {
+  font-size: 24px;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.settings-section .account-error {
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.settings-section .account-note {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.account-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.account-who svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.account-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.text-button.danger {
+  color: var(--danger);
+}
+
+.update-card {
+  border-color: var(--accent);
+}
+
+.update-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.update-card p {
+  margin: 4px 0;
+  font-size: 14px;
+  line-height: 1.7;
 }

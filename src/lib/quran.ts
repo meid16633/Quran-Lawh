@@ -86,6 +86,11 @@ export class Quran {
     return floorIndex(this.data.hizbQuarters, i) + 1
   }
 
+  /** First ayah index of a 1-based hizb quarter. */
+  hizbQuarterStart(quarter: number): number {
+    return this.data.hizbQuarters[quarter - 1]
+  }
+
   juzStart(juz: number): number {
     return this.data.juz[juz - 1]
   }
@@ -112,4 +117,10 @@ const DIGITS = '٠١٢٣٤٥٦٧٨٩'
 
 export function arabicDigits(n: number | string): string {
   return String(n).replace(/\d/g, (d) => DIGITS[Number(d)])
+}
+
+/** A 1-based hizb quarter (1..240) the way printed mushafs name it: الحزب ٢١، ربع الحزب ٢١، … */
+export function hizbLabel(quarter: number): string {
+  const part = ['', 'ربع ', 'نصف ', 'ثلاثة أرباع '][(quarter - 1) % 4]
+  return `${part}الحزب ${arabicDigits(Math.ceil(quarter / 4))}`
 }

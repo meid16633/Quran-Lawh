@@ -97,4 +97,6 @@ jobs:
           gh release create android-latest lawh.apk \
             --target "$GITHUB_SHA" \
             --title "لوح – أحدث نسخة أندرويد" \
-            --notes "نسخة تجريبية مبنية تلقائيًا من آخر تحديث (${GITHUB_SHA::7}). حمّل الملف lawh.apk وثبّته على هاتفك."
+            --notes "نسخة تجريبية مبنية تلقائيًا من آخر تحديث (${GITHUB_SHA::7}). حمّل الملف lawh.apk وثبّته على هاتفك.
+
+          build: ${{ github.run_number }}"

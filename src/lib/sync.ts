@@ -18,6 +18,9 @@ const KEYS = [
   'lawh:reader',
   'lawh:player',
   'lawh:adhkar-fav',
+  'lawh:reciter-favorites',
+  'lawh:playlist',
+  'lawh:study',
 ]
 /** Things a user would miss: with any of these on the device, signing in asks before replacing them. */
 const PRECIOUS = ['lawh:wird-mark', 'lawh:khatma', 'lawh:memorized', 'lawh:mistakes', 'lawh:bookmarks', 'lawh:notes']

@@ -4003,3 +4003,162 @@ a.button {
 .field > .input {
   flex: none;
 }
+
+/* Phase 3: books read on demand */
+.book-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 12px;
+}
+
+.book-chips .chip {
+  flex: none;
+}
+
+.passage-range {
+  display: inline-block;
+  margin: 0 0 8px !important;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft, var(--surface-2, rgba(0, 0, 0, 0.05)));
+  color: var(--accent);
+  font-size: 13px !important;
+  line-height: 1.8 !important;
+}
+
+.editor-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.translation-text {
+  font-size: 18px !important;
+  line-height: 1.8 !important;
+  text-align: start;
+}
+
+.reciter-picker {
+  display: flex;
+  flex-direction: column;
+}
+
+.reciter-row {
+  position: relative;
+  display: flex;
+}
+
+.reciter-row .reciter {
+  flex: 1;
+  padding-inline-end: 36px;
+  text-align: start;
+}
+
+.reciter-row .star {
+  position: absolute;
+  inset-inline-end: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+
+.reciter-row .star.on {
+  color: var(--gold);
+}
+
+.reciter-row .star svg {
+  width: 18px;
+  height: 18px;
+}
+
+.segmented.two {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 12px;
+}
+
+/* Hadith page */
+.hadith-intro p {
+  margin: 6px 0 0;
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+.hadith-snippet {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hadith-card {
+  gap: 10px;
+}
+
+.hadith-title {
+  margin: 0;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.hadith-text {
+  margin: 0;
+  font-size: 20px;
+  line-height: 2.1;
+  white-space: pre-line;
+}
+
+.hadith-source {
+  margin: 0;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.hadith-source .muted {
+  font-weight: 400;
+}
+
+.hadith-sharh {
+  padding: 4px 4px 0;
+}
+
+.hadith-sharh h3 {
+  margin: 8px 0;
+  font-size: 17px;
+  color: var(--accent);
+}
+
+.hadith-sharh p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 2;
+}
+
+.hadith-nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0 24px;
+}
+
+.playlist-head p {
+  margin: 0 0 8px;
+  line-height: 1.8;
+}
+
+.playlist-row.now .row-title {
+  color: var(--accent);
+}
+
+.playlist-row .icon-button {
+  width: 36px;
+}
+
+.reciter-choice {
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.empty-note {
+  text-align: center;
+  padding: 24px 0;
+}

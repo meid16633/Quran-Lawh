@@ -181,6 +181,16 @@ export function Today() {
             <span className="mini-title">الأذكار والأدعية</span>
             <span className="mini-sub">بحث ومفضلة</span>
           </button>
+          <button className="card mini" onClick={() => navigate('hadith')}>
+            <Icon name="quote" />
+            <span className="mini-title">الأحاديث</span>
+            <span className="mini-sub">من الأربعين النووية بشرحها</span>
+          </button>
+          <button className="card mini" onClick={() => navigate('playlist')}>
+            <Icon name="playlist" />
+            <span className="mini-title">قائمة التشغيل</span>
+            <span className="mini-sub">سور متتالية بقرّائك</span>
+          </button>
         </div>
       </main>
     </TabLayout>

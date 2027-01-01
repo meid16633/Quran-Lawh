@@ -4,8 +4,10 @@ import { deleteSurah, downloadSurah, downloadedSurahs, storageUsed } from '../li
 import { useQuran } from '../lib/context'
 import { playerSettings } from '../lib/player'
 import { arabicDigits } from '../lib/quran'
-import { RECITERS, reciterById } from '../lib/reciters'
-import { back } from '../lib/router'
+import { BOOKS, type Book, TRANSLATIONS, type Translation } from '../data/books'
+import { deleteItem, downloadItem, filesOf, keptCount } from '../lib/content'
+import { GROUPS, RECITERS, reciterById } from '../lib/reciters'
+import { back, navigate } from '../lib/router'
 import { useStore } from '../lib/store'
 
 interface Progress {
@@ -14,7 +16,17 @@ interface Progress {
   total: number
 }
 
-export function Downloads() {
+export function Downloads({ books = false }: { books?: boolean }) {
+  return books ? (
+    <Shell books>
+      <BookDownloads />
+    </Shell>
+  ) : (
+    <AudioDownloads />
+  )
+}
+
+function AudioDownloads() {
   const q = useQuran()
   const settings = useStore(playerSettings)
   const reciter = reciterById(settings.reciter)
@@ -80,10 +92,14 @@ export function Downloads() {
           disabled={Boolean(progress)}
           onChange={(e) => playerSettings.set((s) => ({ ...s, reciter: e.target.value }))}
         >
-          {RECITERS.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
+          {GROUPS.map(([g, label]) => (
+            <optgroup key={g} label={label}>
+              {RECITERS.filter((r) => r.groups[0] === g).map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <p className="muted">
@@ -158,16 +174,127 @@ export function Downloads() {
   )
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, books = false }: { children: React.ReactNode; books?: boolean }) {
   return (
     <div className="screen">
       <header className="topbar">
         <button className="icon-button" aria-label="رجوع" onClick={back}>
           <Icon name="chevronRight" />
         </button>
-        <h1 className="topbar-title">الاستماع بدون إنترنت</h1>
+        <h1 className="topbar-title">بدون إنترنت</h1>
       </header>
-      <main className="content">{children}</main>
+      <main className="content">
+        <div className="segmented two" role="radiogroup" aria-label="النوع">
+          <button role="radio" aria-checked={!books} onClick={() => books && navigate('downloads', { replace: true })}>
+            التلاوات
+          </button>
+          <button role="radio" aria-checked={books} onClick={() => !books && navigate('downloads?t=books', { replace: true })}>
+            التفاسير والترجمات
+          </button>
+        </div>
+        {children}
+      </main>
     </div>
+  )
+}
+
+/** Tafsirs, books of the sciences of the ayah and translations, kept whole on the device for reading offline. */
+function BookDownloads() {
+  const items: (Book | Translation)[] = [...BOOKS, ...TRANSLATIONS]
+  const [kept, setKept] = useState<Record<string, number>>({})
+  const [busy, setBusy] = useState<{ key: string; done: number; total: number } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const abort = useRef<AbortController | null>(null)
+  const key = (x: Book | Translation) => ('slug' in x ? x.id : `t-${x.id}`)
+
+  const refresh = useCallback(async () => {
+    const out: Record<string, number> = {}
+    for (const x of items) out[key(x)] = await keptCount(x)
+    setKept(out)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
+  useEffect(() => () => abort.current?.abort(), [])
+
+  if (typeof caches === 'undefined') return <p className="muted">هذا المتصفح لا يدعم حفظ الكتب على الجهاز.</p>
+
+  const get = async (x: Book | Translation) => {
+    const ctrl = new AbortController()
+    abort.current = ctrl
+    setError(null)
+    setBusy({ key: key(x), done: 0, total: filesOf(x).length })
+    try {
+      await downloadItem(x, (done, total) => setBusy({ key: key(x), done, total }), ctrl.signal)
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setError('توقف التحميل. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.')
+    }
+    setBusy(null)
+    void refresh()
+  }
+
+  return (
+    <>
+      <p className="muted">
+        كل سورة تفتحها في تفسير أو ترجمة تبقى على جهازك تلقائيًا. ولتقرأ كتابًا كاملًا بدون إنترنت، حمّله هنا مرة واحدة.
+      </p>
+      {error && <p className="warn">{error}</p>}
+      <ul className="list">
+        {items.map((x) => {
+          const k = key(x)
+          const total = filesOf(x).length
+          const have = kept[k] ?? 0
+          const isBook = 'slug' in x
+          const active = busy?.key === k
+          return (
+            <li key={k} className="row-with-action">
+              <div className="row">
+                <span className="row-main">
+                  <span className="row-title">{isBook ? x.short : `ترجمة ${x.language.replace(/^ال/, '')}`}</span>
+                  {active ? (
+                    <span className="bar-track">
+                      <span className="bar-fill" style={{ width: `${(busy.done / busy.total) * 100}%` }} />
+                    </span>
+                  ) : (
+                    <span className="row-sub">
+                      {isBook ? x.title.split(' – ')[0] : x.translator}
+                      {' • '}
+                      {have === total
+                        ? 'محمّل كاملًا ✓'
+                        : have > 0
+                          ? `${arabicDigits(have)} من ${arabicDigits(total)} سورة على الجهاز`
+                          : isBook
+                            ? `نحو ${arabicDigits(Math.max(1, Math.round(x.mb / 4)))} ميجابايت للتحميل`
+                            : 'نحو ١ ميجابايت'}
+                    </span>
+                  )}
+                </span>
+              </div>
+              {active ? (
+                <button className="icon-button" aria-label="إيقاف" onClick={() => abort.current?.abort()}>
+                  <Icon name="close" size={18} />
+                </button>
+              ) : have === total ? (
+                <button
+                  className="icon-button"
+                  aria-label={`حذف ${isBook ? x.short : x.language}`}
+                  onClick={async () => {
+                    await deleteItem(x)
+                    void refresh()
+                  }}
+                >
+                  <Icon name="trash" size={18} />
+                </button>
+              ) : (
+                <button className="icon-button" aria-label="تحميل" disabled={Boolean(busy)} onClick={() => void get(x)}>
+                  <Icon name="download" size={20} />
+                </button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }

@@ -1,4 +1,15 @@
 import { normalize } from './search'
+import { createStore } from './store'
+
+export interface StudyPrefs {
+  /** 'muyassar' (built in) or a book id from data/books. */
+  tafsir: string
+  irab: string
+  /** Translation language. */
+  lang: string
+}
+
+export const studyPrefs = createStore<StudyPrefs>('lawh:study', { tafsir: 'muyassar', irab: 'ukbari', lang: 'en' })
 
 export interface TafsirData {
   source: string

@@ -51,6 +51,8 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run build
+      # The books read on demand stay on the web app's site; the APK reads them from there.
+      - run: rm -rf dist/content
       - run: npx cap sync android
       - name: Assemble APK
         working-directory: android

@@ -13,7 +13,8 @@
     "verify-text": "node scripts/verify-text.mjs",
     "tajweed": "npm install --no-save quran@0.0.9 && node scripts/build-tajweed.mjs",
     "icons": "node scripts/build-icons.mjs",
-    "android:sync": "npm run build && cap sync android",
+    "android:sync": "npm run build && node -e \"require('fs').rmSync('dist/content',{recursive:true,force:true})\" && cap sync android",
+    "content": "node --experimental-strip-types scripts/build-content.mjs",
     "check-reciters": "node scripts/check-reciters.mjs"
   },
   "dependencies": {

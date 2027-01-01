@@ -4050,15 +4050,19 @@ a.button {
 
 .reciter-row .reciter {
   flex: 1;
-  padding-inline-end: 36px;
+  padding-inline-end: 34px;
   text-align: start;
 }
 
 .reciter-row .star {
   position: absolute;
-  inset-inline-end: 2px;
-  top: 50%;
-  transform: translateY(-50%);
+  inset-inline-end: 0;
+  top: 0;
+  width: 34px;
+  height: 100%;
+  min-width: 0;
+  border-radius: 12px 0 0 12px;
+  background: none;
   color: var(--muted);
 }
 

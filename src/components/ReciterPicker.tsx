@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { arabicDigits } from '../lib/quran'
 import { GROUPS, RECITERS, type ReciterGroup, favoriteReciters, toggleFavorite } from '../lib/reciters'
 import { useStore } from '../lib/store'
 import { Icon } from './Icon'
@@ -23,7 +24,7 @@ export function ReciterPicker({ value, onChange }: { value: string; onChange: (i
       <div className="chips compact book-chips" role="radiogroup" aria-label="نوع التلاوة">
         {(
           [
-            ['favorites', `★ المفضّلون${favorites.length ? ` (${favorites.length})` : ''}`],
+            ['favorites', `★ المفضّلون${favorites.length ? ` (${arabicDigits(favorites.length)})` : ''}`],
             ['all', 'الكل'],
             ...GROUPS,
           ] as [Filter, string][]

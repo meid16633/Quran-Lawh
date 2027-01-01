@@ -58,7 +58,12 @@
   own speech recognition, Siri, under Apple's terms; the app sends nothing itself)
 - Share the app, and «تواصل معنا» (an email to quranlawh@gmail.com)
 
-**Listening** (12 reciters from [EveryAyah](https://everyayah.com), including Al-Husary's teaching recitation)
+**Listening** (37 reciters from [EveryAyah](https://everyayah.com))
+- Reciters by kind of recitation: murattal, mujawwad, hadr, teaching (Al-Husary and Al-Minshawy with a pause to
+  repeat), the imams of the Haram in Makkah and of the Prophet's Mosque, and translations read aloud (English,
+  Saheeh International read by Ibrahim Walk; Urdu by Shamshad Ali Khan). A reciter can be in more than one kind
+- A star keeps favourite reciters first
+- A playlist: whole surahs one after another, each with its own reciter, reordered or removed at will
 - Follow-along: the recited ayah is highlighted and pages turn by themselves
 - Repeat each ayah and/or the whole passage (1–10 times or forever), stop at the end of the page, surah or juz
 - A pause after every ayah to repeat it yourself, and playback speed
@@ -88,6 +93,14 @@
 
 **Study (التدبر والفهم)**
 - Tafsir al-Muyassar and the meanings of unusual words for every ayah
+- Six more tafsirs: al-Sa'di, Ibn Kathir, al-Baghawi, al-Tabari, al-Qurtubi and al-Jalalayn; the causes of revelation
+  (al-Wahidi's *Asbab al-Nuzul*); i'rab and sarf (al-'Ukbari's *al-Tibyan* and al-Samin al-Halabi's *al-Durr
+  al-Masun*); and translations of the meanings in eight languages. These are read on demand: each surah is fetched
+  from the app's own site the first time it is opened and then kept on the device, and whole books can be downloaded
+  for offline reading (تحميل بدون إنترنت → التفاسير والترجمات)
+
+**Hadith (الأحاديث)**
+- Hadiths of al-Nawawi's Forty with Ibn Daqiq al-'Id's explanation, the books each is in, and a share button
 - Similar verses (المتشابهات) with the differing words highlighted
 - A reflection journal, ayah of the day, and ayahs shared as designed image cards
 
@@ -160,6 +173,37 @@ dhikr, or verses recited on an occasion, is also tied to its occasion: words fro
 beside it. Those that could not be found, such as Ayat al-Kursi after the prayer (reported only in al-Nasa'i's
 *al-Sunan al-Kubra*), were left out. The vowel marks are ours; the check compares the letters.
 
+The books read on demand (`public/content/`, built by `scripts/build-content.mjs`, listed in `src/data/books.ts`) are
+served from the app's own site, one file per surah, and are neither precached nor bundled in the Android app (which reads
+them from the site). They come from [tafsir_api](https://github.com/spa5k/tafsir_api) (MIT), pinned to commit 3dc9adb:
+
+- *Tafsir al-Sa'di*, *Tafsir Ibn Kathir*, *Ma'alim al-Tanzil* (al-Baghawi), *Jami' al-Bayan* (al-Tabari), *al-Jami'
+  li-Ahkam al-Qur'an* (al-Qurtubi), *Tafsir al-Jalalayn* and al-Samin al-Halabi's *al-Durr al-Masun*: texts of
+  Tarteel's Quranic Universal Library. All are in the public domain: their authors died centuries ago, al-Sa'di in
+  1956 (over 70 years). The text is kept as published; editors' notes in it (written `[[…]]`) are shown in smaller type.
+- al-Wahidi's *Asbab al-Nuzul* and al-'Ukbari's *al-Tibyan fi I'rab al-Qur'an*: classical works from
+  [Quranpedia.net](https://quranpedia.net), dump version 2026-12-25, credited here as its terms ask.
+- Left out because their terms are not clear to us: *al-Tafsir al-Wasit* (Tantawi, d. 2010), *al-Tahrir wa al-Tanwir*
+  (Ibn 'Ashur, d. 1973) and *al-Mukhtasar fi Tafsir al-Qur'an* (a modern work). No per-ayah book of balagha with
+  clear terms was found, so balagha is not included.
+
+The translations are from [Tanzil](https://tanzil.net/trans/), by way of [quran-json](https://github.com/risan/quran-json)
+3.1.2: Saheeh International (English), Muhammad Hamidullah (French), Abul A'la Maududi (Urdu), the Diyanet (Turkish),
+Elmir Kuliev (Russian), Muhammad Isa García (Spanish), Muhiuddin Khan (Bengali) and Knut Bernström (Swedish). Tanzil's
+terms: **for non-commercial use only**, with credit; any other use needs the translator's or publisher's permission. The
+app is free and without ads; if that ever changes, these translations have to be removed or licensed. The Indonesian and
+Chinese translations of the same package come from quranenc.com, whose terms we could not check, and are left out.
+
+The hadith page (`public/data/hadith.json`, built by `scripts/build-hadith.mjs`) gives al-Nawawi's text as published on
+Sunnah.com (in [hadith-json](https://github.com/AhmedBaset/hadith-json)). A hadith is kept only when every clause of it,
+ignoring diacritics, the spelling of hamza and alef and formulas such as «صلى الله عليه وسلم», is found in order in a
+hadith of a book al-Nawawi names (Sahih al-Bukhari, Sahih Muslim, the Sunan, Musnad Ahmad, Sunan al-Darimi), with at most
+four words of the book between two of its words. 14 of the 42 pass; the others are left out, either because al-Nawawi
+cites books we do not hold (al-Daraqutni, al-Bayhaqi, *Kitab al-Hujja*) or because his wording differs from the books'
+wording in this copy. The explanation is Ibn Daqiq al-'Id's (d. 702 AH) *Sharh al-Arba'in al-Nawawiyya*, a public-domain
+work, from the [OpenITI](https://github.com/OpenITI) corpus (text Shamela 0011244); page and manuscript markers and
+footnote numbers are removed.
+
 Prayer times (`src/lib/prayer.ts`) are worked out on the device, with nothing fetched: the sun's position from the US
 Naval Observatory's *approximate solar coordinates* (public domain) and the standard formulas for each prayer, with the
 angles each authority publishes: Umm al-Qura (Fajr 18.5°, Isha 90 minutes after Maghrib, 120 in Ramadan), the Egyptian
@@ -190,6 +234,8 @@ npm run build      # production build in dist/
 npm run data       # regenerate public/data/quran.json from the pinned source packages
 npm run tajweed -- <quran-tajweed> <quran-ws>   # regenerate public/data/tajweed.json (see the script header)
 node --experimental-strip-types scripts/check-adhkar.mjs <hadith-json>   # check every dhikr against its book
+npm run content -- <tafsir_api> <quran-json>   # regenerate public/content (see the script header)
+node scripts/build-hadith.mjs <hadith-json> <OpenITI 0725AH>   # regenerate and check public/data/hadith.json
 npm run icons      # regenerate icons from public/favicon.svg (needs Playwright)
 ```
 
@@ -216,5 +262,6 @@ Questions and suggestions: quranlawh@gmail.com
 
 The app's source code is released under the [MIT License](LICENSE).
 Third-party content keeps its own terms: the Quran text, tafsir and font are © King Fahd Glorious Qur'an
-Printing Complex; quran-meta is MIT; tafsir_api is MIT; the tajweed annotations (cpfair/quran-tajweed and
+Printing Complex; quran-meta is MIT; tafsir_api is MIT; the classical tafsirs and Ibn Daqiq al-'Id's explanation are in
+the public domain; the translations are Tanzil's, for non-commercial use only; the tajweed annotations (cpfair/quran-tajweed and
 quran-ws/quran-tajweed) are CC BY 4.0.

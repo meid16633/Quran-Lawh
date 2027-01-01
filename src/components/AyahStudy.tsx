@@ -239,7 +239,7 @@ function TranslationView({ index }: { index: number }) {
         </p>
       )}
       <p className="muted">
-        ترجمة معاني القرآن إلى اللغة {t.language.replace(/^ال/, '')}: {t.translator} (من موقع Tanzil). الترجمة بيان
+        ترجمة معاني القرآن إلى {t.language}: {t.translator} (من موقع Tanzil). الترجمة بيان
         للمعنى، وليست قرآنًا.
       </p>
     </div>

@@ -5,12 +5,12 @@ import { PeriodicControls } from '../components/PeriodicControls'
 import { ReminderControls } from '../components/ReminderControls'
 import { TajweedGuide } from '../components/TajweedGuide'
 import { backupFileName, exportBackup, importBackup } from '../lib/backup'
-import { accountsShown } from '../lib/cloud'
+import { cloudAvailable } from '../lib/cloud'
 import { useQuran } from '../lib/context'
 import { mistakes } from '../lib/hifz'
 import { arabicDigits } from '../lib/quran'
 import { deleteAllTakes, recordingsUsage } from '../lib/recorder'
-import { back, navigate, useRoute } from '../lib/router'
+import { back, navigate } from '../lib/router'
 import { readerPrefs, settings, useStore, type Theme } from '../lib/store'
 import { widgetAvailable } from '../lib/widget'
 
@@ -25,7 +25,7 @@ export function SettingsScreen() {
   const q = useQuran()
   const s = useStore(settings)
   const prefs = useStore(readerPrefs)
-  const accounts = accountsShown(useRoute().params)
+  const accounts = cloudAvailable()
 
   return (
     <div className="screen">

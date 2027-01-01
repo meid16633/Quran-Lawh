@@ -36,6 +36,28 @@
 - Tajweed colours (madd by length, ghunnah, qalqalah, idgham, silent letters) with a colour guide, checked against a
   second, independent rule set
 
+**Daily use (اليوم)**
+- A «اليوم» tab gathering the day's worship: the Hijri and Gregorian date, the prayers with the time left to the next one,
+  and what is done of the morning and evening adhkar, the adhkar after the last prayer, the wird, the review, the awrad
+  and the sleep adhkar
+- Adhkar and duas: morning, evening, before sleep, after the prayer (their counters start over at each prayer), duas for
+  occasions (waking, the adhan, the mosque, leaving home, food, distress, istikhara, rain and wind, sneezing, visiting the
+  sick, a calamity, anger, the end of a sitting) and daily awrad; a search through all of them without diacritics, and
+  favourites with a star
+- Prayer times worked out on the device, with a countdown to the next prayer, also shown in the line above the mushaf
+  page; seven methods of calculation (Umm al-Qura by default) and the Hanafi Asr; the place is the device's location
+  (asked for only when the user taps for it, rounded to about a kilometre and never sent anywhere) or a city from a list
+- An alert a chosen number of minutes before each prayer (15 by default; each prayer can be left out): notifications in
+  the Android app, and on iPhone, where a web app cannot wake itself, a calendar file of the next 30 days with an event at
+  each prayer and an alert before it
+- The Hijri date by the Umm al-Qura calendar, movable a day or two in the settings
+- The qibla by the compass (on iPhone after allowing motion and orientation), or as a bearing from north without one
+- Search: ready suggestions (الكهف، الملك، الواقعة، الرحمن، البقرة، آية الكرسي), by page number (ص ٥٠) and juz (جزء ٣,
+  جزء عم), a bare number as page, surah or juz, by reciter (choosing them for listening), filters for Meccan or Medinan
+  surahs and for one juz, and by voice where the device can turn speech into text (Safari does this through the phone's
+  own speech recognition, Siri, under Apple's terms; the app sends nothing itself)
+- Share the app, and «تواصل معنا»
+
 **Listening** (12 reciters from [EveryAyah](https://everyayah.com), including Al-Husary's teaching recitation)
 - Follow-along: the recited ayah is highlighted and pages turn by themselves
 - Repeat each ayah and/or the whole passage (1–10 times or forever), stop at the end of the page, surah or juz
@@ -130,6 +152,25 @@ The morning and evening adhkar (`src/data/adhkar.ts`) were chosen from *Hisn al-
 `scripts/check-adhkar.mjs` looks each one up, word for word, in the book named under it; those that could not be found
 were left out. Verses among them are shown from the mushaf text itself.
 
+The adhkar and duas for sleep, after the prayer, for occasions and the daily awrad (`src/data/duas.ts`) are chosen from
+*Hisn al-Muslim* too, and checked the same way by `scripts/check-adhkar.mjs`, against Sahih al-Bukhari, Sahih Muslim,
+the Sunan of Abu Dawud, al-Tirmidhi, al-Nasa'i and Ibn Majah and al-Adab al-Mufrad (from Sunnah.com, as packaged in
+[hadith-json](https://github.com/AhmedBaset/hadith-json); the books are only read by the check, never shipped). A short
+dhikr, or verses recited on an occasion, is also tied to its occasion: words from the same hadith (`with`) must be found
+beside it. Those that could not be found, such as Ayat al-Kursi after the prayer (reported only in al-Nasa'i's
+*al-Sunan al-Kubra*), were left out. The vowel marks are ours; the check compares the letters.
+
+Prayer times (`src/lib/prayer.ts`) are worked out on the device, with nothing fetched: the sun's position from the US
+Naval Observatory's *approximate solar coordinates* (public domain) and the standard formulas for each prayer, with the
+angles each authority publishes: Umm al-Qura (Fajr 18.5°, Isha 90 minutes after Maghrib, 120 in Ramadan), the Egyptian
+General Authority of Survey (19.5°, 17.5°), the Muslim World League (18°, 17°), Karachi (18°, 18°), ISNA (15°, 15°),
+Kuwait (18°, 17.5°) and Qatar (18°, Isha 90 minutes after Maghrib). Dhuhr is a minute after the meridian. Far north,
+Fajr and Isha are kept to a share of the night (the angle-based rule). The times were compared with
+[adhan-js](https://github.com/batoulapps/adhan-js) (MIT), an independent implementation: across these methods, four
+seasons, both Asr schools and latitudes from Karachi to London, none differs by more than a minute. The qibla is the
+great-circle bearing to the Kaaba (21.4225° N, 39.8262° E). The Hijri date is the Umm al-Qura calendar as the device's
+own `Intl` calendar gives it.
+
 Tajweed colours come from [quran-tajweed](https://github.com/cpfair/quran-tajweed) (CC BY 4.0), built from the
 Dar al-Maarifah colour-coded mushaf. Its annotations point into the Tanzil text, so `scripts/build-tajweed.mjs` moves
 them onto the King Fahd text letter by letter (an alignment of the base letters of both texts; 1 letter of 73,000
@@ -148,6 +189,7 @@ npm test           # unit tests
 npm run build      # production build in dist/
 npm run data       # regenerate public/data/quran.json from the pinned source packages
 npm run tajweed -- <quran-tajweed> <quran-ws>   # regenerate public/data/tajweed.json (see the script header)
+node --experimental-strip-types scripts/check-adhkar.mjs <hadith-json>   # check every dhikr against its book
 npm run icons      # regenerate icons from public/favicon.svg (needs Playwright)
 ```
 

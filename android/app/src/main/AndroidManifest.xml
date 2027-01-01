@@ -50,6 +50,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Prayer times and the qibla: asked only when the user taps «استخدم موقعي». -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Capacitor's web view asks for both; Android 12+ lets the user give the approximate location only. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Recording your own recitation («سمّع لنفسك»); asked for only when you start a recording -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

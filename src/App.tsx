@@ -9,9 +9,14 @@ import { lastDirection, navigate, useRoute } from './lib/router'
 import { lastRead, settings, useStore } from './lib/store'
 import { startSync } from './lib/sync'
 import { checkForUpdate } from './lib/update'
+import { alertsAvailable, applyPrayerAlerts, prayerAlerts } from './lib/prayerAlerts'
+import { prayerPrefs } from './lib/prayerPrefs'
 import { syncWidget, widgetAvailable } from './lib/widget'
 import { Achievements } from './screens/Achievements'
-import { Adhkar } from './screens/Adhkar'
+import { Adhkar, AdhkarHub, DuaList } from './screens/Adhkar'
+import { Prayer } from './screens/Prayer'
+import { Qibla } from './screens/Qibla'
+import { Today } from './screens/Today'
 import { Downloads } from './screens/Downloads'
 import { Hifz } from './screens/Hifz'
 import { Home } from './screens/Home'
@@ -82,6 +87,21 @@ export function App() {
     }
   }, [quran])
 
+  // Android: keep the alerts before each prayer a week ahead, and follow a change of place or method.
+  useEffect(() => {
+    if (!alertsAvailable()) return
+    const refresh = () => {
+      if (prayerAlerts.get().enabled) void applyPrayerAlerts(prayerPrefs.get(), prayerAlerts.get())
+    }
+    refresh()
+    const unsubscribe = prayerPrefs.subscribe(refresh)
+    const handle = import('@capacitor/app').then(({ App: CapApp }) => CapApp.addListener('resume', refresh))
+    return () => {
+      unsubscribe()
+      void handle.then((h) => h.remove())
+    }
+  }, [])
+
   // Android home-screen widget: keep its texts current, and follow its links (lawh://wird, lawh://ayah/<index>).
   useEffect(() => {
     if (!quran || !widgetAvailable()) return
@@ -149,7 +169,14 @@ export function App() {
   } else if (screen === 'achievements') {
     content = <Achievements />
   } else if (screen === 'adhkar') {
-    content = <Adhkar />
+    content =
+      arg === 'morning' || arg === 'evening' ? <Adhkar initial={arg} /> : arg ? <DuaList id={arg} /> : <AdhkarHub />
+  } else if (screen === 'today') {
+    content = <Today />
+  } else if (screen === 'prayer') {
+    content = <Prayer />
+  } else if (screen === 'qibla') {
+    content = <Qibla />
   } else if (screen === 'downloads') {
     content = <Downloads />
   } else if (screen === 'quiz') {

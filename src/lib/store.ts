@@ -90,6 +90,8 @@ export type Theme = 'auto' | 'light' | 'sepia' | 'dark'
 
 export interface Settings {
   theme: Theme
+  /** Days added to the Umm al-Qura Hijri date (-2 to 2). */
+  hijriOffset?: number
 }
 
 export interface Bookmark {

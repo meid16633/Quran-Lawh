@@ -16,6 +16,9 @@ import { arabicDigits } from '../lib/quran'
 import { navigate } from '../lib/router'
 import { isDue } from '../lib/srs'
 import { verseOnly } from '../lib/words'
+import { hijri } from '../lib/hijri'
+import { PRAYER_NAMES, remaining } from '../lib/prayer'
+import { usePrayerTimes } from '../lib/useNow'
 import { bookmarks, lastRead, toggleBookmark, useStore } from '../lib/store'
 
 type Tab = 'surahs' | 'juz' | 'bookmarks' | 'notes'
@@ -52,6 +55,7 @@ export function Home() {
 
       <main className="content">
         <UpdateCard />
+        <DayStrip />
         <ContinueCard />
         <TodayCards />
         <AdhkarCard />
@@ -115,6 +119,24 @@ function TodayCards() {
   )
 }
 
+/** The Hijri date and the next prayer, opening the day's worship. */
+function DayStrip() {
+  const { times, now } = usePrayerTimes()
+  const h = hijri(now)
+  return (
+    <button className="day-strip" onClick={() => navigate('today')}>
+      <span className="day-strip-date">{h?.text ?? now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}</span>
+      <span className="day-strip-prayer">
+        <Icon name="clock" size={16} />
+        {times
+          ? `${PRAYER_NAMES[times.next.id]} بعد ${remaining(times.next.at.getTime() - now.getTime())}`
+          : 'مواقيت الصلاة'}
+      </span>
+      <Icon name="chevronLeft" size={16} />
+    </button>
+  )
+}
+
 /** The adhkar of this time of day. */
 function AdhkarCard() {
   const state = useStore(adhkarState)
@@ -122,7 +144,7 @@ function AdhkarCard() {
   const total = listFor(when).length
   const done = doneToday(state, when)
   return (
-    <button className="card adhkar-link" onClick={() => navigate('adhkar')}>
+    <button className="card adhkar-link" onClick={() => navigate(`adhkar/${when}`)}>
       <Icon name={when === 'morning' ? 'sun' : 'moon'} />
       <span className="row-main">
         <span className="mini-title">{when === 'morning' ? 'أذكار الصباح' : 'أذكار المساء'}</span>

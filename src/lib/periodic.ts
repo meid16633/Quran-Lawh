@@ -261,7 +261,7 @@ export function periodicIcs(q: Quran, p: Periodic, now: Date, seed: number, url?
 }
 
 /** iCalendar lines are at most 75 octets; longer ones continue on the next line after a space. */
-function fold(lines: string[]): string[] {
+export function fold(lines: string[]): string[] {
   const enc = new TextEncoder()
   return lines.map((line) => {
     if (enc.encode(line).length <= 75) return line

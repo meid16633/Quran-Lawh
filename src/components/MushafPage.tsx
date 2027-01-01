@@ -7,6 +7,7 @@ import type { HifzMode } from '../lib/store'
 import { type TajweedData, pieces, runsOf } from '../lib/tajweed'
 import { firstLetter, wordKey, words } from '../lib/words'
 import { Icon } from './Icon'
+import { NextPrayer } from './NextPrayer'
 
 /** What the reader does on the page it is showing. The pages beside it are only looked at while they slide past. */
 export interface PageActions {
@@ -202,7 +203,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
             {q.surahs[q.surahOf(first)].name}
           </button>
         </span>
-        <Icon name="tune" size={16} />
+        {p.offset === 0 && !p.mini ? <NextPrayer /> : <Icon name="tune" size={16} />}
         <span className="page-juz">
           الجزء {arabicDigits(q.juzOf(first))}
           <button

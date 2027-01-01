@@ -59,3 +59,17 @@ describe('SearchIndex', () => {
     expect(index.reference('الصلاة')).toBeNull()
   })
 })
+
+describe('jumps by number', async () => {
+  const { jumps } = await import('./search')
+  it('reads pages, juz and bare numbers', () => {
+    expect(jumps('صفحة ٥٠', 604, 114)).toEqual([{ page: 50 }])
+    expect(jumps('ص 604', 604, 114)).toEqual([{ page: 604 }])
+    expect(jumps('الصفحة 700', 604, 114)).toEqual([])
+    expect(jumps('جزء ٣', 604, 114)).toEqual([{ juz: 3 }])
+    expect(jumps('جزء عم', 604, 114)).toEqual([{ juz: 30 }])
+    expect(jumps('18', 604, 114)).toEqual([{ page: 18 }, { surah: 17 }, { juz: 18 }])
+    expect(jumps('٢٠٠', 604, 114)).toEqual([{ page: 200 }])
+    expect(jumps('الكهف', 604, 114)).toEqual([])
+  })
+})

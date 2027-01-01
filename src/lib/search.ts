@@ -46,14 +46,14 @@ export class SearchIndex {
     this.surahNames = quran.surahs.map((s) => normalize(s.name))
   }
 
-  /** Ayah indexes whose text contains the query, in mushaf order. */
-  ayahs(query: string, limit = 300): { results: number[]; total: number } {
+  /** Ayah indexes whose text contains the query, in mushaf order; `keep` narrows them (the search filters). */
+  ayahs(query: string, limit = 300, keep?: (i: number) => boolean): { results: number[]; total: number } {
     const q = normalize(query)
     const results: number[] = []
     let total = 0
     if (q.length < 2) return { results, total }
     this.forms.forEach((forms, i) => {
-      if (forms.some((f) => f.includes(q))) {
+      if ((!keep || keep(i)) && forms.some((f) => f.includes(q))) {
         total++
         if (results.length < limit) results.push(i)
       }
@@ -78,6 +78,44 @@ export class SearchIndex {
     if (ayah < 1 || ayah > this.quran.surahs[surahNum - 1].ayahs) return null
     return this.quran.indexOf(surahNum, ayah)
   }
+}
+
+/** Juz known by their first words. */
+const JUZ_NAMES: Record<string, number> = { عم: 30, تبارك: 29, 'قد سمع': 28 }
+
+export interface Jump {
+  page?: number
+  juz?: number
+  /** 0-based */
+  surah?: number
+}
+
+/**
+ * Places a query names by number: «صفحة ٥٠» or «ص 50», «جزء ٣» or «جزء عم»; a bare number may be a page, a surah or
+ * a juz, so it gives each it can be.
+ */
+export function jumps(query: string, pages: number, surahs: number): Jump[] {
+  const raw = query.trim().replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+  const num = raw.match(/(\d+)\s*$/)?.[1]
+  const word = normalize(raw.replace(/\d+/g, ''))
+  if (/^(?:ص|صفحه|الصفحه|p|page)$/i.test(word || raw.replace(/[\d\s]+/g, '')) && num) {
+    const n = Number(num)
+    return n >= 1 && n <= pages ? [{ page: n }] : []
+  }
+  const juz = word.match(/^(?:ج|جز|الجز)(?: (.+))?$/)
+  if (juz && (num || juz[1])) {
+    const n = num ? Number(num) : JUZ_NAMES[juz[1]!]
+    return n >= 1 && n <= 30 ? [{ juz: n }] : []
+  }
+  if (/^\d+$/.test(raw)) {
+    const n = Number(raw)
+    const out: Jump[] = []
+    if (n >= 1 && n <= pages) out.push({ page: n })
+    if (n >= 1 && n <= surahs) out.push({ surah: n - 1 })
+    if (n >= 1 && n <= 30) out.push({ juz: n })
+    return out
+  }
+  return []
 }
 
 function toNumber(s: string): number {

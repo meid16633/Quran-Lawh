@@ -1816,7 +1816,7 @@ button:disabled {
 
 .bottom-nav {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   padding: 4px 8px calc(var(--safe-bottom) + 4px);
   background: color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter: blur(10px);
@@ -3511,4 +3511,495 @@ select.input {
   font-weight: 700;
   color: var(--accent);
   white-space: nowrap;
+}
+
+/* ---------- phase 2: daily use (adhkar and duas, prayer times, qibla, the day's worship, search) ---------- */
+
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.card-title.small {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cat-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.adhkar-cats .row.now .cat-icon {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.dhikr-place {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dhikr-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.dhikr-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dhikr-foot .muted {
+  flex: 1;
+}
+
+.dhikr-star {
+  color: var(--muted);
+}
+
+.dhikr-star.on {
+  color: var(--gold);
+}
+
+.section-jump {
+  position: sticky;
+  top: calc(var(--safe-top) + 60px);
+  z-index: 2;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 4px 0;
+  margin: 0 -16px;
+  padding-inline: 16px;
+  background: var(--bg);
+  scrollbar-width: none;
+}
+
+.section-jump .chip {
+  flex: none;
+}
+
+.dua-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-margin-top: calc(var(--safe-top) + 112px);
+}
+
+/* Prayer times */
+
+.prayer-hero {
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  background: linear-gradient(135deg, var(--hero) 0%, color-mix(in srgb, var(--hero) 70%, #000) 100%);
+  border-color: transparent;
+  color: #fff;
+}
+
+.prayer-next {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.prayer-next small {
+  font-size: 17px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.prayer-count {
+  font-size: 44px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.prayer-date {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.prayer-list .row {
+  min-height: 54px;
+}
+
+.prayer-list .row.current .row-title::after {
+  content: ' • الآن';
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.prayer-list .row.next {
+  background: var(--accent-soft);
+}
+
+.prayer-list .row.next .row-title,
+.prayer-list .row.next .prayer-time {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.prayer-left {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.prayer-time {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.place-row {
+  padding: 4px 0 10px;
+  color: var(--accent);
+}
+
+.place-row .row-main {
+  color: var(--text);
+}
+
+.place-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The next prayer in the line above the mushaf page. */
+.next-prayer {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1;
+  color: inherit;
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  white-space: nowrap;
+}
+
+.next-prayer.soon {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+/* Qibla */
+
+.qibla {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.qibla-dial {
+  width: min(82vw, 340px);
+  height: auto;
+  overflow: visible;
+}
+
+.qibla-rose {
+  transition: transform 0.25s ease-out;
+}
+
+.dial-ring {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.dial-inner {
+  fill: none;
+  stroke: color-mix(in srgb, var(--gold) 45%, transparent);
+  stroke-width: 1;
+}
+
+.dial-tick {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.dial-letter {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--muted);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dial-letter.north {
+  fill: var(--danger);
+}
+
+.qibla-needle {
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.qibla-kaaba rect {
+  fill: var(--text);
+}
+
+.qibla-kaaba .band {
+  fill: var(--gold);
+}
+
+.dial-hub {
+  fill: var(--accent);
+}
+
+.dial-pointer {
+  fill: var(--gold);
+}
+
+.qibla.aligned .dial-ring {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.qibla-status {
+  margin: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.qibla.aligned + .qibla-status {
+  color: var(--accent);
+}
+
+/* The day's worship */
+
+.today-date {
+  align-items: center;
+  text-align: center;
+}
+
+.hijri-big {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hijri-adjust {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.settings-section .hijri-adjust {
+  align-items: stretch;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.stepper .icon-button {
+  border: 1px solid var(--border);
+  font-size: 22px;
+}
+
+.stepper-value {
+  min-width: 96px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.prayer-card {
+  gap: 12px;
+  text-align: start;
+}
+
+.prayer-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.prayer-card-head > span {
+  flex: 1;
+  color: var(--text);
+}
+
+.prayer-card-head .text-button {
+  flex: none;
+}
+
+.prayer-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.prayer-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0;
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.prayer-cell b {
+  font-size: 13px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-cell.next {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.prayer-cell.next b {
+  color: var(--accent);
+}
+
+.worship {
+  gap: 6px;
+}
+
+.worship-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.worship-list {
+  margin-top: 8px;
+  border: none;
+  background: none;
+}
+
+.worship-list .row {
+  padding-inline: 0;
+}
+
+.worship-list .row.done .cat-icon {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.worship-list .row.done .row-sub {
+  color: var(--accent);
+}
+
+/* The date and the next prayer on the home screen. */
+.day-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.day-strip-date {
+  flex: 1;
+  text-align: start;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.day-strip-prayer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Search */
+
+.suggestions .chip {
+  min-height: 40px;
+  padding: 0 18px;
+}
+
+.jump-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.card.jump {
+  align-items: flex-start;
+}
+
+.search-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.juz-select {
+  width: auto;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.icon-button.mic.on {
+  background: var(--accent);
+  color: var(--bg);
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  50% {
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+/* An input in a column keeps its height (.input grows along a row). */
+.content > .input,
+.field > .input {
+  flex: none;
 }

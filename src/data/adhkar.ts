@@ -21,6 +21,19 @@ export interface Dhikr {
    * day («أمسينا» for «أصبحنا»), or a narrator's remark comes between two parts.
    */
   check?: string[]
+  /** When or how it is said, in our own words. */
+  note?: string
+  /** Several passages, each [surah, first ayah, last ayah] (for more than one surah). */
+  passages?: [number, number, number][]
+  /** Whole surahs to open in the mushaf (too long to show here). */
+  surahs?: number[]
+  /**
+   * For the check only: words of the same hadith that tie the dhikr to its occasion (a short dhikr could otherwise be
+   * found anywhere). For verses and surahs, the hadith that names them.
+   */
+  with?: string[]
+  /** For the check only: the hadith tells what to say in its own verbs (سبّحا), so the words are looked up on their own. */
+  loose?: boolean
 }
 
 export const ADHKAR_DAILY: Dhikr[] = [

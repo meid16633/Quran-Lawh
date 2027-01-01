@@ -13,6 +13,8 @@ import { deleteAllTakes, recordingsUsage } from '../lib/recorder'
 import { back, navigate } from '../lib/router'
 import { readerPrefs, settings, useStore, type Theme } from '../lib/store'
 import { widgetAvailable } from '../lib/widget'
+import { HijriAdjust } from '../components/HijriAdjust'
+import { CONTACT_URL, shareApp } from '../lib/share'
 
 const THEMES: [Theme, string][] = [
   ['auto', 'تلقائي'],
@@ -109,7 +111,21 @@ export function SettingsScreen() {
           </button>
         </section>
 
+        <section className="card settings-section">
+          <h2>التاريخ الهجري</h2>
+          <HijriAdjust />
+        </section>
+
+        <section className="card settings-section">
+          <h2>الصلاة</h2>
+          <button className="button secondary" onClick={() => navigate('prayer')}>
+            <Icon name="clock" size={18} /> المواقيت وطريقة الحساب والتنبيه قبل الصلاة
+          </button>
+        </section>
+
         <Backup />
+
+        <ShareAndContact />
 
         <section className="card settings-section about">
           <h2>عن التطبيق</h2>
@@ -135,6 +151,15 @@ export function SettingsScreen() {
             ما يظهر على شاشة القفل نصوص قصيرة من صحيحي البخاري ومسلم فقط، طوبق كل نص منها آليًا كلمةً كلمة مع متن الكتاب
             المنسوب إليه، و«متفق عليه» لما وُجد فيهما معًا.
           </p>
+          <p>
+            الأذكار والأدعية مختارة من «حصن المسلم»، وطوبق كل ذكر منها آليًا كلمةً كلمة مع متن كتاب الحديث المذكور تحته
+            (البخاري، مسلم، أبو داود، الترمذي، ابن ماجه، الأدب المفرد)، وما لم يوجد فيه لم يُضف. والآيات من نص المصحف.
+          </p>
+          <h3>مواقيت الصلاة والقبلة</h3>
+          <p>
+            تُحسب على جهازك دون إنترنت بالمعادلات الفلكية المعروفة (موضع الشمس بطريقة المرصد البحري الأمريكي)، وبزوايا
+            طريقة الحساب التي تختارها كما تنشرها جهتها. والموقع لا يُرسل إلى أي مكان. والتاريخ الهجري بتقويم أم القرى.
+          </p>
           <h3>ألوان التجويد</h3>
           <p>
             أحكام التجويد من مشروع quran-tajweed (مبني على مصحف التجويد الملون من دار المعرفة)، منقولة حرفًا حرفًا إلى نص
@@ -148,6 +173,30 @@ export function SettingsScreen() {
         </section>
       </main>
     </div>
+  )
+}
+
+function ShareAndContact() {
+  const [message, setMessage] = useState<string | null>(null)
+  return (
+    <section className="card settings-section">
+      <h2>شارك لوح</h2>
+      <div className="button-row">
+        <button
+          className="button secondary"
+          onClick={async () => {
+            const how = await shareApp()
+            setMessage(how === 'copied' ? 'نُسخ رابط التطبيق، الصقه لمن تحب.' : how === 'failed' ? 'تعذّرت المشاركة.' : null)
+          }}
+        >
+          <Icon name="share" size={18} /> شارك التطبيق
+        </button>
+        <a className="button secondary" href={CONTACT_URL} target="_blank" rel="noreferrer">
+          <Icon name="mail" size={18} /> تواصل معنا
+        </a>
+      </div>
+      {message && <p className="notice">{message}</p>}
+    </section>
   )
 }
 

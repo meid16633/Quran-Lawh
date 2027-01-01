@@ -1,11 +1,9 @@
 /** Where the app is installed from (see the README): the iPhone web app, with the Android download on the same page. */
 export const APP_URL = 'https://meid16633.github.io/Quran-Lawh/'
 
-/**
- * Where «تواصل معنا» leads. For now the project's public page for questions and suggestions on GitHub.
- * TODO(Mohamed): replace with the address he chooses.
- */
-export const CONTACT_URL = 'https://github.com/meid16633/Quran-Lawh/issues'
+/** The app's address for questions and suggestions («تواصل معنا»). */
+export const CONTACT_EMAIL = 'quranlawh@gmail.com'
+export const CONTACT_URL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('لوح')}`
 
 const TEXT = 'لَوْح: مصحف مجاني بلا إعلانات، للقراءة والحفظ والمراجعة والأذكار، يعمل بدون إنترنت.'
 

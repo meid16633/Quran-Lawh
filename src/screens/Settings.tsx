@@ -14,7 +14,7 @@ import { back, navigate } from '../lib/router'
 import { readerPrefs, settings, useStore, type Theme } from '../lib/store'
 import { widgetAvailable } from '../lib/widget'
 import { HijriAdjust } from '../components/HijriAdjust'
-import { CONTACT_URL, shareApp } from '../lib/share'
+import { CONTACT_EMAIL, CONTACT_URL, shareApp } from '../lib/share'
 
 const THEMES: [Theme, string][] = [
   ['auto', 'تلقائي'],
@@ -191,10 +191,13 @@ function ShareAndContact() {
         >
           <Icon name="share" size={18} /> شارك التطبيق
         </button>
-        <a className="button secondary" href={CONTACT_URL} target="_blank" rel="noreferrer">
+        <a className="button secondary" href={CONTACT_URL}>
           <Icon name="mail" size={18} /> تواصل معنا
         </a>
       </div>
+      <p className="muted">
+        لأسئلتك واقتراحاتك: <span dir="ltr">{CONTACT_EMAIL}</span>
+      </p>
       {message && <p className="notice">{message}</p>}
     </section>
   )

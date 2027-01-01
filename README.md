@@ -56,7 +56,7 @@
   جزء عم), a bare number as page, surah or juz, by reciter (choosing them for listening), filters for Meccan or Medinan
   surahs and for one juz, and by voice where the device can turn speech into text (Safari does this through the phone's
   own speech recognition, Siri, under Apple's terms; the app sends nothing itself)
-- Share the app, and «تواصل معنا»
+- Share the app, and «تواصل معنا» (an email to quranlawh@gmail.com)
 
 **Listening** (12 reciters from [EveryAyah](https://everyayah.com), including Al-Husary's teaching recitation)
 - Follow-along: the recited ayah is highlighted and pages turn by themselves
@@ -207,6 +207,10 @@ new key means every user has to uninstall once.
 
 A keystore of your own can be used instead through `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
 `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. With no secret at all, CI falls back to a temporary debug key.
+
+## Contact
+
+Questions and suggestions: quranlawh@gmail.com
 
 ## License
 

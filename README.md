@@ -15,7 +15,8 @@
 - Surah and juz index, "go to page", and continue from where you stopped
 - Search without diacritics, in modern spelling (الصلاة finds ٱلصَّلَوٰة), by surah name, or by reference (`2:255`, `البقرة ٢٥٥`)
 - Tap an ayah to listen from it, bookmark, copy or share it
-- Light, paper and night themes, adjustable Quran font size; works offline
+- Full-screen pages: the whole mushaf page fits the screen without scrolling, and a tap shows the controls
+- Light, paper and night themes; works offline
 - Tajweed colours (madd by length, ghunnah, qalqalah, idgham, silent letters) with a colour guide, checked against a
   second, independent rule set
 
@@ -39,7 +40,7 @@
 **Daily wird and khatma (الورد)**
 - Plan a khatma by pages per day (e.g. 3 pages → 202 days) or by length, from any page; the app shows the
   finish date (Gregorian and Hijri), tracks today's portion as you read, and can re-plan mid-khatma
-- A wird bookmark (علامة الورد), separate from the last page opened: it moves forward as you read and can be
+- A wird bookmark (علامة الورد), separate from the last page opened: it follows you as you turn pages, forward or back, and can be
   placed on any ayah; the home screen continues the wird, not the last lookup
 - A daily reminder at a chosen time: a notification in the Android app, or a repeating calendar event on iPhone
 - An ayah, hadith or dhikr on the lock screen every few minutes, hours or days (you choose), with quiet hours:

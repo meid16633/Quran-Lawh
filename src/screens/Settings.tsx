@@ -49,26 +49,6 @@ export function SettingsScreen() {
           </div>
         </section>
 
-        <section className="card settings-section">
-          <h2>حجم خط المصحف</h2>
-          <div className="slider-row">
-            <span className="slider-end small">ع</span>
-            <input
-              type="range"
-              min={18}
-              max={44}
-              step={1}
-              value={s.fontSize}
-              onChange={(e) => settings.set((prev) => ({ ...prev, fontSize: Number(e.target.value) }))}
-              aria-label="حجم الخط"
-            />
-            <span className="slider-end large">ع</span>
-          </div>
-          <p className="preview quran-font">
-            {q.text[1]} {arabicDigits(2)}
-          </p>
-        </section>
-
         <TajweedSection />
 
         <section className="card settings-section">

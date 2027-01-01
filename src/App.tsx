@@ -21,7 +21,7 @@ import { SettingsScreen } from './screens/Settings'
 export function App() {
   const [quran, setQuran] = useState<Quran | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const { theme, fontSize } = useStore(settings)
+  const { theme } = useStore(settings)
   const route = useRoute()
 
   useEffect(() => {
@@ -102,8 +102,7 @@ export function App() {
     const root = document.documentElement
     if (theme === 'auto') delete root.dataset.theme
     else root.dataset.theme = theme
-    root.style.setProperty('--quran-size', `${fontSize}px`)
-  }, [theme, fontSize])
+  }, [theme])
 
   if (error) {
     return (

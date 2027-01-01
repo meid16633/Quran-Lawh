@@ -66,7 +66,6 @@ export type Theme = 'auto' | 'light' | 'sepia' | 'dark'
 
 export interface Settings {
   theme: Theme
-  fontSize: number
 }
 
 export interface Bookmark {
@@ -91,6 +90,8 @@ export interface ReaderPrefs {
   tajweed: boolean
   /** The colour guide was shown once, when tajweed colours were first switched on. */
   tajweedGuideSeen: boolean
+  /** The reader was told once that a tap shows the hidden bars. */
+  tapHintSeen: boolean
 }
 
 export const readerPrefs = createStore<ReaderPrefs>('lawh:reader', {
@@ -99,9 +100,10 @@ export const readerPrefs = createStore<ReaderPrefs>('lawh:reader', {
   showMistakes: true,
   tajweed: false,
   tajweedGuideSeen: false,
+  tapHintSeen: false,
 })
 
-export const settings = createStore<Settings>('lawh:settings', { theme: 'auto', fontSize: 26 })
+export const settings = createStore<Settings>('lawh:settings', { theme: 'auto' })
 export const bookmarks = createStore<Bookmark[]>('lawh:bookmarks', [])
 export const lastRead = createStore<LastRead | null>('lawh:last-read', null)
 

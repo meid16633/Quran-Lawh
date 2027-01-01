@@ -9,6 +9,7 @@ import { TajweedGuide } from '../components/TajweedGuide'
 import { count, mistakesWord } from '../lib/arabic'
 import { useQuran } from '../lib/context'
 import { dayNumber } from '../lib/dates'
+import { useFitPage } from '../lib/fit'
 import {
   addMistake,
   gradePage,
@@ -17,6 +18,7 @@ import {
   memorized,
   mistakes,
   pageFinished,
+  pageTurnedBack,
   removeMistake,
   setWirdMark,
   unmarkMemorized,
@@ -39,8 +41,9 @@ interface Props {
   review: boolean
 }
 
-// Survives page turns (the reader remounts for every page).
-const chromeStore = createMemoryStore(true)
+// Whether the bars are shown. The mushaf opens full screen; a tap brings them back. Kept outside the component because
+// the reader remounts for every page.
+const chromeStore = createMemoryStore(false)
 
 export function Reader({ page, highlight, review }: Props) {
   const q = useQuran()
@@ -66,7 +69,8 @@ export function Reader({ page, highlight, review }: Props) {
   const [reciting, setReciting] = useState(false)
   const noteMap = useStore(notes)
   const mark = useStore(wirdMark)
-  const pageRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const pageRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     loadSimilar().then(setSimilar, () => {})
@@ -90,13 +94,29 @@ export function Reader({ page, highlight, review }: Props) {
   const goTo = (p: number) => {
     if (p < 1 || p > q.pageCount) return
     if (p === page + 1) pageFinished(page, q.pageRange(p)[0])
+    else if (p === page - 1) pageTurnedBack(page, q.pageRange(p)[0])
     navigate(`read/${p}${suffix}`, { replace: true })
   }
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, ms = 1800) => {
     setToast(msg)
-    setTimeout(() => setToast(null), 1800)
+    setTimeout(() => setToast(null), ms)
   }
+
+  // With the bars hidden, tell a first-time reader once how to get them.
+  useEffect(() => {
+    if (prefs.tapHintSeen) return
+    readerPrefs.set((p) => ({ ...p, tapHintSeen: true }))
+    showToast('اضغط على الصفحة لإظهار الأدوات', 3500)
+  }, [])
+
+  // Leaving the mushaf (not turning a page): it opens full screen again next time.
+  useEffect(
+    () => () => {
+      if (!location.hash.startsWith('#/read/')) chromeStore.set(false)
+    },
+    [],
+  )
 
   useEffect(() => {
     lastRead.set({ page, at: Date.now() })
@@ -134,7 +154,10 @@ export function Reader({ page, highlight, review }: Props) {
     const dx = e.changedTouches[0].clientX - touch.current.x
     const dy = e.changedTouches[0].clientY - touch.current.y
     touch.current = null
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) goTo(dx > 0 ? page + 1 : page - 1)
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      chromeStore.set(false)
+      goTo(dx > 0 ? page + 1 : page - 1)
+    }
   }
 
   // ---- memorization ----
@@ -217,7 +240,9 @@ export function Reader({ page, highlight, review }: Props) {
         className={'ayah' + (selected === i ? ' selected' : '') + (playing === i ? ' playing' : '')}
         onClick={(e) => {
           e.stopPropagation()
-          if (!pen) setSelected(selected === i ? null : i)
+          if (pen) return
+          chromeStore.set(false)
+          setSelected(selected === i ? null : i)
         }}
       >
         {mark?.ayah === i && (
@@ -271,10 +296,15 @@ export function Reader({ page, highlight, review }: Props) {
   const wird = plan ? khatmaStatus(plan, dayNumber()) : null
   const wirdEndsHere = wird && !wird.doneToday && page === plan!.progress + 1 && (page === wird.to || page === q.pageCount)
   const playerActive = pstate.status !== 'idle'
+  // Tools in use keep their place beside the page; everything else floats over it for a moment.
+  const tools = mode !== 'off' || reciting || playerActive
+  const showBar = chrome || selected !== null || mode !== 'off'
+
+  useFitPage(scrollRef, pageRef, [page, prefs.tajweed, tajweed, mode, mark, wirdEndsHere])
 
   return (
     <div className="reader">
-      <header className={'topbar reader-bar' + (chrome || mode !== 'off' ? '' : ' hidden')}>
+      <header className={'topbar reader-bar' + (mode !== 'off' ? ' docked' : '') + (showBar ? '' : ' hidden')}>
         <button className="icon-button" aria-label="رجوع" onClick={back}>
           <Icon name="chevronRight" />
         </button>
@@ -313,13 +343,13 @@ export function Reader({ page, highlight, review }: Props) {
       </header>
 
       <div
-        className={'page-scroll' + (pen ? ' pen-mode' : '')}
-        ref={pageRef}
+        className={'page-scroll' + (pen ? ' pen-mode' : '') + (mode !== 'off' ? ' below-bar' : '') + (tools ? ' above-tools' : '')}
+        ref={scrollRef}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         onClick={() => (selected !== null ? setSelected(null) : chromeStore.set((c) => !c))}
       >
-        <article className={'page' + (mode !== 'off' || reciting ? ' with-tools' : '')}>
+        <article className="page" ref={pageRef}>
           {blocks}
           {wirdEndsHere && (
             <button
@@ -333,9 +363,56 @@ export function Reader({ page, highlight, review }: Props) {
               <Icon name="check" /> {page === q.pageCount ? 'أتممت الختمة' : 'أتممت ورد اليوم'}
             </button>
           )}
-          <footer className="page-number">{arabicDigits(page)}</footer>
         </article>
       </div>
+
+      {tools && (
+        <div className="bottom-stack docked" onClick={(e) => e.stopPropagation()}>
+          {reciting && (
+            <ReciteBar
+              page={page}
+              pen={pen}
+              marks={marks.size}
+              onPen={() => setPen((p) => !p)}
+              onRevealAll={() => reveal(pageWords.flatMap((ws, a) => ws.map((_, w) => wordKey(first + a, w))))}
+              onToast={showToast}
+              onClose={() => {
+                setReciting(false)
+                setPen(false)
+              }}
+            />
+          )}
+          {mode !== 'off' && !reciting && (
+            <HifzBar
+              mode={mode}
+              pen={pen}
+              review={review}
+              memorized={isMemorized}
+              marks={marks.size}
+              onMode={setMode}
+              onPen={() => setPen((p) => !p)}
+              onWord={revealNextWord}
+              onAyah={revealNextAyah}
+              onHide={() => setRevealed(new Set())}
+              onRecite={() => {
+                setRevealed(new Set())
+                setReciting(true)
+              }}
+              onMemorized={() => {
+                if (isMemorized) {
+                  unmarkMemorized(page)
+                  showToast('أُزيلت من المحفوظ')
+                } else {
+                  markMemorized([page])
+                  showToast('أُضيفت للمحفوظ، وستظهر في مراجعاتك')
+                }
+              }}
+              onFinish={() => setGrading(true)}
+            />
+          )}
+          {playerActive && <PlayerBar />}
+        </div>
+      )}
 
       <div className="bottom-stack" onClick={(e) => e.stopPropagation()}>
         {selected !== null ? (
@@ -353,68 +430,19 @@ export function Reader({ page, highlight, review }: Props) {
             }}
           />
         ) : (
-          <>
-            {reciting && (
-              <ReciteBar
-                page={page}
-                pen={pen}
-                marks={marks.size}
-                onPen={() => setPen((p) => !p)}
-                onRevealAll={() => reveal(pageWords.flatMap((ws, a) => ws.map((_, w) => wordKey(first + a, w))))}
-                onToast={showToast}
-                onClose={() => {
-                  setReciting(false)
-                  setPen(false)
-                }}
-              />
-            )}
-            {mode !== 'off' && !reciting && (
-              <HifzBar
-                mode={mode}
-                pen={pen}
-                review={review}
-                memorized={isMemorized}
-                marks={marks.size}
-                onMode={setMode}
-                onPen={() => setPen((p) => !p)}
-                onWord={revealNextWord}
-                onAyah={revealNextAyah}
-                onHide={() => setRevealed(new Set())}
-                onRecite={() => {
-                  setRevealed(new Set())
-                  setReciting(true)
-                }}
-                onMemorized={() => {
-                  if (isMemorized) {
-                    unmarkMemorized(page)
-                    showToast('أُزيلت من المحفوظ')
-                  } else {
-                    markMemorized([page])
-                    showToast('أُضيفت للمحفوظ، وستظهر في مراجعاتك')
-                  }
-                }}
-                onFinish={() => setGrading(true)}
-              />
-            )}
-            {playerActive ? (
-              <PlayerBar />
-            ) : (
-              mode === 'off' &&
-              !reciting && (
-                <nav className={'pager' + (chrome ? '' : ' hidden')}>
-                  <button className="icon-button" aria-label="الصفحة السابقة" onClick={() => goTo(page - 1)} disabled={page <= 1}>
-                    <Icon name="chevronRight" />
-                  </button>
-                  <span className="pager-label">
-                    صفحة {arabicDigits(page)} من {arabicDigits(q.pageCount)}
-                  </span>
-                  <button className="icon-button" aria-label="الصفحة التالية" onClick={() => goTo(page + 1)} disabled={page >= q.pageCount}>
-                    <Icon name="chevronLeft" />
-                  </button>
-                </nav>
-              )
-            )}
-          </>
+          !tools && (
+            <nav className={'pager' + (chrome ? '' : ' hidden')}>
+              <button className="icon-button" aria-label="الصفحة السابقة" onClick={() => goTo(page - 1)} disabled={page <= 1}>
+                <Icon name="chevronRight" />
+              </button>
+              <span className="pager-label">
+                صفحة {arabicDigits(page)} من {arabicDigits(q.pageCount)}
+              </span>
+              <button className="icon-button" aria-label="الصفحة التالية" onClick={() => goTo(page + 1)} disabled={page >= q.pageCount}>
+                <Icon name="chevronLeft" />
+              </button>
+            </nav>
+          )
         )}
       </div>
 

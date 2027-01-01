@@ -447,31 +447,6 @@ button:disabled {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.slider-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.slider-row input {
-  flex: 1;
-  accent-color: var(--accent);
-}
-
-.slider-end.small {
-  font-size: 14px;
-}
-
-.slider-end.large {
-  font-size: 24px;
-}
-
-.preview {
-  font-size: var(--quran-size);
-  line-height: 2.1;
-  text-align: center;
-}
-
 .about p {
   font-size: 15px;
 }
@@ -497,6 +472,13 @@ button:disabled {
   pointer-events: none;
 }
 
+/* Tools in use take their own space, so the page is never underneath them. */
+.reader-bar.docked,
+.bottom-stack.docked {
+  position: relative;
+  flex: none;
+}
+
 .reader-title {
   flex: 1;
   min-width: 0;
@@ -517,22 +499,40 @@ button:disabled {
 
 .page-scroll {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: calc(var(--safe-top) + 8px) 0 calc(var(--safe-bottom) * 0.6 + 8px);
+  overflow: hidden;
+  touch-action: pinch-zoom;
+}
+
+.page-scroll.below-bar {
+  padding-top: 8px;
+}
+
+.page-scroll.above-tools {
+  padding-bottom: 8px;
+}
+
+/* Only when the whole page cannot fit at a readable size (see lib/fit.ts). */
+.page-scroll.overflowing {
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
 }
 
 .page {
+  width: 100%;
   max-width: 720px;
-  margin: 0 auto;
-  padding: calc(var(--safe-top) + 80px) 18px calc(var(--safe-bottom) + 96px);
+  margin: auto;
+  padding: 0 16px;
 }
 
 .ayat {
   margin: 0;
   font-family: 'Hafs', serif;
   font-size: var(--quran-size);
-  line-height: 2.15;
+  line-height: var(--leading, 2.15);
   text-align: justify;
   text-align-last: center;
   word-spacing: 1px;
@@ -593,13 +593,6 @@ button:disabled {
   margin: 10px 0 2px;
   font-size: var(--quran-size);
   line-height: 2;
-}
-
-.page-number {
-  margin-top: 18px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
 }
 
 .bottom-stack {
@@ -1060,10 +1053,6 @@ button:disabled {
 
 .pen-mode .w {
   cursor: crosshair;
-}
-
-.page.with-tools {
-  padding-bottom: calc(var(--safe-bottom) + 190px);
 }
 
 .hifz-bar {

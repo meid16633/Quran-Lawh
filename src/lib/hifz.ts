@@ -127,6 +127,14 @@ export function pageFinished(page: number, nextAyah: number | null) {
   }
 }
 
+/**
+ * Called when the reader turns back from `page`: the wird mark follows to `previousAyah` (the first ayah of the page
+ * before) when it was on this page, so it always stays on the page the wird was left on.
+ */
+export function pageTurnedBack(page: number, previousAyah: number) {
+  if (wirdMark.get()?.page === page) setWirdMark(previousAyah, page - 1)
+}
+
 export interface QuizStats {
   quizzes: number
   answered: number

@@ -4,7 +4,7 @@ import { count, daysWord, pagesWord } from '../lib/arabic'
 import { quizStats } from '../lib/hifz'
 import { badgesEarned, useProgress } from '../lib/progress'
 import { arabicDigits } from '../lib/quran'
-import { back } from '../lib/router'
+import { back, navigate } from '../lib/router'
 import { useStore } from '../lib/store'
 import { t, locale } from '../lib/i18n'
 
@@ -54,6 +54,15 @@ export function Achievements() {
             <span>{t('دقة الاختبارات')}</span>
           </div>
         </div>
+
+        <button className="card quiz-entry" onClick={() => navigate('summary?p=week')}>
+          <Icon name="calendar" size={26} />
+          <span className="row-main">
+            <span className="mini-title">{t('ملخص القراءة')}</span>
+            <span className="mini-sub">{t('صفحات كل يوم والمعدل اليومي، أسبوعيًا وشهريًا')}</span>
+          </span>
+          <Icon name="chevronLeft" />
+        </button>
 
         <section className="card">
           <div className="section-head">

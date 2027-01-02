@@ -12,6 +12,12 @@ export interface Progress {
   notes: number
   quizzes: number
   perfectQuizzes: number
+  /** Most pages read in one day, one week (Saturday to Friday) and one calendar month. */
+  bestDayPages: number
+  bestWeekPages: number
+  bestMonthPages: number
+  /** Weeks (Saturday to Friday) with reading on every day. */
+  fullWeeks: number
 }
 
 export interface Badge {
@@ -26,7 +32,15 @@ export interface Badge {
 export const BADGES: Badge[] = [
   { id: 'first-page', title: t('البداية'), description: t('اقرأ أول صفحة'), icon: 'book', target: 1, value: (p) => p.pagesRead },
   { id: 'pages-100', title: t('قارئ مثابر'), description: t('اقرأ ١٠٠ صفحة'), icon: 'book', target: 100, value: (p) => p.pagesRead },
+  { id: 'pages-604', title: t('بقدر مصحف'), description: t('اقرأ ٦٠٤ صفحات، عدد صفحات المصحف'), icon: 'book', target: 604, value: (p) => p.pagesRead },
+  { id: 'pages-1000', title: t('ألف صفحة'), description: t('اقرأ ١٠٠٠ صفحة'), icon: 'book', target: 1000, value: (p) => p.pagesRead },
+  { id: 'pages-3000', title: t('رفيق المصحف'), description: t('اقرأ ٣٠٠٠ صفحة (نحو خمس ختمات)'), icon: 'trophy', target: 3000, value: (p) => p.pagesRead },
+  { id: 'day-juz', title: t('جزء في يوم'), description: t('اقرأ ٢٠ صفحة في يوم واحد'), icon: 'star', target: 20, value: (p) => p.bestDayPages },
+  { id: 'week-full', title: t('أسبوع عامر'), description: t('اقرأ كل يوم من السبت إلى الجمعة'), icon: 'calendar', target: 1, value: (p) => p.fullWeeks },
+  { id: 'week-140', title: t('جزء كل يوم'), description: t('اقرأ ١٤٠ صفحة في أسبوع واحد'), icon: 'star', target: 140, value: (p) => p.bestWeekPages },
+  { id: 'month-604', title: t('ختمة في شهر'), description: t('اقرأ ٦٠٤ صفحات في شهر واحد'), icon: 'trophy', target: 604, value: (p) => p.bestMonthPages },
   { id: 'khatma-1', title: t('الختمة الأولى'), description: t('أتمّ ختمة كاملة'), icon: 'star', target: 1, value: (p) => p.khatmas },
+  { id: 'khatma-3', title: t('ثلاث ختمات'), description: t('أتمّ ثلاث ختمات'), icon: 'star', target: 3, value: (p) => p.khatmas },
   { id: 'streak-7', title: t('أسبوع متواصل'), description: t('٧ أيام متتالية من القراءة أو المراجعة'), icon: 'flame', target: 7, value: (p) => p.bestStreak },
   { id: 'streak-30', title: t('شهر متواصل'), description: t('٣٠ يومًا متتاليًا'), icon: 'flame', target: 30, value: (p) => p.bestStreak },
   { id: 'juz-amma', title: t('حافظ جزء عمّ'), description: t('سجّل صفحات جزء عمّ كلها محفوظة'), icon: 'cap', target: 23, value: (p) => p.juzAmmaPages },

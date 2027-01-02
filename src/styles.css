@@ -4329,3 +4329,177 @@ html[dir='ltr'] .study-text .chips {
   direction: ltr;
   text-align: left;
 }
+
+/* ---- Reading summary (week and month) ---- */
+.period-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.period-nav .icon-button:disabled {
+  opacity: 0.3;
+}
+
+.period-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.period-title strong {
+  font-size: 17px;
+}
+
+.summary-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  background: linear-gradient(160deg, var(--accent-soft), var(--surface));
+}
+
+.summary-total {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.summary-compare {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.summary-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  height: 170px;
+}
+
+.summary-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.summary-count {
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 18px;
+}
+
+.summary-bar-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.summary-bar {
+  width: 60%;
+  max-width: 26px;
+  min-height: 3px;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--accent);
+}
+
+.summary-day.future .summary-bar {
+  background: var(--border);
+}
+
+.summary-date {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.month-head {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  padding-bottom: 2px;
+}
+
+.month-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  aspect-ratio: 1;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.month-cell.read {
+  background: color-mix(in srgb, var(--accent) calc(var(--level, 0.3) * 60%), var(--surface));
+  border-color: transparent;
+}
+
+.month-cell.today {
+  outline: 2px solid var(--gold);
+}
+
+.month-cell.future {
+  opacity: 0.45;
+}
+
+.month-cell[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+}
+
+.month-date {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.month-cell strong {
+  font-size: 15px;
+  line-height: 1.1;
+}
+
+.day-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.day-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.day-list li:last-child {
+  border-bottom: 0;
+}
+
+.small-note {
+  font-size: 12px;
+}

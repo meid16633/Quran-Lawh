@@ -50,6 +50,12 @@ export function Wird() {
             </span>
           </div>
           <WeekChart log={log} today={today} />
+          <div className="button-row">
+            <button className="button secondary" onClick={() => navigate('summary?p=week')}>
+              <Icon name="calendar" size={18} /> {t('الملخص الأسبوعي')}</button>
+            <button className="button secondary" onClick={() => navigate('summary?p=month')}>
+              <Icon name="calendar" size={18} /> {t('الملخص الشهري')}</button>
+          </div>
         </section>
       </main>
     </TabLayout>

@@ -11,6 +11,10 @@ const zero: Progress = {
   notes: 0,
   quizzes: 0,
   perfectQuizzes: 0,
+  bestDayPages: 0,
+  bestWeekPages: 0,
+  bestMonthPages: 0,
+  fullWeeks: 0,
 }
 
 describe('achievements', () => {

@@ -114,7 +114,8 @@
 **Testing and motivation**
 - «اختبر حفظك»: what comes next, which surah, and the missing word — wrong options are taken from similar
   verses, so the quiz trains exactly the places people confuse
-- Badges and statistics (pages read, reviews, khatmas, longest streak, quiz accuracy)
+- Badges and statistics (pages read, reviews, khatmas, longest streak, quiz accuracy), with reading badges for totals (100, 604, 1,000, 3,000 pages), a juz in a day, a full week, 140 pages in a week and 604 pages in a month
+- Reading summary: pages read on each day of the last week (Saturday to Friday) and the last month, the total and the daily average, opened by itself the first time the app is opened in a new week or month; earlier weeks and months can be browsed. The Android app can notify on Saturday and the first of the month at 9 AM; on iPhone a repeating calendar reminder links to it. Built from the daily log kept on the device
 - Daily reminder in the Android app
 
 **Offline listening**

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { BADGES, earned } from './lib/achievements'
 import { badgesEarned, currentProgress, watchedStores } from './lib/progress'
 import { QuranContext } from './lib/context'
-import { khatma, wirdMark } from './lib/hifz'
+import { activity, khatma, wirdMark } from './lib/hifz'
 import { applyPeriodic, periodic, periodicAvailable } from './lib/periodic'
 import { loadQuran, type Quran } from './lib/quran'
 import { lastDirection, navigate, useRoute } from './lib/router'
@@ -27,6 +27,16 @@ import { Quiz } from './screens/Quiz'
 import { Reader } from './screens/Reader'
 import { Wird } from './screens/Wird'
 import { Search } from './screens/Search'
+import { Summary } from './screens/Summary'
+import { dayNumber } from './lib/dates'
+import {
+  applySummaryReminder,
+  dueSummaries,
+  markSeen,
+  summaryNotificationsAvailable,
+  summaryReminder,
+  summarySeen,
+} from './lib/summary'
 import { SettingsScreen } from './screens/Settings'
 import { t } from './lib/i18n'
 
@@ -82,7 +92,9 @@ export function App() {
       import('@capacitor/local-notifications').then(({ LocalNotifications }) =>
         LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
           const ayah = notification.extra?.ayah
+          const summary = notification.extra?.summary
           if (typeof ayah === 'number') navigate(`read/${quran.pageOf(ayah)}?a=${ayah}`)
+          else if (summary === 'week' || summary === 'month') navigate(`summary?p=${summary}`)
         }),
       ),
     ])
@@ -90,6 +102,30 @@ export function App() {
       void handles.then((hs) => hs.forEach((h) => void h.remove()))
     }
   }, [quran])
+
+  // The summary of the week (Saturday to Friday) or month that just ended, the first time the app is opened after it.
+  // Only when the app opens on its home screen, so a link to a page or a notification is not pushed aside.
+  useEffect(() => {
+    if (!quran) return
+    const today = dayNumber()
+    const due = dueSummaries(activity.get(), summarySeen.get(), today)
+    if (!due.length) return
+    const [screen] = location.hash.replace(/^#\/?/, '').split(/[/?]/)
+    if (screen) return
+    markSeen(due, today)
+    navigate(`summary?p=${due[0]}`)
+  }, [quran])
+
+  // Android: keep the summary notifications (Saturday and the first of the month) scheduled ahead.
+  useEffect(() => {
+    if (!summaryNotificationsAvailable()) return
+    const refresh = () => {
+      if (summaryReminder.get().enabled) void applySummaryReminder(summaryReminder.get())
+    }
+    refresh()
+    const handle = import('@capacitor/app').then(({ App: CapApp }) => CapApp.addListener('resume', refresh))
+    return () => void handle.then((h) => h.remove())
+  }, [])
 
   // Android: keep the alerts before each prayer a week ahead, and follow a change of place or method.
   useEffect(() => {
@@ -171,6 +207,9 @@ export function App() {
     content = <Hifz done={route.params.get('done') === '1'} />
   } else if (screen === 'achievements') {
     content = <Achievements />
+  } else if (screen === 'summary') {
+    const at = route.params.get('at')
+    content = <Summary period={route.params.get('p') === 'month' ? 'month' : 'week'} at={at === null ? null : Number(at)} />
   } else if (screen === 'adhkar') {
     content =
       arg === 'morning' || arg === 'evening' ? <Adhkar initial={arg} /> : arg ? <DuaList id={arg} /> : <AdhkarHub />

@@ -16,6 +16,7 @@ import { widgetAvailable } from '../lib/widget'
 import { HijriAdjust } from '../components/HijriAdjust'
 import { CONTACT_EMAIL, CONTACT_URL, shareApp } from '../lib/share'
 import { LANGUAGES, lang, setLang, t } from '../lib/i18n'
+import { SummaryReminderControls } from './Summary'
 
 const THEMES: [Theme, string][] = [
   ['auto', t('تلقائي')],
@@ -116,6 +117,13 @@ export function SettingsScreen() {
         </section>
 
         <ReminderSection />
+
+        <section className="card settings-section">
+          <h2>{t('ملخص القراءة')}</h2>
+          <button className="button secondary" onClick={() => navigate('summary?p=week')}>
+            <Icon name="calendar" size={18} /> {t('افتح ملخص القراءة')}</button>
+          <SummaryReminderControls />
+        </section>
 
         <section className="card settings-section">
           <h2>{t('آية وذكر على شاشة القفل')}</h2>

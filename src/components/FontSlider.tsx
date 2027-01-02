@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { arabicDigits } from '../lib/quran'
 import { Icon } from './Icon'
+import { t } from '../lib/i18n'
 
 export const MIN_SCALE = 1
 export const MAX_SCALE = 2
@@ -24,7 +25,7 @@ export function FontSlider({ value, onChange }: { value: number; onChange: (v: n
     if (v !== value) onChange(v)
   }
   const at = (value - MIN_SCALE) / (MAX_SCALE - MIN_SCALE)
-  const label = `${arabicDigits(Math.round(value * 100))}٪`
+  const label = t('{0}٪', arabicDigits(Math.round(value * 100)))
   return (
     <div className={'font-slider' + (dragging ? ' dragging' : '')} onClick={(e) => e.stopPropagation()}>
       <span className="font-slider-big" aria-hidden="true">
@@ -34,7 +35,7 @@ export function FontSlider({ value, onChange }: { value: number; onChange: (v: n
         ref={track}
         className="font-slider-track"
         role="slider"
-        aria-label="حجم خط المصحف"
+        aria-label={t('حجم خط المصحف')}
         aria-orientation="vertical"
         aria-valuemin={MIN_SCALE * 100}
         aria-valuemax={MAX_SCALE * 100}
@@ -57,8 +58,8 @@ export function FontSlider({ value, onChange }: { value: number; onChange: (v: n
         <span className="font-slider-fill" style={{ height: `${at * 100}%` }} />
         <span className="font-slider-thumb" style={{ bottom: `${at * 100}%` }} />
       </div>
-      <button className="font-slider-value" onClick={() => onChange(MIN_SCALE)} aria-label="الحجم العادي">
-        {value === MIN_SCALE ? 'عادي' : label}
+      <button className="font-slider-value" onClick={() => onChange(MIN_SCALE)} aria-label={t('الحجم العادي')}>
+        {value === MIN_SCALE ? t('عادي') : label}
       </button>
     </div>
   )

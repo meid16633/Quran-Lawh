@@ -2,13 +2,14 @@ import type { Dhikr } from '../data/adhkar'
 import { count, type Forms } from '../lib/arabic'
 import { useQuran } from '../lib/context'
 import { favourites, toggleFavourite } from '../lib/duas'
-import { arabicDigits } from '../lib/quran'
+import { arabicDigits, mushafDigits } from '../lib/quran'
 import { navigate } from '../lib/router'
 import { useStore } from '../lib/store'
 import { verseOnly } from '../lib/words'
 import { Icon } from './Icon'
+import { t } from '../lib/i18n'
 
-const timesWord: Forms = { one: 'مرة واحدة', two: 'مرتان', few: 'مرات', many: 'مرة' }
+const timesWord: Forms = { one: 'مرة واحدة', two: 'مرتان', few: 'مرات', many: 'مرة', en: ['time', 'times'] }
 
 interface Props {
   dhikr: Dhikr
@@ -46,7 +47,7 @@ export function DhikrCard({ dhikr: d, favKey, place, n, onTap, cardRef }: Props)
         <span className="muted">{d.source}</span>
         <button
           className={'icon-button dhikr-star' + (starred ? ' on' : '')}
-          aria-label={starred ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+          aria-label={starred ? t('إزالة من المفضلة') : t('إضافة إلى المفضلة')}
           aria-pressed={starred}
           onClick={() => toggleFavourite(favKey)}
         >
@@ -56,25 +57,24 @@ export function DhikrCard({ dhikr: d, favKey, place, n, onTap, cardRef }: Props)
           <button className="dhikr-count" disabled={!!finished} onClick={onTap}>
             {finished ? (
               <>
-                <Icon name="check" /> تم
-              </>
+                <Icon name="check" /> {t('تم')}</>
             ) : d.times === 0 ? (
               n === 0 ? (
-                'سبّح'
+                t('سبّح')
               ) : (
                 arabicDigits(n)
               )
             ) : d.times === 1 ? (
               d.verses || d.passages || d.surahs ? (
-                'قرأته'
+                t('قرأته')
               ) : (
-                'قلته'
+                t('قلته')
               )
             ) : n === 0 ? (
               count(d.times, timesWord)
             ) : (
               <>
-                {arabicDigits(n)} <small>من {arabicDigits(d.times)}</small>
+                {arabicDigits(n)} <small>{t('من {0}', arabicDigits(d.times))}</small>
               </>
             )}
           </button>
@@ -94,7 +94,7 @@ export function Verses({ of: [surah, from, to] }: { of: [number, number, number]
       <p className="dhikr-text">
         {Array.from(
           { length: to - from + 1 },
-          (_, k) => `${verseOnly(q.text[start + from - 1 + k])}\u00A0${arabicDigits(from + k)}`,
+          (_, k) => `${verseOnly(q.text[start + from - 1 + k])}\u00A0${mushafDigits(from + k)}`,
         ).join(' ')}
       </p>
     </>
@@ -108,7 +108,7 @@ function Surahs({ list }: { list: number[] }) {
     <div className="chips">
       {list.map((s) => (
         <button key={s} className="chip" onClick={() => navigate(`read/${q.pageOf(q.surahStarts[s - 1])}`)}>
-          <Icon name="book" size={16} /> اقرأ سورة {q.surahs[s - 1].name}
+          <Icon name="book" size={16} /> {t('اقرأ سورة')}{' '}{q.surahs[s - 1].name}
         </button>
       ))}
     </div>

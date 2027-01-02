@@ -2,12 +2,13 @@ import { type CSSProperties, Fragment, type MouseEvent, type ReactNode, memo, us
 import { useQuran } from '../lib/context'
 import { useFitLines, useFitPage } from '../lib/fit'
 import { type Mistake, setWirdMark, type WirdMark } from '../lib/hifz'
-import { arabicDigits, hizbLabel } from '../lib/quran'
+import { arabicDigits, hizbLabel, mushafDigits } from '../lib/quran'
 import type { HifzMode } from '../lib/store'
 import { type TajweedData, pieces, runsOf } from '../lib/tajweed'
 import { firstLetter, wordKey, words } from '../lib/words'
 import { Icon } from './Icon'
 import { NextPrayer } from './NextPrayer'
+import { t } from '../lib/i18n'
 
 /** What the reader does on the page it is showing. The pages beside it are only looked at while they slide past. */
 export interface PageActions {
@@ -80,7 +81,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
         }}
       >
         {mark?.ayah === i && start === 0 && (
-          <span className="wird-ribbon" title="علامة الورد" aria-label="علامة الورد">
+          <span className="wird-ribbon" title={t('علامة الورد')} aria-label={t('علامة الورد')}>
             <Icon name="flag" size={20} />
           </span>
         )}
@@ -125,7 +126,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
           <>
             {/* A no-break space keeps the ayah number on the same line as the last word. */}
             {'\u00A0'}
-            <span className={'ayah-num' + (p.noted[i] ? ' noted' : '')}>{arabicDigits(q.ayahNo(i))}</span>
+            <span className={'ayah-num' + (p.noted[i] ? ' noted' : '')}>{mushafDigits(q.ayahNo(i))}</span>
           </>
         )}
       </span>
@@ -206,7 +207,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
         <span className="page-surah">
           <button
             className="page-surah-name quran-font"
-            aria-label="فهرس السور"
+            aria-label={t('فهرس السور')}
             onClick={(e) => {
               e.stopPropagation()
               actions?.onIndex?.()
@@ -223,16 +224,16 @@ export const MushafPage = memo(function MushafPage(p: Props) {
           <Icon name="tune" size={16} />
         )}
         <span className="page-juz">
-          الجزء {arabicDigits(q.juzOf(first))}
+          {t('الجزء')}{' '}{arabicDigits(q.juzOf(first))}
           {!edition && <button
             className={'page-mark' + (marked ? ' on' : '')}
-            aria-label="ضع علامة الورد على هذه الصفحة"
+            aria-label={t('ضع علامة الورد على هذه الصفحة')}
             aria-pressed={marked}
             onClick={(e) => {
               e.stopPropagation()
-              if (marked) return actions?.onToast('علامة الورد على هذه الصفحة')
+              if (marked) return actions?.onToast(t('علامة الورد على هذه الصفحة'))
               setWirdMark(first, page)
-              actions?.onToast('وُضعت علامة الورد على هذه الصفحة')
+              actions?.onToast(t('وُضعت علامة الورد على هذه الصفحة'))
             }}
           >
             <Icon name={marked ? 'bookmarkFilled' : 'bookmark'} size={20} />
@@ -254,7 +255,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
                 actions?.onWirdDone()
               }}
             >
-              <Icon name="check" /> {page === q.pageCount ? 'أتممت الختمة' : 'أتممت ورد اليوم'}
+              <Icon name="check" /> {page === q.pageCount ? t('أتممت الختمة') : t('أتممت ورد اليوم')}
             </button>
           )}
         </article>
@@ -286,7 +287,7 @@ function SurahFrame({ surah }: { surah: number }) {
         </svg>
         <span className="surah-frame-side">{s.meccan ? 'مكية' : 'مدنية'}</span>
         <span className="surah-frame-name quran-font">{s.name}</span>
-        <span className="surah-frame-side">{arabicDigits(s.ayahs)} آية</span>
+        <span className="surah-frame-side">{mushafDigits(s.ayahs)} آية</span>
       </div>
       <FrameEnd flip />
     </div>
@@ -350,7 +351,7 @@ function PageMedallion({ page }: { page: number }) {
         <path d={MEDALLION} />
         <circle cx="20" cy="20" r="11.5" />
       </svg>
-      <b>{arabicDigits(page)}</b>
+      <b>{mushafDigits(page)}</b>
     </span>
   )
 }

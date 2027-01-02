@@ -1,5 +1,7 @@
 import { contentBase, getJson } from './content'
 import { APP_URL } from './share'
+import { arabicDigits } from './quran'
+import { t } from './i18n'
 
 /**
  * Complete books of hadith (built by scripts/build-hadith-books.mjs), read a kitab at a time from the app's own site and
@@ -30,8 +32,8 @@ export interface HadithBookIndex {
 export type BookHadith = [string, string]
 
 export const HADITH_BOOKS = [
-  { id: 'bukhari', title: 'صحيح البخاري', sub: 'كتاب كامل، بأسانيده' },
-  { id: 'muslim', title: 'صحيح مسلم', sub: 'كتاب كامل، بأسانيده' },
+  { id: 'bukhari', title: t('صحيح البخاري'), sub: t('كتاب كامل، بأسانيده') },
+  { id: 'muslim', title: t('صحيح مسلم'), sub: t('كتاب كامل، بأسانيده') },
 ] as const
 
 const base = (id: string) => `${contentBase()}hadith/${id}/`
@@ -43,13 +45,16 @@ export const loadKitab = (id: string, n: number) => getJson<BookHadith[]>(kitabU
 
 const western = (s: string) => Number(s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)))
 
+/** A hadith number as the interface writes numbers. */
+export const shownNumber = (s: string) => (s ? arabicDigits(western(s)) : s)
+
 /** The kitab a hadith number falls in. */
 export function kitabOfNumber(index: HadithBookIndex, num: number): Kitab | null {
   return index.kitabs.find((k) => k.first && western(k.first) <= num && num <= western(k.last)) ?? null
 }
 
 export function shareBookText(book: HadithBookIndex, kitab: Kitab, h: BookHadith): string {
-  return `${h[1]}\n\n(${book.title}، ${kitab.title}${h[0] ? `، حديث ${h[0]}` : ''})\n\nمن تطبيق لَوْح: ${APP_URL}`
+  return t('{0}\n\n({1}، {2}{3})\n\nمن تطبيق لَوْح: {4}', h[1], book.title, kitab.title, h[0] ? `، حديث ${h[0]}` : '', APP_URL)
 }
 
 /** Downloads every kitab of a book not yet on the device. */

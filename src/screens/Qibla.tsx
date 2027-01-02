@@ -6,6 +6,7 @@ import { prayerPrefs } from '../lib/prayerPrefs'
 import { arabicDigits } from '../lib/quran'
 import { back } from '../lib/router'
 import { useStore } from '../lib/store'
+import { t } from '../lib/i18n'
 
 type Compass = 'off' | 'asking' | 'on' | 'denied' | 'none'
 
@@ -78,16 +79,16 @@ export function Qibla() {
   return (
     <div className="screen">
       <header className="topbar">
-        <button className="icon-button" aria-label="رجوع" onClick={back}>
+        <button className="icon-button" aria-label={t('رجوع')} onClick={back}>
           <Icon name="chevronRight" />
         </button>
-        <h1 className="topbar-title">اتجاه القبلة</h1>
+        <h1 className="topbar-title">{t('اتجاه القبلة')}</h1>
       </header>
       <main className="content">
         {!place || picking ? (
           <section className="card">
-            <span className="card-title small">أين أنت؟</span>
-            <p className="muted">يُحسب اتجاه القبلة على جهازك من موقعك التقريبي، ولا يُرسل الموقع إلى أي مكان.</p>
+            <span className="card-title small">{t('أين أنت؟')}</span>
+            <p className="muted">{t('يُحسب اتجاه القبلة على جهازك من موقعك التقريبي، ولا يُرسل الموقع إلى أي مكان.')}</p>
             <PlacePicker onDone={() => setPicking(false)} />
           </section>
         ) : (
@@ -108,10 +109,10 @@ export function Qibla() {
                   ))}
                   {(
                     [
-                      ['ش', 0],
-                      ['شر', 90],
-                      ['ج', 180],
-                      ['غ', 270],
+                      [t('ش'), 0],
+                      [t('شر'), 90],
+                      [t('ج'), 180],
+                      [t('غ'), 270],
                     ] as const
                   ).map(([l, a]) => (
                     <text
@@ -136,30 +137,26 @@ export function Qibla() {
             </div>
             <p className="qibla-status">
               {aligned
-                ? 'أنت متجه إلى القبلة'
+                ? t('أنت متجه إلى القبلة')
                 : diff !== null
-                  ? `استدر ${diff > 0 ? 'يمينًا' : 'يسارًا'} ${arabicDigits(Math.round(Math.abs(diff)))}°`
-                  : `القبلة على ${arabicDigits(Math.round(bearing))}° من الشمال`}
+                  ? t('استدر {0} {1}°', diff > 0 ? 'يمينًا' : 'يسارًا', arabicDigits(Math.round(Math.abs(diff))))
+                  : t('القبلة على {0}° من الشمال', arabicDigits(Math.round(bearing)))}
             </p>
 
             {compass !== 'on' && (
               <section className="card">
                 {compass === 'none' ? (
                   <p className="muted">
-                    لا يعطي هذا الجهاز قراءة البوصلة للتطبيق. ضع الهاتف أفقيًا واجعل حرف «ش» جهة الشمال، فتكون القبلة عند
-                    الكعبة في الدائرة.
-                  </p>
+                    {t('لا يعطي هذا الجهاز قراءة البوصلة للتطبيق. ضع الهاتف أفقيًا واجعل حرف «ش» جهة الشمال، فتكون القبلة عند الكعبة في الدائرة.')}</p>
                 ) : compass === 'denied' ? (
                   <p className="muted">
-                    لم يُسمح باستخدام البوصلة. يمكنك السماح بها من إعدادات سفاري (الحركة والاتجاه) ثم المحاولة مرة أخرى.
-                  </p>
+                    {t('لم يُسمح باستخدام البوصلة. يمكنك السماح بها من إعدادات سفاري (الحركة والاتجاه) ثم المحاولة مرة أخرى.')}</p>
                 ) : (
-                  <p className="muted">شغّل البوصلة لتدور الدائرة مع هاتفك، ثم استدر حتى يصل السهم إلى الكعبة.</p>
+                  <p className="muted">{t('شغّل البوصلة لتدور الدائرة مع هاتفك، ثم استدر حتى يصل السهم إلى الكعبة.')}</p>
                 )}
                 {compass !== 'none' && (
                   <button className="button wide" disabled={compass === 'asking'} onClick={() => void start()}>
-                    <Icon name="compass" size={20} /> شغّل البوصلة
-                  </button>
+                    <Icon name="compass" size={20} /> {t('شغّل البوصلة')}</button>
                 )}
               </section>
             )}
@@ -168,17 +165,14 @@ export function Qibla() {
               <button className="row place-row" onClick={() => setPicking(true)}>
                 <Icon name="pin" size={20} />
                 <span className="row-main">
-                  <span className="row-title">{place.name || 'موقعي'}</span>
+                  <span className="row-title">{place.name || t('موقعي')}</span>
                   <span className="row-sub">
-                    المسافة إلى مكة {arabicDigits(Math.round(kaabaDistance(place)).toLocaleString('en-US'))} كم
-                  </span>
+                    {t('المسافة إلى مكة')}{' '}{arabicDigits(Math.round(kaabaDistance(place)).toLocaleString('en-US'))} {t('كم')}</span>
                 </span>
-                <span className="text-button">تغيير</span>
+                <span className="text-button">{t('تغيير')}</span>
               </button>
               <p className="muted">
-                ضع الهاتف أفقيًا بعيدًا عن المعادن والمغناطيس. إن بدا الاتجاه غير ثابت فحرّك الهاتف على شكل ٨ لمعايرة
-                البوصلة. البوصلة تشير إلى الشمال المغناطيسي، وقد يختلف عن الشمال الحقيقي درجات قليلة.
-              </p>
+                {t('ضع الهاتف أفقيًا بعيدًا عن المعادن والمغناطيس. إن بدا الاتجاه غير ثابت فحرّك الهاتف على شكل ٨ لمعايرة البوصلة. البوصلة تشير إلى الشمال المغناطيسي، وقد يختلف عن الشمال الحقيقي درجات قليلة.')}</p>
             </section>
           </>
         )}

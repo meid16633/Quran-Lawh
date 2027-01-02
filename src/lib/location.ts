@@ -1,4 +1,5 @@
 import type { Place } from './prayer'
+import { t } from './i18n'
 
 /**
  * The device's location, asked for only when the user taps to use it. The position stays on the device: it is used here
@@ -6,7 +7,7 @@ import type { Place } from './prayer'
  */
 export function currentPlace(): Promise<Place> {
   return new Promise((resolve, reject) => {
-    if (!('geolocation' in navigator)) return reject(new Error('لا يتيح هذا الجهاز معرفة الموقع. اختر مدينتك من القائمة.'))
+    if (!('geolocation' in navigator)) return reject(new Error(t('لا يتيح هذا الجهاز معرفة الموقع. اختر مدينتك من القائمة.')))
     navigator.geolocation.getCurrentPosition(
       (p) =>
         resolve({
@@ -19,8 +20,8 @@ export function currentPlace(): Promise<Place> {
         reject(
           new Error(
             e.code === e.PERMISSION_DENIED
-              ? 'لم يُسمح بمعرفة الموقع. يمكنك السماح له من إعدادات الجهاز، أو اختيار مدينتك من القائمة.'
-              : 'تعذّر تحديد الموقع الآن. حاول مرة أخرى، أو اختر مدينتك من القائمة.',
+              ? t('لم يُسمح بمعرفة الموقع. يمكنك السماح له من إعدادات الجهاز، أو اختيار مدينتك من القائمة.')
+              : t('تعذّر تحديد الموقع الآن. حاول مرة أخرى، أو اختر مدينتك من القائمة.'),
           ),
         ),
       { enableHighAccuracy: false, timeout: 15_000, maximumAge: 10 * 60_000 },

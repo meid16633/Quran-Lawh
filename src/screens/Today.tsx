@@ -17,6 +17,7 @@ import { navigate } from '../lib/router'
 import { isDue } from '../lib/srs'
 import { useStore } from '../lib/store'
 import { prayerPeriod, usePrayerTimes } from '../lib/useNow'
+import { t, locale } from '../lib/i18n'
 
 interface Item {
   id: string
@@ -43,7 +44,7 @@ export function Today() {
     const done = doneToday(adhkar, when, now)
     return {
       done: done === total,
-      status: done === total ? 'أتممتها' : done ? `${arabicDigits(done)} من ${arabicDigits(total)}` : 'لم تبدأ',
+      status: done === total ? t('أتممتها') : done ? t('{0} من {1}', arabicDigits(done), arabicDigits(total)) : t('لم تبدأ'),
     }
   }
   const more = (id: 'sleep' | 'salah' | 'awrad') => {
@@ -52,7 +53,7 @@ export function Today() {
     return {
       done: done === items.length,
       status:
-        done === items.length ? 'أتممتها' : done ? `${arabicDigits(done)} من ${arabicDigits(items.length)}` : 'لم تبدأ',
+        done === items.length ? t('أتممتها') : done ? t('{0} من {1}', arabicDigits(done), arabicDigits(items.length)) : t('لم تبدأ'),
     }
   }
   const wird = plan ? khatmaStatus(plan, today) : null
@@ -60,39 +61,39 @@ export function Today() {
   const evening = whenNow(now) === 'evening'
 
   const items: Item[] = [
-    { id: 'morning', icon: 'sun', title: 'أذكار الصباح', ...daily('morning'), to: 'adhkar/morning' },
+    { id: 'morning', icon: 'sun', title: t('أذكار الصباح'), ...daily('morning'), to: 'adhkar/morning' },
     {
       id: 'salah',
       icon: 'mosque',
-      title: times ? `أذكار بعد صلاة ${PRAYER_NAMES[times.current.id]}` : 'أذكار بعد الصلاة',
+      title: times ? t('أذكار بعد صلاة {0}', PRAYER_NAMES[times.current.id]) : t('أذكار بعد الصلاة'),
       ...more('salah'),
       to: 'adhkar/salah',
     },
     {
       id: 'wird',
       icon: 'book',
-      title: 'ورد القرآن',
+      title: t('ورد القرآن'),
       done: !!wird && (wird.doneToday || wird.finished),
       status: !wird
-        ? 'خطط لختمتك'
+        ? t('خطط لختمتك')
         : wird.finished
-          ? 'ختمت، ما شاء الله'
+          ? t('ختمت، ما شاء الله')
           : wird.doneToday
-            ? 'أتممته'
-            : `المتبقي ${count(wird.to - wird.from + 1, pagesWord)}`,
+            ? t('أتممته')
+            : t('المتبقي {0}', count(wird.to - wird.from + 1, pagesWord)),
       to: 'wird',
     },
     {
       id: 'review',
       icon: 'cap',
-      title: 'مراجعة المحفوظ',
+      title: t('مراجعة المحفوظ'),
       done: Object.keys(memo).length > 0 && due === 0,
-      status: Object.keys(memo).length === 0 ? 'سجّل ما تحفظه' : due === 0 ? 'لا شيء اليوم' : count(due, pagesWord),
+      status: Object.keys(memo).length === 0 ? t('سجّل ما تحفظه') : due === 0 ? t('لا شيء اليوم') : count(due, pagesWord),
       to: 'hifz',
     },
-    { id: 'evening', icon: 'moon', title: 'أذكار المساء', ...daily('evening'), to: 'adhkar/evening' },
-    { id: 'awrad', icon: 'beads', title: 'الأوراد', ...more('awrad'), to: 'adhkar/awrad' },
-    { id: 'sleep', icon: 'bed', title: 'أذكار النوم', ...more('sleep'), to: 'adhkar/sleep' },
+    { id: 'evening', icon: 'moon', title: t('أذكار المساء'), ...daily('evening'), to: 'adhkar/evening' },
+    { id: 'awrad', icon: 'beads', title: t('الأوراد'), ...more('awrad'), to: 'adhkar/awrad' },
+    { id: 'sleep', icon: 'bed', title: t('أذكار النوم'), ...more('sleep'), to: 'adhkar/sleep' },
   ]
   // The evening's list first once the evening has come.
   if (evening) items.push(...items.splice(0, 1))
@@ -101,15 +102,15 @@ export function Today() {
   return (
     <TabLayout tab="today">
       <TopBar>
-        <span className="logo">اليوم</span>
+        <span className="logo">{t('اليوم')}</span>
       </TopBar>
       <main className="content">
         <section className="card today-date">
           <button className="hijri-big" onClick={() => setAdjusting((a) => !a)} aria-expanded={adjusting}>
-            {h ? h.text : now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })}
+            {h ? h.text : now.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
           </button>
           <span className="muted">
-            {now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            {now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </span>
           {adjusting && h && <HijriAdjust />}
         </section>
@@ -120,7 +121,7 @@ export function Today() {
               <span className="prayer-card-head">
                 <Icon name="clock" size={20} />
                 <span>
-                  {PRAYER_NAMES[times.next.id]} بعد {remaining(times.next.at.getTime() - now.getTime())}
+                  {PRAYER_NAMES[times.next.id]} {t('بعد')}{' '}{remaining(times.next.at.getTime() - now.getTime())}
                 </span>
                 <Icon name="chevronLeft" size={18} />
               </span>
@@ -136,17 +137,17 @@ export function Today() {
           ) : (
             <span className="prayer-card-head">
               <Icon name="clock" size={20} />
-              <span>مواقيت الصلاة والعدّاد</span>
-              <span className="text-button">حدّد مكانك</span>
+              <span>{t('مواقيت الصلاة والعدّاد')}</span>
+              <span className="text-button">{t('حدّد مكانك')}</span>
             </span>
           )}
         </button>
 
         <section className="card worship">
           <div className="worship-head">
-            <span className="card-title small">عبادات اليوم</span>
+            <span className="card-title small">{t('عبادات اليوم')}</span>
             <span className="muted">
-              {arabicDigits(doneCount)} من {arabicDigits(items.length)}
+              {t('{0} من {1}', arabicDigits(doneCount), arabicDigits(items.length))}
             </span>
           </div>
           <span className="bar-track">
@@ -173,28 +174,28 @@ export function Today() {
         <div className="today">
           <button className="card mini" onClick={() => navigate('qibla')}>
             <Icon name="kaaba" />
-            <span className="mini-title">القبلة</span>
-            <span className="mini-sub">بالبوصلة</span>
+            <span className="mini-title">{t('القبلة')}</span>
+            <span className="mini-sub">{t('بالبوصلة')}</span>
           </button>
           <button className="card mini" onClick={() => navigate('adhkar')}>
             <Icon name="hands" />
-            <span className="mini-title">الأذكار والأدعية</span>
-            <span className="mini-sub">بحث ومفضلة</span>
+            <span className="mini-title">{t('الأذكار والأدعية')}</span>
+            <span className="mini-sub">{t('بحث ومفضلة')}</span>
           </button>
           <button className="card mini" onClick={() => navigate('hadith')}>
             <Icon name="quote" />
-            <span className="mini-title">كتب الحديث</span>
-            <span className="mini-sub">البخاري ومسلم والأربعون النووية</span>
+            <span className="mini-title">{t('كتب الحديث')}</span>
+            <span className="mini-sub">{t('البخاري ومسلم والأربعون النووية')}</span>
           </button>
           <button className="card mini" onClick={() => navigate('editions')}>
             <Icon name="book" />
-            <span className="mini-title">روايات المصحف</span>
-            <span className="mini-sub">ورش وقالون والدوري وغيرها</span>
+            <span className="mini-title">{t('روايات المصحف')}</span>
+            <span className="mini-sub">{t('ورش وقالون والدوري وغيرها')}</span>
           </button>
           <button className="card mini" onClick={() => navigate('playlist')}>
             <Icon name="playlist" />
-            <span className="mini-title">قائمة التشغيل</span>
-            <span className="mini-sub">سور متتالية بقرّائك</span>
+            <span className="mini-title">{t('قائمة التشغيل')}</span>
+            <span className="mini-sub">{t('سور متتالية بقرّائك')}</span>
           </button>
         </div>
       </main>

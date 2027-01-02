@@ -4,6 +4,7 @@ import { arabicDigits } from '../lib/quran'
 import { indexByJuz, matchSurahs } from '../lib/surahIndex'
 import { Icon } from './Icon'
 import { CLOSE_MS, useClosing, useDragDown } from './Sheet'
+import { t } from '../lib/i18n'
 
 interface Props {
   /** The page being read: its surah and juz are marked, and the list opens there. */
@@ -61,34 +62,33 @@ export function SurahIndex({ page, onPick, onClose }: Props) {
         <span className="row-main">
           <span className="row-title quran-font">{info.name}</span>
           <span className="row-sub">
-            {info.meccan ? 'مكية' : 'مدنية'} • {arabicDigits(info.ayahs)} آية
-          </span>
+            {info.meccan ? t('مكية') : t('مدنية')} • {arabicDigits(info.ayahs)} {t('آية')}</span>
         </span>
-        {isHere && <span className="here-mark">أنت هنا</span>}
-        <span className="row-end">ص {arabicDigits(p)}</span>
+        {isHere && <span className="here-mark">{t('أنت هنا')}</span>}
+        <span className="row-end">{t('ص')}{' '}{arabicDigits(p)}</span>
       </button>
     )
   }
 
   return (
     <div className={'backdrop' + (closing ? ' closing' : '')} onClick={close}>
-      <div ref={sheet} className="modal-sheet index-sheet" role="dialog" aria-label="فهرس السور" onClick={(e) => e.stopPropagation()}>
+      <div ref={sheet} className="modal-sheet index-sheet" role="dialog" aria-label={t('فهرس السور')} onClick={(e) => e.stopPropagation()}>
         <div ref={head} className="index-head">
           <div className="index-bar" {...drag}>
             <span className="grabber" aria-hidden="true" />
-            <span className="index-small-title">فهرس السور</span>
-            <button className="icon-button" aria-label="إغلاق" onClick={close}>
+            <span className="index-small-title">{t('فهرس السور')}</span>
+            <button className="icon-button" aria-label={t('إغلاق')} onClick={close}>
               <Icon name="close" />
             </button>
           </div>
-          <h2 className="index-large-title">فهرس السور</h2>
+          <h2 className="index-large-title">{t('فهرس السور')}</h2>
           <input
             className="input index-search"
             type="search"
-            placeholder="ابحث باسم السورة أو رقمها"
+            placeholder={t('ابحث باسم السورة أو رقمها')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="ابحث عن سورة"
+            aria-label={t('ابحث عن سورة')}
           />
         </div>
         <div ref={list} className="index-list" onScroll={shrink}>
@@ -96,18 +96,18 @@ export function SurahIndex({ page, onPick, onClose }: Props) {
             found.length ? (
               <div className="index-group">{found.map(row)}</div>
             ) : (
-              <p className="empty">لا توجد سورة بهذا الاسم</p>
+              <p className="empty">{t('لا توجد سورة بهذا الاسم')}</p>
             )
           ) : (
             groups.map((g) => (
               <section key={g.juz} className="index-group">
                 <button className={'juz-head' + (g.juz === currentJuz ? ' here' : '')} onClick={() => pick(g.page)}>
-                  <span>الجزء {arabicDigits(g.juz)}</span>
-                  <span className="row-end">ص {arabicDigits(g.page)}</span>
+                  <span>{t('الجزء')}{' '}{arabicDigits(g.juz)}</span>
+                  <span className="row-end">{t('ص')}{' '}{arabicDigits(g.page)}</span>
                 </button>
                 {g.surahs.map(row)}
                 {g.surahs.length === 0 && (
-                  <span className="juz-continues">تتمة {q.surahs[q.surahOf(q.juzStart(g.juz))].name}</span>
+                  <span className="juz-continues">{t('تتمة')}{' '}{q.surahs[q.surahOf(q.juzStart(g.juz))].name}</span>
                 )}
               </section>
             ))

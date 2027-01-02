@@ -1,3 +1,5 @@
+import { lang } from './i18n'
+
 export interface Surah {
   name: string
   tname: string
@@ -197,8 +199,14 @@ export async function loadQuran(): Promise<Quran> {
 
 const DIGITS = '٠١٢٣٤٥٦٧٨٩'
 
-export function arabicDigits(n: number | string): string {
+/** Digits of the Quran itself (ayah numbers, the page number in its medallion): always Arabic-Indic. */
+export function mushafDigits(n: number | string): string {
   return String(n).replace(/\d/g, (d) => DIGITS[Number(d)])
+}
+
+/** Numbers in the interface: Arabic-Indic digits in Arabic, the language's own elsewhere. */
+export function arabicDigits(n: number | string): string {
+  return lang === 'ar' ? mushafDigits(n) : String(n)
 }
 
 /** A 1-based hizb quarter (1..240) the way printed mushafs name it: الحزب ٢١، ربع الحزب ٢١، … */

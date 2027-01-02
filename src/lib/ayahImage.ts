@@ -1,3 +1,4 @@
+import { t } from './i18n'
 export type CardTheme = 'paper' | 'green' | 'night' | 'sky'
 
 interface Palette {
@@ -8,10 +9,10 @@ interface Palette {
 }
 
 export const CARD_THEMES: Record<CardTheme, Palette & { label: string }> = {
-  paper: { label: 'ورقي', bg: ['#fbf7ee', '#f1e6cc'], frame: '#b08a3e', text: '#2a2418', muted: '#7a6a50' },
-  green: { label: 'أخضر', bg: ['#1f6b52', '#123f31'], frame: '#e3c77f', text: '#fdf8ec', muted: '#cfe3d9' },
-  night: { label: 'ليلي', bg: ['#1b1a15', '#0e0d0a'], frame: '#c9a55a', text: '#ece5d3', muted: '#a59c88' },
-  sky: { label: 'سماوي', bg: ['#eaf3f6', '#cfe2ea'], frame: '#2b6f8a', text: '#123542', muted: '#4d7484' },
+  paper: { label: t('ورقي'), bg: ['#fbf7ee', '#f1e6cc'], frame: '#b08a3e', text: '#2a2418', muted: '#7a6a50' },
+  green: { label: t('أخضر'), bg: ['#1f6b52', '#123f31'], frame: '#e3c77f', text: '#fdf8ec', muted: '#cfe3d9' },
+  night: { label: t('ليلي'), bg: ['#1b1a15', '#0e0d0a'], frame: '#c9a55a', text: '#ece5d3', muted: '#a59c88' },
+  sky: { label: t('سماوي'), bg: ['#eaf3f6', '#cfe2ea'], frame: '#2b6f8a', text: '#123542', muted: '#4d7484' },
 }
 
 export const CARD_SIZE = { width: 1080, height: 1350 }
@@ -95,7 +96,7 @@ export async function drawAyahCard(canvas: HTMLCanvasElement, text: string, refe
   ctx.fillText(reference, W / 2, 1180)
   ctx.font = '40px Hafs'
   ctx.fillStyle = p.frame
-  ctx.fillText('لَوْح', W / 2, 1240)
+  ctx.fillText(t('لَوْح'), W / 2, 1240)
 }
 
 export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

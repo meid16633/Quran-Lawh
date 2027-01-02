@@ -1,4 +1,5 @@
 import { APP_URL } from './share'
+import { t } from './i18n'
 
 export interface Hadith {
   /** Its number in al-Nawawi's Forty. */
@@ -35,7 +36,7 @@ export function loadHadith(): Promise<HadithBook> {
 
 /** The words to share: the hadith, its source and where it came from. */
 export function shareText(h: Hadith): string {
-  return `${h.text}\n\n${h.source}. (الأربعون النووية، الحديث ${h.n})\n\nمن تطبيق لَوْح: ${APP_URL}`
+  return t('{0}\n\n{1}. (الأربعون النووية، الحديث {2})\n\nمن تطبيق لَوْح: {3}', h.text, h.source, h.n, APP_URL)
 }
 
 export async function shareHadith(h: Hadith): Promise<'shared' | 'copied' | 'failed'> {

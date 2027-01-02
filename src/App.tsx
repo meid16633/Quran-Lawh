@@ -28,6 +28,7 @@ import { Reader } from './screens/Reader'
 import { Wird } from './screens/Wird'
 import { Search } from './screens/Search'
 import { SettingsScreen } from './screens/Settings'
+import { t } from './lib/i18n'
 
 export function App() {
   const [quran, setQuran] = useState<Quran | null>(null)
@@ -60,7 +61,7 @@ export function App() {
       const now = Date.now()
       badgesEarned.set({ ...have, ...Object.fromEntries(fresh.map((id) => [id, now])) })
       const first = BADGES.find((b) => b.id === fresh[0])!
-      setCelebrate(fresh.length === 1 ? `وسام جديد: ${first.title}` : `أوسمة جديدة: ${fresh.length}`)
+      setCelebrate(fresh.length === 1 ? t('وسام جديد: {0}', first.title) : t('أوسمة جديدة: {0}', fresh.length))
       setTimeout(() => setCelebrate(null), 3500)
     }
     check()
@@ -144,17 +145,16 @@ export function App() {
   if (error) {
     return (
       <main className="center-screen">
-        <p>تعذّر تحميل المصحف</p>
+        <p>{t('تعذّر تحميل المصحف')}</p>
         <button className="button" onClick={() => location.reload()}>
-          إعادة المحاولة
-        </button>
+          {t('إعادة المحاولة')}</button>
       </main>
     )
   }
   if (!quran) {
     return (
       <main className="center-screen">
-        <div className="logo">لَوْح</div>
+        <div className="logo">{t('لَوْح')}</div>
       </main>
     )
   }

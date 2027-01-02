@@ -6,6 +6,7 @@ import { badgesEarned, useProgress } from '../lib/progress'
 import { arabicDigits } from '../lib/quran'
 import { back } from '../lib/router'
 import { useStore } from '../lib/store'
+import { t, locale } from '../lib/i18n'
 
 export function Achievements() {
   const p = useProgress()
@@ -16,24 +17,24 @@ export function Achievements() {
   return (
     <div className="screen">
       <header className="topbar">
-        <button className="icon-button" aria-label="رجوع" onClick={back}>
+        <button className="icon-button" aria-label={t('رجوع')} onClick={back}>
           <Icon name="chevronRight" />
         </button>
-        <h1 className="topbar-title">إنجازاتي</h1>
+        <h1 className="topbar-title">{t('إنجازاتي')}</h1>
       </header>
       <main className="content">
         <div className="stats">
           <div className="stat">
             <strong>{arabicDigits(p.pagesRead)}</strong>
-            <span>صفحة مقروءة</span>
+            <span>{t('صفحة مقروءة')}</span>
           </div>
           <div className="stat">
             <strong>{arabicDigits(p.reviews)}</strong>
-            <span>مراجعة</span>
+            <span>{t('مراجعة')}</span>
           </div>
           <div className="stat">
             <strong>{arabicDigits(p.khatmas)}</strong>
-            <span>ختمة</span>
+            <span>{t('ختمة')}</span>
           </div>
         </div>
         <div className="stats">
@@ -42,23 +43,23 @@ export function Achievements() {
               <Icon name="flame" size={18} />
               {arabicDigits(p.bestStreak)}
             </strong>
-            <span>أطول سلسلة</span>
+            <span>{t('أطول سلسلة')}</span>
           </div>
           <div className="stat">
             <strong>{arabicDigits(p.memorizedPages)}</strong>
-            <span>صفحة محفوظة</span>
+            <span>{t('صفحة محفوظة')}</span>
           </div>
           <div className="stat">
-            <strong>{quiz.answered ? `${arabicDigits(Math.round((quiz.correct / quiz.answered) * 100))}٪` : '—'}</strong>
-            <span>دقة الاختبارات</span>
+            <strong>{quiz.answered ? t('{0}٪', arabicDigits(Math.round((quiz.correct / quiz.answered) * 100))) : '—'}</strong>
+            <span>{t('دقة الاختبارات')}</span>
           </div>
         </div>
 
         <section className="card">
           <div className="section-head">
-            <h2>الأوسمة</h2>
+            <h2>{t('الأوسمة')}</h2>
             <span className="muted">
-              {arabicDigits(unlocked)} من {arabicDigits(BADGES.length)}
+              {t('{0} من {1}', arabicDigits(unlocked), arabicDigits(BADGES.length))}
             </span>
           </div>
           <ul className="badges">
@@ -74,10 +75,10 @@ export function Achievements() {
                     <strong>{b.title}</strong>
                     <span className="row-sub">{b.description}</span>
                     {done ? (
-                      <span className="row-sub good">نلته في {new Date(got[b.id]).toLocaleDateString('ar-EG')}</span>
+                      <span className="row-sub good">{t('نلته في')}{' '}{new Date(got[b.id]).toLocaleDateString(locale)}</span>
                     ) : (
                       b.target > 1 && (
-                        <span className="bar-track" aria-label={`${value} من ${b.target}`}>
+                        <span className="bar-track" aria-label={t('{0} من {1}', value, b.target)}>
                           <span className="bar-fill" style={{ width: `${(value / b.target) * 100}%` }} />
                         </span>
                       )
@@ -89,8 +90,8 @@ export function Achievements() {
           </ul>
         </section>
         <p className="muted center">
-          {p.bestStreak ? `أطول سلسلة لك ${count(p.bestStreak, daysWord)}، ` : ''}
-          {p.pagesRead ? `وقرأت ${count(p.pagesRead, pagesWord)}.` : 'ابدأ القراءة لتظهر إحصاءاتك هنا.'}
+          {p.bestStreak ? t('أطول سلسلة لك {0}، ', count(p.bestStreak, daysWord)) : ''}
+          {p.pagesRead ? t('وقرأت {0}.', count(p.pagesRead, pagesWord)) : t('ابدأ القراءة لتظهر إحصاءاتك هنا.')}
         </p>
       </main>
     </div>

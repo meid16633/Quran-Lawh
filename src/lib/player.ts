@@ -3,6 +3,7 @@ import type { Quran } from './quran'
 import { type Position, type Range, nextPosition, startAt } from './queue'
 import { ayahUrl, reciterById } from './reciters'
 import { createMemoryStore, createStore } from './store'
+import { t } from './i18n'
 
 export type Until = 'page' | 'surah' | 'juz' | 'end'
 
@@ -271,9 +272,9 @@ class Player {
     if (!('mediaSession' in navigator) || !this.quran || typeof MediaMetadata === 'undefined') return
     const q = this.quran
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: `${q.surahs[q.surahOf(pos.i)].name} – آية ${q.ayahNo(pos.i)}`,
+      title: t('{0} – آية {1}', q.surahs[q.surahOf(pos.i)].name, q.ayahNo(pos.i)),
       artist: this.currentReciter().name,
-      album: 'لوح',
+      album: t('لوح'),
     })
     navigator.mediaSession.playbackState = 'playing'
   }

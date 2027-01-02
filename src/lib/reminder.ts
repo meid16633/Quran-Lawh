@@ -3,6 +3,7 @@ import { count, pagesWord } from './arabic'
 import { khatma } from './hifz'
 import { planPagesPerDay } from './khatma'
 import { createStore } from './store'
+import { t } from './i18n'
 
 export interface Reminder {
   enabled: boolean
@@ -31,7 +32,7 @@ export async function applyReminder(r: Reminder): Promise<boolean> {
     notifications: [
       {
         id: ID,
-        title: 'لوح',
+        title: t('لوح'),
         body: reminderText(),
         schedule: { on: { hour, minute }, allowWhileIdle: true },
         smallIcon: 'ic_stat_lawh',
@@ -48,6 +49,6 @@ export async function applyReminder(r: Reminder): Promise<boolean> {
 export function reminderText(): string {
   const plan = khatma.get()
   return plan
-    ? `حان وقت وردك: ${count(planPagesPerDay(plan), pagesWord)} من ختمتك`
-    : 'حان وقت وردك اليومي ومراجعة محفوظك'
+    ? t('حان وقت وردك: {0} من ختمتك', count(planPagesPerDay(plan), pagesWord))
+    : t('حان وقت وردك اليومي ومراجعة محفوظك')
 }

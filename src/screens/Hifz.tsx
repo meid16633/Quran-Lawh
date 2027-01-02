@@ -12,13 +12,14 @@ import { navigate } from '../lib/router'
 import { type Card, type Strength, strength } from '../lib/srs'
 import { useStore } from '../lib/store'
 import { parseWordKey, words } from '../lib/words'
+import { t } from '../lib/i18n'
 
 const STATE_LABEL: Record<Strength | 'none', string> = {
-  none: 'غير محفوظة',
-  strong: 'راسخة',
-  learning: 'قيد التثبيت',
-  due: 'مستحقة للمراجعة',
-  weak: 'تحتاج عناية',
+  none: t('غير محفوظة'),
+  strong: t('راسخة'),
+  learning: t('قيد التثبيت'),
+  due: t('مستحقة للمراجعة'),
+  weak: t('تحتاج عناية'),
 }
 
 export function duePages(memo: Record<string, Card>, today: number): number[] {
@@ -62,77 +63,73 @@ export function Hifz({ done }: { done: boolean }) {
   return (
     <TabLayout tab="hifz">
       <TopBar>
-        <span className="screen-title">الحفظ والمراجعة</span>
+        <span className="screen-title">{t('الحفظ والمراجعة')}</span>
       </TopBar>
       <main className="content">
         {done && (
           <div className="card celebrate">
             <Icon name="check" size={28} />
-            <strong>أنهيت مراجعة اليوم</strong>
-            <span>بارك الله في حفظك. نراك غدًا.</span>
+            <strong>{t('أنهيت مراجعة اليوم')}</strong>
+            <span>{t('بارك الله في حفظك. نراك غدًا.')}</span>
           </div>
         )}
 
         <div className="stats">
           <div className="stat">
             <strong>{arabicDigits(count)}</strong>
-            <span>صفحة محفوظة</span>
-            <small>{arabicDigits(Math.round((count / q.pageCount) * 1000) / 10)}٪ من المصحف</small>
+            <span>{t('صفحة محفوظة')}</span>
+            <small>{arabicDigits(Math.round((count / q.pageCount) * 1000) / 10)}{t('٪ من المصحف')}</small>
           </div>
           <div className="stat">
             <strong>{arabicDigits(due.length)}</strong>
-            <span>للمراجعة اليوم</span>
+            <span>{t('للمراجعة اليوم')}</span>
           </div>
           <div className="stat">
             <strong className="flame">
               <Icon name="flame" size={18} />
               {arabicDigits(days)}
             </strong>
-            <span>يوم متتالي</span>
+            <span>{t('يوم متتالي')}</span>
           </div>
         </div>
 
         {count === 0 ? (
           <div className="card onboarding">
-            <strong>ابدأ بتسجيل ما تحفظه</strong>
+            <strong>{t('ابدأ بتسجيل ما تحفظه')}</strong>
             <p>
-              اختر السور أو الأجزاء التي تحفظها، وسيذكّرك «لوح» كل يوم بالصفحات التي تحتاج مراجعة قبل أن تُنسى، ويباعد
-              بين مراجعات الصفحات الراسخة.
-            </p>
+              {t('اختر السور أو الأجزاء التي تحفظها، وسيذكّرك «لوح» كل يوم بالصفحات التي تحتاج مراجعة قبل أن تُنسى، ويباعد بين مراجعات الصفحات الراسخة.')}</p>
             <button className="button" onClick={() => setAdding(true)}>
-              <Icon name="plus" size={18} /> أضف محفوظك
-            </button>
+              <Icon name="plus" size={18} /> {t('أضف محفوظك')}</button>
           </div>
         ) : due.length ? (
           <button className="card continue" onClick={() => navigate(`read/${due[0]}?review=1`)}>
-            <span className="card-label">مراجعة اليوم</span>
-            <span className="card-title">ابدأ المراجعة</span>
+            <span className="card-label">{t('مراجعة اليوم')}</span>
+            <span className="card-title">{t('ابدأ المراجعة')}</span>
             <span className="card-sub">
-              {countOf(due.length, pagesWord)} • تبدأ بصفحة {arabicDigits(due[0])}
+              {countOf(due.length, pagesWord)} {t('• تبدأ بصفحة')}{' '}{arabicDigits(due[0])}
             </span>
           </button>
         ) : (
           <div className="card">
-            <strong>لا مراجعات اليوم ✓</strong>
-            <span className="muted">المراجعة القادمة بعد {countOf(nextDue, daysWord)}.</span>
+            <strong>{t('لا مراجعات اليوم ✓')}</strong>
+            <span className="muted">{t('المراجعة القادمة بعد')}{' '}{countOf(nextDue, daysWord)}.</span>
           </div>
         )}
 
         <button className="card quiz-entry" onClick={() => navigate('quiz')}>
           <Icon name="cap" size={26} />
           <span className="row-main">
-            <span className="mini-title">اختبر حفظك</span>
-            <span className="mini-sub">ما بعد الآية، السورة، الكلمة الناقصة — بخيارات من المتشابهات</span>
+            <span className="mini-title">{t('اختبر حفظك')}</span>
+            <span className="mini-sub">{t('ما بعد الآية، السورة، الكلمة الناقصة — بخيارات من المتشابهات')}</span>
           </span>
           <Icon name="chevronLeft" />
         </button>
 
         <section className="card">
           <div className="section-head">
-            <h2>خريطة المصحف</h2>
+            <h2>{t('خريطة المصحف')}</h2>
             <button className="text-button" onClick={() => setAdding(true)}>
-              <Icon name="plus" size={18} /> أضف محفوظ
-            </button>
+              <Icon name="plus" size={18} /> {t('أضف محفوظ')}</button>
           </div>
           <MushafMap memo={memo} perPage={perPage} today={today} onPage={setPageInfo} />
           <div className="legend">
@@ -179,7 +176,7 @@ function MushafMap({
     return byJuz
   }, [q])
   return (
-    <div className="map" role="grid" aria-label="صفحات المصحف">
+    <div className="map" role="grid" aria-label={t('صفحات المصحف')}>
       {rows.map((pages, j) => (
         <div key={j} className="map-row" role="row">
           <span className="map-label">{arabicDigits(j + 1)}</span>
@@ -189,7 +186,7 @@ function MushafMap({
                 key={p}
                 role="gridcell"
                 className={'cell ' + cellState(memo[p], perPage.get(p) ?? 0, today) + ((perPage.get(p) ?? 0) > 0 ? ' has-mistakes' : '')}
-                aria-label={`صفحة ${p}`}
+                aria-label={t('صفحة {0}', p)}
                 onClick={() => onPage(p)}
               />
             ))}
@@ -208,33 +205,30 @@ function PageInfo({ page, mistakes: n, onClose }: { page: number; mistakes: numb
   const [first] = q.pageRange(page)
   const state = cellState(card, n, today)
   return (
-    <Sheet title={`صفحة ${arabicDigits(page)} • ${q.surahs[q.surahOf(first)].name}`} onClose={onClose}>
+    <Sheet title={t('صفحة {0} • {1}', arabicDigits(page), q.surahs[q.surahOf(first)].name)} onClose={onClose}>
       <ul className="facts">
         <li>
-          الحالة: <strong>{STATE_LABEL[state]}</strong>
+          {t('الحالة:')}{' '}<strong>{STATE_LABEL[state]}</strong>
         </li>
         {card && (
           <li>
-            المراجعة القادمة:{' '}
-            <strong>{card.due <= today ? 'اليوم' : `بعد ${countOf(card.due - today, daysWord)}`}</strong>
+            {t('المراجعة القادمة:')}{' '}
+            <strong>{card.due <= today ? t('اليوم') : t('بعد {0}', countOf(card.due - today, daysWord))}</strong>
           </li>
         )}
         {card && card.reps + card.lapses > 0 && (
           <li>
-            رُوجعت {arabicDigits(card.reps + card.lapses)} مرة، ونُسيت {arabicDigits(card.lapses)} مرة
-          </li>
+            {t('رُوجعت')}{' '}{arabicDigits(card.reps + card.lapses)} {t('مرة، ونُسيت')}{' '}{arabicDigits(card.lapses)} {t('مرة')}</li>
         )}
-        <li>الأخطاء المسجّلة: {n ? countOf(n, mistakesWord) : 'لا يوجد'}</li>
+        <li>{t('الأخطاء المسجّلة:')}{' '}{n ? countOf(n, mistakesWord) : t('لا يوجد')}</li>
       </ul>
       <div className="button-row">
         <button className="button" onClick={() => navigate(`read/${page}`)}>
-          اقرأ
-        </button>
+          {t('اقرأ')}</button>
         {card ? (
           <>
             <button className="button secondary" onClick={() => navigate(`read/${page}?review=1`)}>
-              راجعها الآن
-            </button>
+              {t('راجعها الآن')}</button>
             <button
               className="button ghost"
               onClick={() => {
@@ -242,8 +236,7 @@ function PageInfo({ page, mistakes: n, onClose }: { page: number; mistakes: numb
                 onClose()
               }}
             >
-              إزالة من المحفوظ
-            </button>
+              {t('إزالة من المحفوظ')}</button>
           </>
         ) : (
           <button
@@ -253,8 +246,7 @@ function PageInfo({ page, mistakes: n, onClose }: { page: number; mistakes: numb
               onClose()
             }}
           >
-            أضف للمحفوظ
-          </button>
+            {t('أضف للمحفوظ')}</button>
         )}
       </div>
     </Sheet>
@@ -301,13 +293,13 @@ function AddMemorized({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Sheet title="أضف ما تحفظه" onClose={onClose}>
+    <Sheet title={t('أضف ما تحفظه')} onClose={onClose}>
       <div className="chips" role="tablist">
         {(
           [
-            ['surah', 'بالسورة'],
-            ['juz', 'بالجزء'],
-            ['pages', 'بالصفحات'],
+            ['surah', t('بالسورة')],
+            ['juz', t('بالجزء')],
+            ['pages', t('بالصفحات')],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -347,8 +339,8 @@ function AddMemorized({ onClose }: { onClose: () => void }) {
       )}
       {by === 'pages' && (
         <div className="goto">
-          <input className="input" inputMode="numeric" placeholder="من صفحة" value={from} onChange={(e) => setFrom(e.target.value)} />
-          <input className="input" inputMode="numeric" placeholder="إلى صفحة" value={to} onChange={(e) => setTo(e.target.value)} />
+          <input className="input" inputMode="numeric" placeholder={t('من صفحة')} value={from} onChange={(e) => setFrom(e.target.value)} />
+          <input className="input" inputMode="numeric" placeholder={t('إلى صفحة')} value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
       )}
 
@@ -360,7 +352,7 @@ function AddMemorized({ onClose }: { onClose: () => void }) {
           onClose()
         }}
       >
-        إضافة {pages.size ? countOf(pages.size, pagesWord) : ''}
+        {t('إضافة')}{' '}{pages.size ? countOf(pages.size, pagesWord) : ''}
       </button>
     </Sheet>
   )
@@ -383,19 +375,18 @@ function TopMistakes() {
   return (
     <section className="card">
       <div className="section-head">
-        <h2>أكثر المواضع أخطاءً</h2>
+        <h2>{t('أكثر المواضع أخطاءً')}</h2>
       </div>
       {top.length === 0 ? (
         <p className="muted">
-          لا أخطاء مسجّلة بعد. فعّل وضع الحفظ في المصحف، واستخدم «قلم الأخطاء» لتسجيل الكلمات التي تخطئ فيها أثناء التسميع.
-        </p>
+          {t('لا أخطاء مسجّلة بعد. فعّل وضع الحفظ في المصحف، واستخدم «قلم الأخطاء» لتسجيل الكلمات التي تخطئ فيها أثناء التسميع.')}</p>
       ) : (
         <ul className="mistake-list">
           {top.map(([a, e]) => (
             <li key={a}>
               <button className="mistake-item" onClick={() => navigate(`read/${q.pageOf(a)}?a=${a}`)}>
                 <span className="row-sub">
-                  {q.surahs[q.surahOf(a)].name} • آية {arabicDigits(q.ayahNo(a))} • {countOf(e.n, mistakesWord)}
+                  {q.surahs[q.surahOf(a)].name} {t('• آية')}{' '}{arabicDigits(q.ayahNo(a))} • {countOf(e.n, mistakesWord)}
                 </span>
                 <span className="quran-font mistake-text">
                   {words(q.text[a]).map((w, k) => (
@@ -405,7 +396,7 @@ function TopMistakes() {
                   ))}
                 </span>
               </button>
-              <button className="icon-button" aria-label="مسح أخطاء هذه الآية" onClick={() => clearMistakes(e.keys)}>
+              <button className="icon-button" aria-label={t('مسح أخطاء هذه الآية')} onClick={() => clearMistakes(e.keys)}>
                 <Icon name="trash" size={18} />
               </button>
             </li>

@@ -13,6 +13,7 @@ import { arabicDigits } from '../lib/quran'
 import { navigate } from '../lib/router'
 import { useStore } from '../lib/store'
 import { activeDays } from './Hifz'
+import { t } from '../lib/i18n'
 
 const PAGE_CHOICES = [1, 2, 3, 4, 5, 10, 20]
 const DAY_CHOICES = [7, 10, 15, 20, 30, 60, 90]
@@ -26,7 +27,7 @@ export function Wird() {
   return (
     <TabLayout tab="wird">
       <TopBar>
-        <span className="screen-title">الورد والختمة</span>
+        <span className="screen-title">{t('الورد والختمة')}</span>
       </TopBar>
       <main className="content">
         <WirdMarkCard />
@@ -35,17 +36,17 @@ export function Wird() {
         <button className="card quiz-entry" onClick={() => navigate('achievements')}>
           <Icon name="trophy" size={26} />
           <span className="row-main">
-            <span className="mini-title">إنجازاتي</span>
-            <span className="mini-sub">الأوسمة والإحصاءات</span>
+            <span className="mini-title">{t('إنجازاتي')}</span>
+            <span className="mini-sub">{t('الأوسمة والإحصاءات')}</span>
           </span>
           <Icon name="chevronLeft" />
         </button>
 
         <section className="card">
           <div className="section-head">
-            <h2>نشاطك</h2>
+            <h2>{t('نشاطك')}</h2>
             <span className="flame">
-              <Icon name="flame" size={18} /> سلسلة {days ? count(days, daysWord) : 'لم تبدأ بعد'}
+              <Icon name="flame" size={18} /> {t('سلسلة')}{' '}{days ? count(days, daysWord) : t('لم تبدأ بعد')}
             </span>
           </div>
           <WeekChart log={log} today={today} />
@@ -62,18 +63,16 @@ function WirdMarkCard() {
   if (!mark) {
     return (
       <p className="muted hint-card">
-        <Icon name="flag" size={18} /> لتحديد موضع وردك: اضغط على أي آية في المصحف ثم «علامة الورد». ستتقدّم العلامة وحدها كلما
-        قرأت.
-      </p>
+        <Icon name="flag" size={18} /> {t('لتحديد موضع وردك: اضغط على أي آية في المصحف ثم «علامة الورد». ستتقدّم العلامة وحدها كلما قرأت.')}</p>
     )
   }
   return (
     <button className="card wird-mark" onClick={() => navigate(`read/${mark.page}?a=${mark.ayah}`)}>
       <Icon name="flag" size={24} />
       <span className="row-main">
-        <span className="mini-title">تابع وردك</span>
+        <span className="mini-title">{t('تابع وردك')}</span>
         <span className="mini-sub">
-          {q.surahs[q.surahOf(mark.ayah)].name} • آية {arabicDigits(q.ayahNo(mark.ayah))} • صفحة {arabicDigits(mark.page)}
+          {q.surahs[q.surahOf(mark.ayah)].name} {t('• آية')}{' '}{arabicDigits(q.ayahNo(mark.ayah))} {t('• صفحة')}{' '}{arabicDigits(mark.page)}
         </span>
       </span>
       <Icon name="chevronLeft" />
@@ -103,16 +102,14 @@ function PlanForm({ initial, submitLabel, onSubmit }: { initial: PlanChoice; sub
     <div className="plan-form">
       <div className="chips" role="tablist">
         <button role="tab" className="chip" aria-selected={by === 'pages'} onClick={() => setBy('pages')}>
-          بعدد الصفحات يوميًا
-        </button>
+          {t('بعدد الصفحات يوميًا')}</button>
         <button role="tab" className="chip" aria-selected={by === 'days'} onClick={() => setBy('days')}>
-          بمدة الختمة
-        </button>
+          {t('بمدة الختمة')}</button>
       </div>
 
       {by === 'pages' ? (
         <div className="field">
-          <div className="field-label">كم صفحة تقرأ كل يوم؟</div>
+          <div className="field-label">{t('كم صفحة تقرأ كل يوم؟')}</div>
           <div className="chips">
             {PAGE_CHOICES.map((n) => (
               <button key={n} className="chip" aria-pressed={pages === n} onClick={() => setPages(n)}>
@@ -122,8 +119,8 @@ function PlanForm({ initial, submitLabel, onSubmit }: { initial: PlanChoice; sub
             <input
               className="input number-input"
               inputMode="numeric"
-              aria-label="عدد آخر"
-              placeholder="عدد آخر"
+              aria-label={t('عدد آخر')}
+              placeholder={t('عدد آخر')}
               value={PAGE_CHOICES.includes(pages) ? '' : String(pages)}
               onChange={(e) => {
                 const n = Number(e.target.value.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)))
@@ -134,7 +131,7 @@ function PlanForm({ initial, submitLabel, onSubmit }: { initial: PlanChoice; sub
         </div>
       ) : (
         <div className="field">
-          <div className="field-label">في كم يومًا تختم؟</div>
+          <div className="field-label">{t('في كم يومًا تختم؟')}</div>
           <div className="chips">
             {DAY_CHOICES.map((d) => (
               <button key={d} className="chip" aria-pressed={days === d} onClick={() => setDays(d)}>
@@ -146,36 +143,35 @@ function PlanForm({ initial, submitLabel, onSubmit }: { initial: PlanChoice; sub
       )}
 
       <div className="field">
-        <div className="field-label">تبدأ من صفحة</div>
+        <div className="field-label">{t('تبدأ من صفحة')}</div>
         <div className="chips">
-          <input className="input number-input" inputMode="numeric" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="صفحة البداية" />
+          <input className="input number-input" inputMode="numeric" value={from} onChange={(e) => setFrom(e.target.value)} aria-label={t('صفحة البداية')} />
           {mark && mark.page !== start && (
             <button className="chip" onClick={() => setFrom(String(mark.page))}>
-              من علامة الورد (ص {arabicDigits(mark.page)})
+              {t('من علامة الورد (ص')}{' '}{arabicDigits(mark.page)})
             </button>
           )}
           {start !== 1 && (
             <button className="chip" onClick={() => setFrom('1')}>
-              من أول المصحف
-            </button>
+              {t('من أول المصحف')}</button>
           )}
         </div>
       </div>
 
       <div className="plan-summary">
         <p>
-          وردك اليومي <strong>{count(pagesPerDay, pagesWord)}</strong>، وتستغرق الختمة <strong>{count(length, daysWord)}</strong>
-          {start > 1 && <> من صفحة {arabicDigits(start)} ({q.surahs[q.surahOf(q.pageRange(start)[0])].name})</>}.
+          {t('وردك اليومي')}{' '}<strong>{count(pagesPerDay, pagesWord)}</strong>{t('، وتستغرق الختمة')}{' '}<strong>{count(length, daysWord)}</strong>
+          {start > 1 && <> {t('من صفحة')}{' '}{arabicDigits(start)} ({q.surahs[q.surahOf(q.pageRange(start)[0])].name})</>}.
         </p>
         <p>
-          تنتهي بإذن الله يوم <strong>{finish.gregorian}</strong>
+          {t('تنتهي بإذن الله يوم')}{' '}<strong>{finish.gregorian}</strong>
           {finish.hijri && <> ({finish.hijri})</>}.
         </p>
       </div>
 
       <div className="field">
-        <div className="field-label">التذكير اليومي</div>
-        <ReminderControls untilDay={dayNumber() + length - 1} text={`حان وقت وردك: ${count(pagesPerDay, pagesWord)} من ختمتك`} />
+        <div className="field-label">{t('التذكير اليومي')}</div>
+        <ReminderControls untilDay={dayNumber() + length - 1} text={t('حان وقت وردك: {0} من ختمتك', count(pagesPerDay, pagesWord))} />
       </div>
 
       <button className="button wide" onClick={() => onSubmit({ pagesPerDay, from: start })}>
@@ -190,17 +186,17 @@ function NewPlan() {
   const mark = useStore(wirdMark)
   return (
     <section className="card onboarding">
-      <strong>خطّط لختمتك</strong>
-      <p>حدّد كم صفحة تقرأ كل يوم أو في كم يومًا تختم، وسيحسب «لوح» موعد الختمة ويتابع تقدّمك ويذكّرك كل يوم.</p>
+      <strong>{t('خطّط لختمتك')}</strong>
+      <p>{t('حدّد كم صفحة تقرأ كل يوم أو في كم يومًا تختم، وسيحسب «لوح» موعد الختمة ويتابع تقدّمك ويذكّرك كل يوم.')}</p>
       <PlanForm
         initial={{ pagesPerDay: 3, from: 1 }}
-        submitLabel="ابدأ الختمة"
+        submitLabel={t('ابدأ الختمة')}
         onSubmit={({ pagesPerDay, from }) => {
           startKhatma({ start: dayNumber(), pagesPerDay, from, progress: from - 1 }, q.pageRange(from)[0])
           void applyReminder(reminder.get())
         }}
       />
-      {mark && <p className="muted">ستبدأ الختمة من الصفحة التي تختارها، وتنتقل علامة الورد إليها.</p>}
+      {mark && <p className="muted">{t('ستبدأ الختمة من الصفحة التي تختارها، وتنتقل علامة الورد إليها.')}</p>}
     </section>
   )
 }
@@ -221,21 +217,21 @@ function PlanCard() {
     <>
       <section className="card khatma">
         <div className="ring" style={{ '--p': s.percent } as React.CSSProperties}>
-          <span>{arabicDigits(s.percent)}٪</span>
+          <span>{arabicDigits(s.percent)}{t('٪')}</span>
         </div>
         <div className="khatma-info">
-          <strong>{s.finished ? 'ختمت القرآن، تقبّل الله منك' : `اليوم ${arabicDigits(Math.min(s.day, s.totalDays))} من ${arabicDigits(s.totalDays)}`}</strong>
+          <strong>{s.finished ? t('ختمت القرآن، تقبّل الله منك') : t('اليوم {0} من {1}', arabicDigits(Math.min(s.day, s.totalDays)), arabicDigits(s.totalDays))}</strong>
           <span className="muted">
-            {count(s.pagesPerDay, pagesWord)} يوميًا • قرأت {arabicDigits(Math.max(0, Math.min(plan.progress, TOTAL_PAGES) - first + 1))} من{' '}
-            {arabicDigits(TOTAL_PAGES - first + 1)}
+            {count(s.pagesPerDay, pagesWord)}{' '}
+            {t('يوميًا • قرأت {0} من {1}', arabicDigits(Math.max(0, Math.min(plan.progress, TOTAL_PAGES) - first + 1)), arabicDigits(TOTAL_PAGES - first + 1))}
           </span>
           {!s.finished && (
             <span className="muted">
-              الختام: {finish.gregorian}
+              {t('الختام:')}{' '}{finish.gregorian}
               {finish.hijri && ` • ${finish.hijri}`}
             </span>
           )}
-          {s.behind > 0 && !s.finished && <span className="warn">متأخر {count(s.behind, pagesWord)} عن الخطة</span>}
+          {s.behind > 0 && !s.finished && <span className="warn">{t('متأخر')}{' '}{count(s.behind, pagesWord)} {t('عن الخطة')}</span>}
         </div>
       </section>
 
@@ -244,40 +240,38 @@ function PlanCard() {
           className="button wide"
           onClick={() => startKhatma({ start: dayNumber(), pagesPerDay: s.pagesPerDay, from: 1, progress: 0 }, 0)}
         >
-          ابدأ ختمة جديدة
-        </button>
+          {t('ابدأ ختمة جديدة')}</button>
       ) : s.doneToday ? (
         <div className="card celebrate">
           <Icon name="check" size={28} />
-          <strong>أتممت ورد اليوم</strong>
+          <strong>{t('أتممت ورد اليوم')}</strong>
           <button className="text-button" onClick={() => navigate(target)}>
-            تابع القراءة من صفحة {arabicDigits(s.from)}
+            {t('تابع القراءة من صفحة')}{' '}{arabicDigits(s.from)}
           </button>
         </div>
       ) : (
         <button className="card continue" onClick={() => navigate(target)}>
-          <span className="card-label">ورد اليوم</span>
+          <span className="card-label">{t('ورد اليوم')}</span>
           <span className="card-title">
-            من صفحة {arabicDigits(s.from)} إلى {arabicDigits(s.to)}
+            {t('من صفحة')}{' '}{arabicDigits(s.from)} {t('إلى')}{' '}{arabicDigits(s.to)}
           </span>
           <span className="card-sub">
-            {count(s.to - s.from + 1, pagesWord)} • {q.surahs[q.surahOf(q.pageRange(s.from)[0])].name} • اقرأ الآن
-          </span>
+            {count(s.to - s.from + 1, pagesWord)} • {q.surahs[q.surahOf(q.pageRange(s.from)[0])].name} {t('• اقرأ الآن')}</span>
         </button>
       )}
-      <p className="muted center">تُحسب الصفحة مقروءة عندما تنتقل منها إلى التالية، وتتقدّم علامة الورد معها.</p>
+      <p className="muted center">{t('تُحسب الصفحة مقروءة عندما تنتقل منها إلى التالية، وتتقدّم علامة الورد معها.')}</p>
 
       {editing ? (
         <section className="card">
           <div className="section-head">
-            <h2>تعديل الخطة</h2>
-            <button className="icon-button" aria-label="إغلاق" onClick={() => setEditing(false)}>
+            <h2>{t('تعديل الخطة')}</h2>
+            <button className="icon-button" aria-label={t('إغلاق')} onClick={() => setEditing(false)}>
               <Icon name="close" />
             </button>
           </div>
           <PlanForm
             initial={{ pagesPerDay: s.pagesPerDay, from: Math.min(plan.progress + 1, TOTAL_PAGES) }}
-            submitLabel="حفظ الخطة"
+            submitLabel={t('حفظ الخطة')}
             onSubmit={({ pagesPerDay, from }) => {
               // Continue the same khatma from the chosen page with a fresh schedule.
               khatma.set({ ...plan, start: dayNumber(), pagesPerDay, days: undefined, progress: from - 1, startProgress: from - 1 })
@@ -290,33 +284,29 @@ function PlanCard() {
       ) : (
         <div className="button-row center">
           <button className="button secondary" onClick={() => setEditing(true)}>
-            تعديل الخطة والتذكير
-          </button>
+            {t('تعديل الخطة والتذكير')}</button>
         </div>
       )}
 
       {confirm ? (
         <div className="card">
-          <strong>إلغاء الختمة الحالية؟</strong>
+          <strong>{t('إلغاء الختمة الحالية؟')}</strong>
           <div className="button-row">
             <button className="button danger" onClick={() => khatma.set(null)}>
-              نعم، ألغِها
-            </button>
+              {t('نعم، ألغِها')}</button>
             <button className="button ghost" onClick={() => setConfirm(false)}>
-              تراجع
-            </button>
+              {t('تراجع')}</button>
           </div>
         </div>
       ) : (
         <button className="text-button center" onClick={() => setConfirm(true)}>
-          إلغاء الختمة
-        </button>
+          {t('إلغاء الختمة')}</button>
       )}
     </>
   )
 }
 
-const DAY_NAMES = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت']
+const DAY_NAMES = [t('أحد'), t('إثنين'), t('ثلاثاء'), t('أربعاء'), t('خميس'), t('جمعة'), t('سبت')]
 
 function WeekChart({ log, today }: { log: Record<string, { read: number; reviewed: number }>; today: number }) {
   const week = Array.from({ length: 7 }, (_, k) => today - 6 + k)
@@ -325,7 +315,7 @@ function WeekChart({ log, today }: { log: Record<string, { read: number; reviewe
   const total = values.reduce((a, v) => ({ read: a.read + v.read, reviewed: a.reviewed + v.reviewed }), { read: 0, reviewed: 0 })
   return (
     <>
-      <div className="week" role="img" aria-label="الصفحات خلال آخر سبعة أيام">
+      <div className="week" role="img" aria-label={t('الصفحات خلال آخر سبعة أيام')}>
         {week.map((d, k) => {
           const v = values[k]
           // Day 0 (1970-01-01) was a Thursday.
@@ -343,10 +333,10 @@ function WeekChart({ log, today }: { log: Record<string, { read: number; reviewe
       </div>
       <div className="legend">
         <span>
-          <i className="cell bar-read" /> قراءة: {count(total.read, pagesWord)}
+          <i className="cell bar-read" /> {t('قراءة:')}{' '}{count(total.read, pagesWord)}
         </span>
         <span>
-          <i className="cell bar-reviewed" /> مراجعة: {count(total.reviewed, pagesWord)}
+          <i className="cell bar-reviewed" /> {t('مراجعة:')}{' '}{count(total.reviewed, pagesWord)}
         </span>
       </div>
     </>

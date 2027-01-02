@@ -5,6 +5,7 @@ import { dayNumber } from './dates'
 import { khatma, wirdMark } from './hifz'
 import { type KhatmaPlan, khatmaStatus } from './khatma'
 import { arabicDigits, type Quran } from './quran'
+import { t } from './i18n'
 
 /** The Android home-screen widget (android/…/LawhWidget.java), fed by the web app. */
 interface LawhWidgetPlugin {
@@ -33,24 +34,24 @@ export function widgetDays(q: Quran, plan: KhatmaPlan | null, mark: { page: numb
     const day = today + k
     const i = ayahOfTheDay(q, day)
     const s = q.surahs[q.surahOf(i)]
-    const ayah = { ayah: `﴿${q.plain[i]}﴾`, ref: `${s.name} • آية ${arabicDigits(q.ayahNo(i))}`, ayahIndex: i }
+    const ayah = { ayah: `﴿${q.plain[i]}﴾`, ref: t('{0} • آية {1}', s.name, arabicDigits(q.ayahNo(i))), ayahIndex: i }
     if (!plan) {
-      const line = mark ? `تابع وردك من صفحة ${arabicDigits(mark.page)}` : 'ابدأ ختمة من شاشة الورد'
+      const line = mark ? t('تابع وردك من صفحة {0}', arabicDigits(mark.page)) : t('ابدأ ختمة من شاشة الورد')
       return { day, line, sub: '', percent: -1, ...ayah }
     }
     const st = khatmaStatus(plan, day)
     const percent = st.percent
-    if (st.finished) return { day, line: 'ختمت القرآن، تقبّل الله منك', sub: '', percent, ...ayah }
+    if (st.finished) return { day, line: t('ختمت القرآن، تقبّل الله منك'), sub: '', percent, ...ayah }
     if (st.doneToday) {
       const next = khatmaStatus(plan, day + 1)
-      const sub = `غدًا: من صفحة ${arabicDigits(next.from)} إلى ${arabicDigits(next.to)}`
-      return { day, line: 'أتممت ورد اليوم ✓', sub, percent, ...ayah }
+      const sub = t('غدًا: من صفحة {0} إلى {1}', arabicDigits(next.from), arabicDigits(next.to))
+      return { day, line: t('أتممت ورد اليوم ✓'), sub, percent, ...ayah }
     }
     const left = st.to - st.from + 1
     return {
       day,
-      line: `باقٍ ${count(left, pagesWord)}`,
-      sub: `من صفحة ${arabicDigits(st.from)} إلى ${arabicDigits(st.to)} • ${arabicDigits(percent)}٪ من الختمة`,
+      line: t('باقٍ {0}', count(left, pagesWord)),
+      sub: t('من صفحة {0} إلى {1} • {2}٪ من الختمة', arabicDigits(st.from), arabicDigits(st.to), arabicDigits(percent)),
       percent,
       ...ayah,
     }

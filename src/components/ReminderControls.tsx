@@ -4,6 +4,7 @@ import { dateOfDay, dayNumber } from '../lib/dates'
 import { type Reminder, applyReminder, reminder, reminderText, remindersAvailable } from '../lib/reminder'
 import { useStore } from '../lib/store'
 import { Icon } from './Icon'
+import { t } from '../lib/i18n'
 
 /**
  * The daily reminder: a notification in the Android app; on iPhone and the web, a repeating
@@ -21,16 +22,16 @@ export function ReminderControls({ untilDay, text }: { untilDay?: number; text?:
     const ok = await applyReminder(next)
     if (!ok && next.enabled) {
       reminder.set({ ...next, enabled: false })
-      setMessage('لم يُسمح بالإشعارات. فعّلها للتطبيق من إعدادات الهاتف ثم حاول مرة أخرى.')
+      setMessage(t('لم يُسمح بالإشعارات. فعّلها للتطبيق من إعدادات الهاتف ثم حاول مرة أخرى.'))
     } else {
-      setMessage(next.enabled ? 'سيصلك التذكير كل يوم في الموعد المحدد.' : null)
+      setMessage(next.enabled ? t('سيصلك التذكير كل يوم في الموعد المحدد.') : null)
     }
   }
 
   const addToCalendar = () => {
     const today = dayNumber()
     const ics = dailyReminderIcs({
-      title: 'ورد لوح',
+      title: t('ورد لوح'),
       description: text ?? reminderText(),
       first: dateOfDay(today),
       time: r.time,
@@ -42,7 +43,7 @@ export function ReminderControls({ untilDay, text }: { untilDay?: number; text?:
     a.download = 'lawh-wird.ics'
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
-    setMessage('افتح الملف واختر «إضافة الكل» ليُضاف التذكير إلى التقويم.')
+    setMessage(t('افتح الملف واختر «إضافة الكل» ليُضاف التذكير إلى التقويم.'))
   }
 
   return (
@@ -50,17 +51,16 @@ export function ReminderControls({ untilDay, text }: { untilDay?: number; text?:
       {native && (
         <label className="toggle-row">
           <input type="checkbox" checked={r.enabled} onChange={(e) => void update({ enabled: e.target.checked })} />
-          <span>ذكّرني بالورد كل يوم</span>
+          <span>{t('ذكّرني بالورد كل يوم')}</span>
         </label>
       )}
       <label className="toggle-row">
-        <span>موعد التذكير</span>
+        <span>{t('موعد التذكير')}</span>
         <input className="input time-input" type="time" value={r.time} onChange={(e) => void update({ time: e.target.value })} />
       </label>
       {!native && (
         <button className="button secondary" onClick={addToCalendar}>
-          <Icon name="calendar" size={18} /> أضف التذكير اليومي إلى التقويم
-        </button>
+          <Icon name="calendar" size={18} /> {t('أضف التذكير اليومي إلى التقويم')}</button>
       )}
       {message && <p className="muted">{message}</p>}
     </div>

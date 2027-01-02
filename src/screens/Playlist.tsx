@@ -9,6 +9,7 @@ import { reciterById } from '../lib/reciters'
 import { back } from '../lib/router'
 import { normalize } from '../lib/search'
 import { useStore } from '../lib/store'
+import { t } from '../lib/i18n'
 
 /** Surahs to hear one after another, each with the reciter chosen for it. */
 export function Playlist() {
@@ -33,33 +34,29 @@ export function Playlist() {
   return (
     <div className="screen">
       <header className="topbar">
-        <button className="icon-button" aria-label="رجوع" onClick={back}>
+        <button className="icon-button" aria-label={t('رجوع')} onClick={back}>
           <Icon name="chevronRight" />
         </button>
-        <h1 className="topbar-title">قائمة التشغيل</h1>
+        <h1 className="topbar-title">{t('قائمة التشغيل')}</h1>
       </header>
       <main className="content">
         <section className="card playlist-head">
           <p className="muted">
-            أضف السور التي تريد سماعها، لكل سورة قارئها، فتُتلى كلها متتالية. تعمل بدون إنترنت للسور التي حمّلتها.
-          </p>
+            {t('أضف السور التي تريد سماعها، لكل سورة قارئها، فتُتلى كلها متتالية. تعمل بدون إنترنت للسور التي حمّلتها.')}</p>
           <div className="button-row">
             <button className="button" disabled={!list.length} onClick={() => player.playList(q, 0)}>
-              <Icon name="play" size={18} /> تشغيل القائمة
-            </button>
+              <Icon name="play" size={18} /> {t('تشغيل القائمة')}</button>
             <button className="button secondary" onClick={() => setAdding(true)}>
-              إضافة سورة
-            </button>
+              {t('إضافة سورة')}</button>
             {list.length > 0 && (
               <button className="button ghost" onClick={() => update(() => [])}>
-                تفريغ
-              </button>
+                {t('تفريغ')}</button>
             )}
           </div>
         </section>
 
         {!list.length ? (
-          <p className="muted empty-note">القائمة فارغة. ابدأ بإضافة سورة.</p>
+          <p className="muted empty-note">{t('القائمة فارغة. ابدأ بإضافة سورة.')}</p>
         ) : (
           <ul className="list">
             {list.map((item, k) => {
@@ -73,18 +70,18 @@ export function Playlist() {
                       <span className="row-sub">{reciterById(item.reciter).name}</span>
                     </span>
                   </button>
-                  <button className="icon-button" aria-label="تغيير القارئ" onClick={() => setEditing(k)}>
+                  <button className="icon-button" aria-label={t('تغيير القارئ')} onClick={() => setEditing(k)}>
                     <Icon name="mic" size={18} />
                   </button>
-                  <button className="icon-button" aria-label="تقديم" disabled={k === 0} onClick={() => move(k, -1)}>
+                  <button className="icon-button" aria-label={t('تقديم')} disabled={k === 0} onClick={() => move(k, -1)}>
                     <Icon name="chevronUp" size={18} />
                   </button>
-                  <button className="icon-button" aria-label="تأخير" disabled={k === list.length - 1} onClick={() => move(k, 1)}>
+                  <button className="icon-button" aria-label={t('تأخير')} disabled={k === list.length - 1} onClick={() => move(k, 1)}>
                     <Icon name="chevronDown" size={18} />
                   </button>
                   <button
                     className="icon-button"
-                    aria-label={`حذف ${q.surahs[item.surah].name}`}
+                    aria-label={t('حذف {0}', q.surahs[item.surah].name)}
                     onClick={() => update((l) => l.filter((_, j) => j !== k))}
                   >
                     <Icon name="trash" size={18} />
@@ -104,7 +101,7 @@ export function Playlist() {
         />
       )}
       {editing !== null && list[editing] && (
-        <Sheet title={`قارئ ${q.surahs[list[editing].surah].name}`} onClose={() => setEditing(null)}>
+        <Sheet title={t('قارئ {0}', q.surahs[list[editing].surah].name)} onClose={() => setEditing(null)}>
           <ReciterPicker
             value={list[editing].reciter}
             onChange={(reciter) => {
@@ -138,13 +135,13 @@ function AddSurah({
     .filter(({ s, i }) => !n || normalize(s.name).includes(n) || String(i + 1) === query.trim())
 
   return (
-    <Sheet title="إضافة سورة" onClose={onClose}>
+    <Sheet title={t('إضافة سورة')} onClose={onClose}>
       <button className="row reciter-choice" onClick={() => setPickReciter((v) => !v)}>
         <span className="row-main">
-          <span className="row-sub">بصوت</span>
+          <span className="row-sub">{t('بصوت')}</span>
           <span className="row-title">{reciterById(reciter).name}</span>
         </span>
-        <span className="row-end">{pickReciter ? 'تم' : 'تغيير'}</span>
+        <span className="row-end">{pickReciter ? t('تم') : t('تغيير')}</span>
       </button>
       {pickReciter ? (
         <ReciterPicker
@@ -158,7 +155,7 @@ function AddSurah({
         <>
           <input
             className="input"
-            placeholder="ابحث باسم السورة أو رقمها"
+            placeholder={t('ابحث باسم السورة أو رقمها')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -176,7 +173,7 @@ function AddSurah({
                   <span className="row-main">
                     <span className="row-title quran-font">{s.name}</span>
                   </span>
-                  <span className="row-end">{added.includes(i) ? 'أُضيفت ✓' : '+'}</span>
+                  <span className="row-end">{added.includes(i) ? t('أُضيفت ✓') : '+'}</span>
                 </button>
               </li>
             ))}

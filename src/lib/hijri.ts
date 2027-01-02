@@ -1,3 +1,4 @@
+import { hijriLocale } from './i18n'
 import { settings } from './store'
 
 export interface Hijri {
@@ -25,7 +26,7 @@ const numeric = (() => {
 })()
 const words = (() => {
   try {
-    return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', {
+    return new Intl.DateTimeFormat(hijriLocale, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',

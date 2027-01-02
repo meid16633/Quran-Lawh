@@ -1,6 +1,7 @@
 import { MushafPage } from './MushafPage'
 import { Icon } from './Icon'
 import { arabicDigits } from '../lib/quran'
+import { t } from '../lib/i18n'
 
 const NONE: Set<string> = new Set()
 
@@ -17,7 +18,7 @@ interface Props {
 export function ReturnThumb({ page, open, printed, onBack, onDismiss }: Props) {
   return (
     <div className={'return-thumb' + (open ? ' open' : '')} onClick={(e) => e.stopPropagation()}>
-      <button className="return-card" aria-label={`ارجع إلى صفحة ${arabicDigits(page)}`} onClick={onBack}>
+      <button className="return-card" aria-label={t('ارجع إلى صفحة {0}', arabicDigits(page))} onClick={onBack}>
         {open && (
           <span className="return-mini" aria-hidden="true">
             <span className="return-mini-page">
@@ -44,11 +45,11 @@ export function ReturnThumb({ page, open, printed, onBack, onDismiss }: Props) {
         )}
         <span className="return-label">
           <Icon name="chevronRight" size={14} />
-          {open ? `رجوع لصفحة ${arabicDigits(page)}` : `رجوع إلى ص ${arabicDigits(page)}`}
+          {open ? t('رجوع لصفحة {0}', arabicDigits(page)) : t('رجوع إلى ص {0}', arabicDigits(page))}
         </span>
       </button>
       {open && (
-        <button className="return-dismiss" aria-label="إخفاء" onClick={onDismiss}>
+        <button className="return-dismiss" aria-label={t('إخفاء')} onClick={onDismiss}>
           <Icon name="close" size={14} />
         </button>
       )}

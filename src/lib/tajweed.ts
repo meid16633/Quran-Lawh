@@ -1,3 +1,4 @@
+import { t } from './i18n'
 /** Tajweed colours: rule positions per ayah, built by scripts/build-tajweed.mjs. */
 
 export type TajweedClass = 'madd6' | 'madd45' | 'madd246' | 'ghunnah' | 'qalqalah' | 'idgham' | 'silent' | 'madd2'
@@ -13,14 +14,14 @@ export interface TajweedData {
 export type Run = [number, number, TajweedClass]
 
 export const LEGEND: { cls: TajweedClass; name: string; detail: string }[] = [
-  { cls: 'madd6', name: 'مد لازم', detail: '٦ حركات' },
-  { cls: 'madd45', name: 'مد واجب متصل', detail: '٤ أو ٥ حركات' },
-  { cls: 'madd246', name: 'مد جائز', detail: 'منفصل ٤ أو ٥، وعارض للسكون ٢ أو ٤ أو ٦' },
-  { cls: 'madd2', name: 'مد طبيعي', detail: 'حركتان' },
-  { cls: 'ghunnah', name: 'غنة', detail: 'إخفاء، إدغام بغنة، إقلاب، ونون وميم مشددتان' },
-  { cls: 'qalqalah', name: 'قلقلة', detail: 'ق ط ب ج د الساكنة' },
-  { cls: 'idgham', name: 'إدغام بلا غنة', detail: 'في اللام والراء، والمتجانسان والمتقاربان' },
-  { cls: 'silent', name: 'لا يُنطق', detail: 'همزة الوصل وسط الكلام، اللام الشمسية، وحروف تُكتب ولا تُقرأ' },
+  { cls: 'madd6', name: t('مد لازم'), detail: t('٦ حركات') },
+  { cls: 'madd45', name: t('مد واجب متصل'), detail: t('٤ أو ٥ حركات') },
+  { cls: 'madd246', name: t('مد جائز'), detail: t('منفصل ٤ أو ٥، وعارض للسكون ٢ أو ٤ أو ٦') },
+  { cls: 'madd2', name: t('مد طبيعي'), detail: t('حركتان') },
+  { cls: 'ghunnah', name: t('غنة'), detail: t('إخفاء، إدغام بغنة، إقلاب، ونون وميم مشددتان') },
+  { cls: 'qalqalah', name: t('قلقلة'), detail: t('ق ط ب ج د الساكنة') },
+  { cls: 'idgham', name: t('إدغام بلا غنة'), detail: t('في اللام والراء، والمتجانسان والمتقاربان') },
+  { cls: 'silent', name: t('لا يُنطق'), detail: t('همزة الوصل وسط الكلام، اللام الشمسية، وحروف تُكتب ولا تُقرأ') },
 ]
 
 let data: Promise<TajweedData> | null = null

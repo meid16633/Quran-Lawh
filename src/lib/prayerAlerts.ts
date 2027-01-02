@@ -3,6 +3,7 @@ import { isRamadan } from './hijri'
 import { fold } from './periodic'
 import { FARD, PRAYER_NAMES, clock, methodById, prayerTimes, type PrayerId, type PrayerPrefs } from './prayer'
 import { createStore } from './store'
+import { t, locale } from './i18n'
 
 export interface PrayerAlerts {
   enabled: boolean
@@ -48,8 +49,8 @@ export function upcomingAlerts(prefs: PrayerPrefs, a: PrayerAlerts, now: Date, d
 }
 
 export const alertTitle = (x: Alert, before: number) =>
-  `${PRAYER_NAMES[x.prayer]} بعد ${before.toLocaleString('ar-EG')} ${before <= 10 ? 'دقائق' : 'دقيقة'}`
-export const alertBody = (x: Alert) => `يؤذن ${clock(x.prayerAt)}`
+  t('{0} بعد {1} {2}', PRAYER_NAMES[x.prayer], before.toLocaleString(locale), before <= 10 ? t('دقائق') : t('دقيقة'))
+export const alertBody = (x: Alert) => t('يؤذن {0}', clock(x.prayerAt))
 
 // ---- Android: local notifications ----
 
@@ -74,7 +75,7 @@ export async function applyPrayerAlerts(prefs: PrayerPrefs, a: PrayerAlerts, ask
   let perm = await LocalNotifications.checkPermissions()
   if (perm.display !== 'granted') perm = await LocalNotifications.requestPermissions()
   if (perm.display !== 'granted') return false
-  await LocalNotifications.createChannel({ id: 'lawh-prayer', name: 'قبل الصلاة', importance: 4, visibility: 1 })
+  await LocalNotifications.createChannel({ id: 'lawh-prayer', name: t('قبل الصلاة'), importance: 4, visibility: 1 })
   const exact =
     ask || (await LocalNotifications.checkExactNotificationSetting().catch(() => null))?.exact_alarm === 'granted'
   const list = upcomingAlerts(prefs, a, new Date(), DAYS).slice(0, MAX)
@@ -116,7 +117,7 @@ export function prayerIcs(
   const dtstamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lawh//Quran//AR', 'CALSCALE:GREGORIAN']
   for (const x of list) {
-    const title = `صلاة ${PRAYER_NAMES[x.prayer]}`
+    const title = t('صلاة {0}', PRAYER_NAMES[x.prayer])
     lines.push(
       'BEGIN:VEVENT',
       `UID:lawh-prayer-${x.prayer}-${stamp(x.prayerAt)}@lawh`,

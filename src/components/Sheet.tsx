@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Icon } from './Icon'
+import { t } from '../lib/i18n'
 
 /** How long a sheet takes to slide away; keep in step with .closing in styles.css. */
 export const CLOSE_MS = 220
@@ -75,7 +76,7 @@ export function Sheet({
         <div className="modal-head" {...drag}>
           <span className="grabber" aria-hidden="true" />
           <h2>{title}</h2>
-          <button className="icon-button" aria-label="إغلاق" onClick={close}>
+          <button className="icon-button" aria-label={t('إغلاق')} onClick={close}>
             <Icon name="close" />
           </button>
         </div>

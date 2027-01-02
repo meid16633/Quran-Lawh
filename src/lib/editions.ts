@@ -1,5 +1,6 @@
 import { contentBase, getJson } from './content'
 import { Quran, type QuranData } from './quran'
+import { t } from './i18n'
 
 /**
  * The other riwayat of the Quran, as the King Fahd Complex publishes them (built by scripts/build-editions.mjs). Each
@@ -14,13 +15,13 @@ export interface Edition {
 }
 
 export const EDITIONS: Edition[] = [
-  { id: 'warsh', name: 'ورش عن نافع', where: 'المغرب العربي وغرب إفريقيا' },
-  { id: 'qaloon', name: 'قالون عن نافع', where: 'ليبيا وتونس وبعض موريتانيا' },
-  { id: 'doori', name: 'الدوري عن أبي عمرو', where: 'السودان وشرق إفريقيا' },
-  { id: 'soosi', name: 'السوسي عن أبي عمرو', where: 'لطلاب علم القراءات' },
-  { id: 'shouba', name: 'شعبة عن عاصم', where: 'لطلاب علم القراءات' },
-  { id: 'bazzi', name: 'البزي عن ابن كثير', where: 'لطلاب علم القراءات' },
-  { id: 'qumbul', name: 'قنبل عن ابن كثير', where: 'لطلاب علم القراءات' },
+  { id: 'warsh', name: t('ورش عن نافع'), where: t('المغرب العربي وغرب إفريقيا') },
+  { id: 'qaloon', name: t('قالون عن نافع'), where: t('ليبيا وتونس وبعض موريتانيا') },
+  { id: 'doori', name: t('الدوري عن أبي عمرو'), where: t('السودان وشرق إفريقيا') },
+  { id: 'soosi', name: t('السوسي عن أبي عمرو'), where: t('لطلاب علم القراءات') },
+  { id: 'shouba', name: t('شعبة عن عاصم'), where: t('لطلاب علم القراءات') },
+  { id: 'bazzi', name: t('البزي عن ابن كثير'), where: t('لطلاب علم القراءات') },
+  { id: 'qumbul', name: t('قنبل عن ابن كثير'), where: t('لطلاب علم القراءات') },
 ]
 
 export const editionById = (id: string) => EDITIONS.find((e) => e.id === id) ?? null

@@ -1,5 +1,6 @@
 import list from '../data/reciters.json'
 import { createStore } from './store'
+import { t } from './i18n'
 
 export type ReciterGroup = 'murattal' | 'mujawwad' | 'hadr' | 'muallim' | 'makki' | 'madani' | 'mutarjam'
 
@@ -15,13 +16,13 @@ export const RECITERS: Reciter[] = list as Reciter[]
 
 /** The kinds of recitation, in the order they are offered. A reciter can be in more than one. */
 export const GROUPS: [ReciterGroup, string][] = [
-  ['murattal', 'مرتّل'],
-  ['mujawwad', 'مجوّد'],
-  ['hadr', 'حدر'],
-  ['muallim', 'تعليمي'],
-  ['makki', 'الحرم المكي'],
-  ['madani', 'الحرم النبوي'],
-  ['mutarjam', 'مترجم'],
+  ['murattal', t('مرتّل')],
+  ['mujawwad', t('مجوّد')],
+  ['hadr', t('حدر')],
+  ['muallim', t('تعليمي')],
+  ['makki', t('الحرم المكي')],
+  ['madani', t('الحرم النبوي')],
+  ['mutarjam', t('مترجم')],
 ]
 
 export function reciterById(id: string): Reciter {

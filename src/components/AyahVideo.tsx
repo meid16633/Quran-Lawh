@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { CARD_THEMES, type CardTheme } from '../lib/ayahImage'
 import { CanvasRecorder, type Slide, VIDEO_SIZE, drawSlide, silentSeconds, videoExtension, videoSupported } from '../lib/ayahVideo'
 import { useQuran } from '../lib/context'
-import { arabicDigits } from '../lib/quran'
+import { arabicDigits, mushafDigits } from '../lib/quran'
 import { createStore, useStore } from '../lib/store'
 import { verseOnly } from '../lib/words'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
+import { t } from '../lib/i18n'
 
 const videoPrefs = createStore<{ theme: CardTheme; sound: 'voice' | 'silent' }>('lawh:video', { theme: 'green', sound: 'voice' })
 
@@ -33,8 +34,8 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
   const slides: Slide[] = Array.from({ length: count }, (_, k) => {
     const i = index + k
     return {
-      text: `${verseOnly(q.text[i])}\u00A0${arabicDigits(q.ayahNo(i))}`,
-      reference: `سورة ${q.surahs[surah].name} • الآية ${arabicDigits(q.ayahNo(i))}`,
+      text: `${verseOnly(q.text[i])}\u00A0${mushafDigits(q.ayahNo(i))}`,
+      reference: t('سورة {0} • الآية {1}', q.surahs[surah].name, arabicDigits(q.ayahNo(i))),
     }
   })
   const name = `lawh-${surah + 1}-${q.ayahNo(index)}${count > 1 ? `-${q.ayahNo(index + count - 1)}` : ''}`
@@ -65,7 +66,7 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
       setVideo({ url: URL.createObjectURL(file), file })
       setPhase('done')
     } catch {
-      setError('تعذّر إنشاء الفيديو على هذا الجهاز.')
+      setError(t('تعذّر إنشاء الفيديو على هذا الجهاز.'))
       setPhase('setup')
     }
   }
@@ -81,7 +82,7 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
       try {
         audio = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
       } catch {
-        setError('لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات الجهاز، أو اختر «بدون صوت».')
+        setError(t('لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات الجهاز، أو اختر «بدون صوت».'))
         return
       }
     }
@@ -91,7 +92,7 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
       rec.start(el, audio)
     } catch {
       audio?.getTracks().forEach((t) => t.stop())
-      setError('هذا الجهاز لا يستطيع تسجيل الفيديو من التطبيق.')
+      setError(t('هذا الجهاز لا يستطيع تسجيل الفيديو من التطبيق.'))
       return
     }
     recorder.current = rec
@@ -149,14 +150,14 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
 
   if (!videoSupported()) {
     return (
-      <Sheet title="فيديو الآيات" onClose={onClose}>
-        <p className="muted">هذا المتصفح لا يستطيع تسجيل الفيديو. جرّب صورة الآية بدلًا منه.</p>
+      <Sheet title={t('فيديو الآيات')} onClose={onClose}>
+        <p className="muted">{t('هذا المتصفح لا يستطيع تسجيل الفيديو. جرّب صورة الآية بدلًا منه.')}</p>
       </Sheet>
     )
   }
 
   return (
-    <Sheet title="فيديو الآيات" onClose={() => phase !== 'recording' && onClose()}>
+    <Sheet title={t('فيديو الآيات')} onClose={() => phase !== 'recording' && onClose()}>
       {phase === 'done' && video ? (
         <video className="video-preview" src={video.url} controls playsInline />
       ) : (
@@ -165,41 +166,38 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
           width={VIDEO_SIZE.width}
           height={VIDEO_SIZE.height}
           className={'video-preview' + (phase === 'recording' ? ' live' : '')}
-          aria-label="معاينة الفيديو"
+          aria-label={t('معاينة الفيديو')}
         />
       )}
 
       {phase === 'setup' && (
         <>
           <div className="stepper-row">
-            <span>عدد الآيات</span>
+            <span>{t('عدد الآيات')}</span>
             <div className="stepper">
-              <button className="icon-button" aria-label="آية أقل" disabled={count <= 1} onClick={() => setCount(count - 1)}>
+              <button className="icon-button" aria-label={t('آية أقل')} disabled={count <= 1} onClick={() => setCount(count - 1)}>
                 <Icon name="chevronRight" size={18} />
               </button>
               <b>{arabicDigits(count)}</b>
-              <button className="icon-button" aria-label="آية أكثر" disabled={count >= most} onClick={() => setCount(count + 1)}>
+              <button className="icon-button" aria-label={t('آية أكثر')} disabled={count >= most} onClick={() => setCount(count + 1)}>
                 <Icon name="chevronLeft" size={18} />
               </button>
             </div>
             <span className="muted">
-              من {arabicDigits(q.ayahNo(index))} إلى {arabicDigits(q.ayahNo(index + count - 1))}
+              {t('من {0} إلى {1}', arabicDigits(q.ayahNo(index)), arabicDigits(q.ayahNo(index + count - 1)))}
             </span>
           </div>
-          <div className="segmented" role="radiogroup" aria-label="الصوت">
+          <div className="segmented" role="radiogroup" aria-label={t('الصوت')}>
             <button role="radio" aria-checked={prefs.sound === 'voice'} onClick={() => videoPrefs.set((p) => ({ ...p, sound: 'voice' }))}>
-              بصوتك
-            </button>
+              {t('بصوتك')}</button>
             <button role="radio" aria-checked={prefs.sound === 'silent'} onClick={() => videoPrefs.set((p) => ({ ...p, sound: 'silent' }))}>
-              بدون صوت
-            </button>
+              {t('بدون صوت')}</button>
           </div>
           <p className="muted">
             {prefs.sound === 'voice'
-              ? 'تقرأ الآيات وهي أمامك، وتنتقل للتالية بضغطة. التسجيل يبقى على جهازك حتى تشاركه.'
-              : 'تظهر كل آية وقتًا يكفي لقراءتها.'}{' '}
-            تلاوات القرّاء لا توضع في الفيديو، لأننا لم نجد ترخيصًا يسمح بنسخها في ملفات تُشارك.
-          </p>
+              ? t('تقرأ الآيات وهي أمامك، وتنتقل للتالية بضغطة. التسجيل يبقى على جهازك حتى تشاركه.')
+              : t('تظهر كل آية وقتًا يكفي لقراءتها.')}{' '}
+            {t('تلاوات القرّاء لا توضع في الفيديو، لأننا لم نجد ترخيصًا يسمح بنسخها في ملفات تُشارك.')}</p>
           <div className="chips">
             {(Object.keys(CARD_THEMES) as CardTheme[]).map((t) => (
               <button key={t} className="chip" aria-pressed={prefs.theme === t} onClick={() => videoPrefs.set((p) => ({ ...p, theme: t }))}>
@@ -210,7 +208,7 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
           </div>
           {error && <p className="muted center">{error}</p>}
           <button className="button wide" onClick={start}>
-            <Icon name={prefs.sound === 'voice' ? 'mic' : 'video'} size={18} /> {prefs.sound === 'voice' ? 'ابدأ التسجيل' : 'اصنع الفيديو'}
+            <Icon name={prefs.sound === 'voice' ? 'mic' : 'video'} size={18} /> {prefs.sound === 'voice' ? t('ابدأ التسجيل') : t('اصنع الفيديو')}
           </button>
         </>
       )}
@@ -219,16 +217,15 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
         <div className="video-controls">
           <span className="rec-dot" aria-hidden="true" />
           <span>
-            الآية {arabicDigits(at + 1)} من {arabicDigits(slides.length)}
+            {t('الآية {0} من {1}', arabicDigits(at + 1), arabicDigits(slides.length))}
           </span>
           {prefs.sound === 'voice' ? (
             <button className="button" onClick={next}>
-              {at >= slides.length - 1 ? 'إنهاء' : 'الآية التالية'}
+              {at >= slides.length - 1 ? t('إنهاء') : t('الآية التالية')}
             </button>
           ) : (
             <button className="button secondary" onClick={finish}>
-              إيقاف
-            </button>
+              {t('إيقاف')}</button>
           )}
         </div>
       )}
@@ -236,8 +233,7 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
       {phase === 'done' && video && (
         <>
           <button className="button wide" onClick={share}>
-            <Icon name="share" size={18} /> مشاركة الفيديو
-          </button>
+            <Icon name="share" size={18} /> {t('مشاركة الفيديو')}</button>
           <button
             className="button wide secondary"
             onClick={() => {
@@ -247,8 +243,7 @@ export function AyahVideo({ index, onClose }: { index: number; onClose: () => vo
               setPhase('setup')
             }}
           >
-            <Icon name="refresh" size={18} /> من جديد
-          </button>
+            <Icon name="refresh" size={18} /> {t('من جديد')}</button>
         </>
       )}
     </Sheet>

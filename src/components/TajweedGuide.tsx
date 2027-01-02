@@ -1,10 +1,11 @@
 import { LEGEND } from '../lib/tajweed'
 import { Sheet } from './Sheet'
+import { t } from '../lib/i18n'
 
 /** The colour key of the tajweed mushaf. */
 export function TajweedGuide({ onClose }: { onClose: () => void }) {
   return (
-    <Sheet title="ألوان التجويد" onClose={onClose}>
+    <Sheet title={t('ألوان التجويد')} onClose={onClose}>
       <ul className="tajweed-legend">
         {LEGEND.map((l) => (
           <li key={l.cls}>
@@ -17,9 +18,7 @@ export function TajweedGuide({ onClose }: { onClose: () => void }) {
         ))}
       </ul>
       <p className="muted">
-        الأحكام لرواية حفص عن عاصم، من مصدرين مستقلين طوبق بينهما على نص المصحف كله: اتفقا في ٩٨٪ أو أكثر من مواضع
-        الغنة والقلقلة والمد اللازم والمتصل. التلوين وسيلة مساعدة، والأصل التلقي عن شيخ متقن.
-      </p>
+        {t('الأحكام لرواية حفص عن عاصم، من مصدرين مستقلين طوبق بينهما على نص المصحف كله: اتفقا في ٩٨٪ أو أكثر من مواضع الغنة والقلقلة والمد اللازم والمتصل. التلوين وسيلة مساعدة، والأصل التلقي عن شيخ متقن.')}</p>
     </Sheet>
   )
 }

@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { ADHKAR, type Book, HADITHS } from '../data/reminders'
 import { arabicDigits, type Quran } from './quran'
 import { createStore } from './store'
+import { t } from './i18n'
 
 /**
  * Periodic reminders: an ayah, a hadith or a dhikr on the lock screen every few minutes, hours or days. The Android
@@ -102,7 +103,7 @@ function ayahPool(q: Quran): number[] {
   return shortAyahs
 }
 
-const narrated = (b: Book) => (b === 'متفق عليه' ? 'متفق عليه' : `رواه ${b}`)
+const narrated = (b: Book) => (b === 'متفق عليه' ? t('متفق عليه') : t('رواه {0}', b))
 
 /** A small deterministic generator, so a batch does not repeat itself and tests can fix the seed. */
 function random(seed: number) {
@@ -141,10 +142,10 @@ export function nudges(q: Quran, p: Periodic, times: Date[], seed: number): Nudg
     if (kind === 'ayah') {
       const i = lists.ayah[n % lists.ayah.length]
       const s = q.surahs[q.surahOf(i)]
-      return { at, kind, title: `${s.name} • آية ${arabicDigits(q.ayahNo(i))}`, body: `﴿${q.plain[i]}﴾`, ayah: i }
+      return { at, kind, title: t('{0} • آية {1}', s.name, arabicDigits(q.ayahNo(i))), body: `﴿${q.plain[i]}﴾`, ayah: i }
     }
-    const t = kind === 'hadith' ? lists.hadith[n % lists.hadith.length] : lists.dhikr[n % lists.dhikr.length]
-    return { at, kind, title: `${kind === 'hadith' ? 'قال رسول الله ﷺ' : 'ذكر'} • ${narrated(t.source)}`, body: t.text }
+    const x = kind === 'hadith' ? lists.hadith[n % lists.hadith.length] : lists.dhikr[n % lists.dhikr.length]
+    return { at, kind, title: `${kind === 'hadith' ? t('قال رسول الله ﷺ') : t('ذكر')} • ${narrated(x.source)}`, body: x.text }
   })
 }
 
@@ -170,10 +171,10 @@ export async function applyPeriodic(q: Quran, p: Periodic): Promise<boolean> {
   if (perm.display !== 'granted') perm = await LocalNotifications.requestPermissions()
   if (perm.display !== 'granted') return false
   // Channels cannot change once created, so sound and silence are two of them. Both show on the lock screen.
-  await LocalNotifications.createChannel({ id: 'lawh-nudges', name: 'آيات وأذكار', importance: 3, visibility: 1 })
+  await LocalNotifications.createChannel({ id: 'lawh-nudges', name: t('آيات وأذكار'), importance: 3, visibility: 1 })
   await LocalNotifications.createChannel({
     id: 'lawh-nudges-silent',
-    name: 'آيات وأذكار (بدون صوت)',
+    name: t('آيات وأذكار (بدون صوت)'),
     importance: 2,
     visibility: 1,
   })

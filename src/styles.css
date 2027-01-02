@@ -3649,7 +3649,7 @@ select.input {
 }
 
 .prayer-list .row.current .row-title::after {
-  content: ' • الآن';
+  content: ' • ' attr(data-now);
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
@@ -4289,4 +4289,43 @@ a.button {
   50% {
     opacity: 0.3;
   }
+}
+
+/* ---- interface languages written left to right (lib/i18n.ts) ----
+   The mushaf and the Arabic texts (the Quran, tafsir, hadith, adhkar) stay right to left as they are. */
+svg.chev:dir(ltr) {
+  transform: scaleX(-1);
+}
+
+html[dir='ltr'] :is(
+    .page-view,
+    .mushaf-page,
+    .quran-font,
+    .ayat,
+    .hadith-text,
+    .hadith-sharh,
+    .hadith-title,
+    .dhikr-text,
+    .dhikr-note,
+    .study-ayah,
+    .study-text,
+    .meanings,
+    .similar-text,
+    .daily-text,
+    .snippet,
+    .card-title.quran-font,
+    .row-title.quran-font
+  ) {
+  direction: rtl;
+}
+
+html[dir='ltr'] :is(.study-text, .hadith-sharh, .hadith-text, .dhikr-text) {
+  text-align: right;
+}
+
+html[dir='ltr'] .translation-text:dir(ltr),
+html[dir='ltr'] .study-text .muted,
+html[dir='ltr'] .study-text .chips {
+  direction: ltr;
+  text-align: left;
 }

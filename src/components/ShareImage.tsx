@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { CARD_THEMES, type CardTheme, drawAyahCard, shareCanvas } from '../lib/ayahImage'
 import { useQuran } from '../lib/context'
-import { arabicDigits } from '../lib/quran'
+import { arabicDigits, mushafDigits } from '../lib/quran'
 import { createStore, useStore } from '../lib/store'
 import { verseOnly } from '../lib/words'
 import { Sheet } from './Sheet'
+import { t } from '../lib/i18n'
 
 const cardTheme = createStore<{ theme: CardTheme }>('lawh:card', { theme: 'green' })
 
@@ -15,15 +16,15 @@ export function ShareImage({ index, onClose }: { index: number; onClose: () => v
   const canvas = useRef<HTMLCanvasElement>(null)
   const [status, setStatus] = useState<string | null>(null)
   const surah = q.surahs[q.surahOf(index)]
-  const reference = `سورة ${surah.name} • الآية ${arabicDigits(q.ayahNo(index))}`
+  const reference = t('سورة {0} • الآية {1}', surah.name, arabicDigits(q.ayahNo(index)))
 
   useEffect(() => {
-    if (canvas.current) void drawAyahCard(canvas.current, `${verseOnly(q.text[index])}\u00A0${arabicDigits(q.ayahNo(index))}`, reference, theme)
+    if (canvas.current) void drawAyahCard(canvas.current, `${verseOnly(q.text[index])}\u00A0${mushafDigits(q.ayahNo(index))}`, reference, theme)
   }, [q, index, reference, theme])
 
   return (
-    <Sheet title="مشاركة الآية كصورة" onClose={onClose}>
-      <canvas ref={canvas} className="card-preview" aria-label={`صورة ${reference}`} />
+    <Sheet title={t('مشاركة الآية كصورة')} onClose={onClose}>
+      <canvas ref={canvas} className="card-preview" aria-label={t('صورة {0}', reference)} />
       <div className="chips">
         {(Object.keys(CARD_THEMES) as CardTheme[]).map((t) => (
           <button key={t} className="chip" aria-pressed={theme === t} onClick={() => cardTheme.set({ theme: t })}>
@@ -38,14 +39,13 @@ export function ShareImage({ index, onClose }: { index: number; onClose: () => v
           if (!canvas.current) return
           try {
             const result = await shareCanvas(canvas.current, `lawh-${q.surahOf(index) + 1}-${q.ayahNo(index)}.png`)
-            setStatus(result === 'downloaded' ? 'حُفظت الصورة' : null)
+            setStatus(result === 'downloaded' ? t('حُفظت الصورة') : null)
           } catch {
-            setStatus('تعذّر إنشاء الصورة')
+            setStatus(t('تعذّر إنشاء الصورة'))
           }
         }}
       >
-        مشاركة الصورة
-      </button>
+        {t('مشاركة الصورة')}</button>
       {status && <p className="muted center">{status}</p>}
     </Sheet>
   )

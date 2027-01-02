@@ -43,6 +43,7 @@ import { flipSheets } from '../lib/surahIndex'
 import { usePageSwipe } from '../lib/swipe'
 import { type TajweedData, loadTajweed } from '../lib/tajweed'
 import { wordKey, words } from '../lib/words'
+import { t } from '../lib/i18n'
 
 interface Props {
   page: number
@@ -121,14 +122,14 @@ export function Reader({ page, highlight, review }: Props) {
   }, [])
 
   useEffect(() => {
-    if (prefs.tajweed) loadTajweed().then(setTajweed, () => showToast('تعذّر تحميل ألوان التجويد'))
+    if (prefs.tajweed) loadTajweed().then(setTajweed, () => showToast(t('تعذّر تحميل ألوان التجويد')))
   }, [prefs.tajweed])
 
   const toggleTajweed = () => {
     const on = !prefs.tajweed
     readerPrefs.set((p) => ({ ...p, tajweed: on, tajweedGuideSeen: true }))
     if (on && !prefs.tajweedGuideSeen) setGuide(true)
-    else showToast(on ? 'ألوان التجويد ظاهرة' : 'أُخفيت ألوان التجويد')
+    else showToast(on ? t('ألوان التجويد ظاهرة') : t('أُخفيت ألوان التجويد'))
   }
 
   const mode = prefs.hifz
@@ -177,7 +178,7 @@ export function Reader({ page, highlight, review }: Props) {
   useEffect(() => {
     if (prefs.tapHintSeen) return
     readerPrefs.set((p) => ({ ...p, tapHintSeen: true }))
-    showToast('اضغط على الصفحة لإظهار الأدوات', 3500)
+    showToast(t('اضغط على الصفحة لإظهار الأدوات'), 3500)
   }, [])
 
   useEffect(() => {
@@ -235,7 +236,7 @@ export function Reader({ page, highlight, review }: Props) {
 
   const revealNextWord = () => {
     const next = firstHidden()
-    if (!next) return showToast('ظهرت الصفحة كلها')
+    if (!next) return showToast(t('ظهرت الصفحة كلها'))
     const key = wordKey(...next)
     reveal([key])
     show(`[data-word="${key}"]`)
@@ -243,7 +244,7 @@ export function Reader({ page, highlight, review }: Props) {
 
   const revealNextAyah = () => {
     const next = firstHidden()
-    if (!next) return showToast('ظهرت الصفحة كلها')
+    if (!next) return showToast(t('ظهرت الصفحة كلها'))
     const [a] = next
     reveal(pageWords[a - first].map((_, w) => wordKey(a, w)))
     show(`[data-ayah="${a}"]`)
@@ -276,7 +277,7 @@ export function Reader({ page, highlight, review }: Props) {
     onToast: showToast,
     onWirdDone() {
       pageFinished(page, page < q.pageCount ? q.pageRange(page + 1)[0] : null)
-      showToast(page === q.pageCount ? 'ختمت القرآن، تقبّل الله منك' : 'أتممت ورد اليوم، بارك الله فيك')
+      showToast(page === q.pageCount ? t('ختمت القرآن، تقبّل الله منك') : t('أتممت ورد اليوم، بارك الله فيك'))
     },
     onIndex() {
       setSelected(null)
@@ -338,22 +339,22 @@ export function Reader({ page, highlight, review }: Props) {
   return (
     <div className={'reader' + (chrome ? ' chrome' : '')}>
       <header className={'reader-bar' + (mode !== 'off' ? ' docked' : '') + (showBar ? '' : ' hidden')}>
-        <button className="glass-button" aria-label="رجوع" onClick={back}>
+        <button className="glass-button" aria-label={t('رجوع')} onClick={back}>
           <Icon name="chevronRight" />
         </button>
-        <button className="glass-title" aria-label="فهرس السور" onClick={() => setIndexOpen(true)}>
+        <button className="glass-title" aria-label={t('فهرس السور')} onClick={() => setIndexOpen(true)}>
           <span className="glass-title-name quran-font">{headerSurah.name}</span>
           <span className="reader-meta">
-            {review ? 'مراجعة • ' : ''}الجزء {arabicDigits(q.juzOf(first))} • الربع {arabicDigits(q.hizbQuarterOf(first))}
+            {review ? t('مراجعة • ') : ''}{t('الجزء')}{' '}{arabicDigits(q.juzOf(first))} {t('• الربع')}{' '}{arabicDigits(q.hizbQuarterOf(first))}
           </span>
           <Icon name="chevronDown" size={16} />
         </button>
         {mode !== 'off' && (
-          <button className="glass-button on" aria-label="إيقاف وضع الحفظ" aria-pressed onClick={() => setMode('off')}>
+          <button className="glass-button on" aria-label={t('إيقاف وضع الحفظ')} aria-pressed onClick={() => setMode('off')}>
             <Icon name="eye" />
           </button>
         )}
-        <button className="glass-button khatma-button" aria-label="الختمة والورد" onClick={() => navigate('wird')}>
+        <button className="glass-button khatma-button" aria-label={t('الختمة والورد')} onClick={() => navigate('wird')}>
           {khatmaDone !== null && (
             <svg className="khatma-ring" viewBox="0 0 36 36" aria-hidden="true">
               <circle cx="18" cy="18" r="16" />
@@ -362,7 +363,7 @@ export function Reader({ page, highlight, review }: Props) {
           )}
           <Icon name="calendar" size={20} />
         </button>
-        <button className={'glass-button' + (prefs.tajweed || playerActive ? ' dot' : '')} aria-label="أدوات القراءة" onClick={() => setToolsOpen(true)}>
+        <button className={'glass-button' + (prefs.tajweed || playerActive ? ' dot' : '')} aria-label={t('أدوات القراءة')} onClick={() => setToolsOpen(true)}>
           <Icon name="tune" />
         </button>
       </header>
@@ -504,10 +505,10 @@ export function Reader({ page, highlight, review }: Props) {
               onMemorized={() => {
                 if (isMemorized) {
                   unmarkMemorized(page)
-                  showToast('أُزيلت من المحفوظ')
+                  showToast(t('أُزيلت من المحفوظ'))
                 } else {
                   markMemorized([page])
-                  showToast('أُضيفت للمحفوظ، وستظهر في مراجعاتك')
+                  showToast(t('أُضيفت للمحفوظ، وستظهر في مراجعاتك'))
                 }
               }}
               onFinish={() => setGrading(true)}
@@ -530,26 +531,26 @@ export function Reader({ page, highlight, review }: Props) {
             onWirdMark={() => {
               setWirdMark(selected, page)
               setSelected(null)
-              showToast(plan ? 'وُضعت علامة الورد هنا، وستكمل ختمتك منها' : 'وُضعت علامة الورد هنا')
+              showToast(plan ? t('وُضعت علامة الورد هنا، وستكمل ختمتك منها') : t('وُضعت علامة الورد هنا'))
             }}
           />
         ) : (
           !tools && (
             <div className={'floating-bars' + (chrome ? '' : ' hidden')}>
               {playerActive && <PlayerBar />}
-              <nav className="pager">
-                <button className="icon-button" aria-label="الصفحة السابقة" onClick={() => goTo(page - 1)} disabled={page <= 1}>
+              <nav className="pager" dir="rtl">
+                <button className="icon-button" aria-label={t('الصفحة السابقة')} onClick={() => goTo(page - 1)} disabled={page <= 1}>
                   <Icon name="chevronRight" />
                 </button>
                 <span className="pager-mid">
                   <span className="pager-label">
-                    صفحة {arabicDigits(page)} من {arabicDigits(q.pageCount)}
+                    {t('صفحة {0} من {1}', arabicDigits(page), arabicDigits(q.pageCount))}
                   </span>
                   <span className="position-line" aria-hidden="true">
                     <i style={{ width: `${(page / q.pageCount) * 100}%` }} />
                   </span>
                 </span>
-                <button className="icon-button" aria-label="الصفحة التالية" onClick={() => goTo(page + 1)} disabled={page >= q.pageCount}>
+                <button className="icon-button" aria-label={t('الصفحة التالية')} onClick={() => goTo(page + 1)} disabled={page >= q.pageCount}>
                   <Icon name="chevronLeft" />
                 </button>
               </nav>
@@ -621,44 +622,44 @@ const run = (close: () => void, fn: () => void) => () => {
 /** The reading tools, behind one button in the header. */
 function ReaderTools(p: ToolsProps) {
   return (
-    <Sheet title="أدوات القراءة" onClose={p.onClose}>
+    <Sheet title={t('أدوات القراءة')} onClose={p.onClose}>
       {(close) => (
       <div className="tools-grid">
         <button className={'tool-tile' + (p.hifz ? ' on' : '')} aria-pressed={p.hifz} onClick={run(close, p.onHifz)}>
           <Icon name="eye" />
-          <span>وضع الحفظ</span>
+          <span>{t('وضع الحفظ')}</span>
         </button>
         <button className={'tool-tile' + (p.listening ? ' on' : '')} onClick={run(close, p.onListen)}>
           <Icon name="headphones" />
-          <span>{p.listening ? 'إيقاف/تشغيل' : 'استماع'}</span>
+          <span>{p.listening ? t('إيقاف/تشغيل') : t('استماع')}</span>
         </button>
         <button className="tool-tile" onClick={run(close, p.onPlayerSettings)}>
           <Icon name="repeat" />
-          <span>التلاوة والتكرار</span>
+          <span>{t('التلاوة والتكرار')}</span>
         </button>
         <button className={'tool-tile' + (p.tajweed ? ' on' : '')} aria-pressed={p.tajweed} onClick={run(close, p.onTajweed)}>
           <Icon name="palette" />
-          <span>ألوان التجويد</span>
+          <span>{t('ألوان التجويد')}</span>
         </button>
         <button className="tool-tile" onClick={run(close, p.onGuide)}>
           <Icon name="book" />
-          <span>دليل الألوان</span>
+          <span>{t('دليل الألوان')}</span>
         </button>
         <button className="tool-tile" onClick={run(close, () => navigate('editions'))}>
           <Icon name="book" />
-          <span>روايات أخرى</span>
+          <span>{t('روايات أخرى')}</span>
         </button>
         <button className="tool-tile" onClick={run(close, () => navigate('search'))}>
           <Icon name="search" />
-          <span>بحث</span>
+          <span>{t('بحث')}</span>
         </button>
         <button className="tool-tile" onClick={run(close, () => navigate('downloads'))}>
           <Icon name="download" />
-          <span>التحميلات</span>
+          <span>{t('التحميلات')}</span>
         </button>
         <button className="tool-tile" onClick={run(close, () => navigate('settings'))}>
           <Icon name="settings" />
-          <span>الإعدادات</span>
+          <span>{t('الإعدادات')}</span>
         </button>
       </div>
       )}
@@ -691,39 +692,36 @@ function HifzBar(p: HifzBarProps) {
   return (
     <div className="hifz-bar">
       <div className="hifz-row">
-        <div className="chips compact" role="radiogroup" aria-label="طريقة الإخفاء">
+        <div className="chips compact" role="radiogroup" aria-label={t('طريقة الإخفاء')}>
           <button role="radio" aria-checked={p.mode === 'hide'} className="chip" onClick={() => p.onMode('hide')}>
-            إخفاء
-          </button>
+            {t('إخفاء')}</button>
           <button role="radio" aria-checked={p.mode === 'first'} className="chip" onClick={() => p.onMode('first')}>
-            أوائل الكلمات
-          </button>
+            {t('أوائل الكلمات')}</button>
         </div>
         <button className={'tool' + (p.pen ? ' active danger' : '')} aria-pressed={p.pen} onClick={p.onPen}>
           <Icon name="pen" size={18} />
-          <span>{p.pen ? `الأخطاء: ${arabicDigits(p.marks)}` : 'قلم الأخطاء'}</span>
+          <span>{p.pen ? t('الأخطاء: {0}', arabicDigits(p.marks)) : t('قلم الأخطاء')}</span>
         </button>
         {!p.review && (
           <button className={'tool' + (p.memorized ? ' active' : '')} aria-pressed={p.memorized} onClick={p.onMemorized}>
             <Icon name={p.memorized ? 'check' : 'star'} size={18} />
-            <span>{p.memorized ? 'محفوظة' : 'حفظتها'}</span>
+            <span>{p.memorized ? t('محفوظة') : t('حفظتها')}</span>
           </button>
         )}
       </div>
-      {p.pen && <p className="hint">اضغط على أي كلمة أخطأت فيها لتسجيلها، واضغط مرة أخرى للتراجع.</p>}
+      {p.pen && <p className="hint">{t('اضغط على أي كلمة أخطأت فيها لتسجيلها، واضغط مرة أخرى للتراجع.')}</p>}
       <div className="hifz-row actions">
-        <button className="tool big" onClick={p.onWord}>اكشف كلمة</button>
-        <button className="tool big" onClick={p.onAyah}>اكشف آية</button>
-        <button className="tool big" aria-label="إخفاء الكل" onClick={p.onHide}>
+        <button className="tool big" onClick={p.onWord}>{t('اكشف كلمة')}</button>
+        <button className="tool big" onClick={p.onAyah}>{t('اكشف آية')}</button>
+        <button className="tool big" aria-label={t('إخفاء الكل')} onClick={p.onHide}>
           <Icon name="refresh" size={18} />
         </button>
-        <button className="tool big" aria-label="سمّع لنفسك" onClick={p.onRecite}>
+        <button className="tool big" aria-label={t('سمّع لنفسك')} onClick={p.onRecite}>
           <Icon name="mic" size={18} />
         </button>
         {p.review && (
           <button className="tool big primary" onClick={p.onFinish}>
-            إنهاء المراجعة
-          </button>
+            {t('إنهاء المراجعة')}</button>
         )}
       </div>
     </div>
@@ -731,10 +729,10 @@ function HifzBar(p: HifzBarProps) {
 }
 
 const GRADES: [Grade, string, string][] = [
-  [0, 'نسيتها', 'تعود غدًا'],
-  [3, 'صعبة', 'تعود قريبًا'],
-  [4, 'جيدة', 'تتباعد'],
-  [5, 'ممتازة', 'تتباعد أكثر'],
+  [0, t('نسيتها'), t('تعود غدًا')],
+  [3, t('صعبة'), t('تعود قريبًا')],
+  [4, t('جيدة'), t('تتباعد')],
+  [5, t('ممتازة'), t('تتباعد أكثر')],
 ]
 
 function GradeSheet({ page, mistakes: n, onClose }: { page: number; mistakes: number; onClose: () => void }) {
@@ -750,9 +748,9 @@ function GradeSheet({ page, mistakes: n, onClose }: { page: number; mistakes: nu
     else navigate('hifz?done=1', { replace: true })
   }
   return (
-    <Sheet title={`كيف كانت مراجعة صفحة ${arabicDigits(page)}؟`} onClose={onClose}>
+    <Sheet title={t('كيف كانت مراجعة صفحة {0}؟', arabicDigits(page))} onClose={onClose}>
       <p className="grade-summary">
-        {q.surahs[q.surahOf(q.pageRange(page)[0])].name}: {n === 0 ? 'لم تسجّل أي خطأ.' : `عدد الأخطاء المسجّلة: ${count(n, mistakesWord)}.`}
+        {q.surahs[q.surahOf(q.pageRange(page)[0])].name}: {n === 0 ? t('لم تسجّل أي خطأ.') : t('عدد الأخطاء المسجّلة: {0}.', count(n, mistakesWord))}
       </p>
       <div className="grades">
         {GRADES.map(([g, label, sub]) => (
@@ -785,15 +783,15 @@ function AyahActions({ index, similar, onClose: closeNow, onToast, onStudy, onIm
   const mark = useStore(wirdMark)
   const marked = marks.some((b) => b.i === index)
   const surah = q.surahs[q.surahOf(index)]
-  const ref = `${surah.name} • آية ${arabicDigits(q.ayahNo(index))}`
+  const ref = t('{0} • آية {1}', surah.name, arabicDigits(q.ayahNo(index)))
   const shareText = `${q.text[index]}\n[${surah.name}: ${arabicDigits(q.ayahNo(index))}]`
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(shareText)
-      onToast('تم نسخ الآية')
+      onToast(t('تم نسخ الآية'))
     } catch {
-      onToast('تعذّر النسخ')
+      onToast(t('تعذّر النسخ'))
     }
   }
   const share = async () => {
@@ -812,7 +810,7 @@ function AyahActions({ index, similar, onClose: closeNow, onToast, onStudy, onIm
     <div className={'sheet' + (closing ? ' closing' : '')}>
       <div className="sheet-head">
         <div className="sheet-title">{ref}</div>
-        <button className="icon-button" aria-label="إغلاق" onClick={onClose}>
+        <button className="icon-button" aria-label={t('إغلاق')} onClick={onClose}>
           <Icon name="close" size={20} />
         </button>
       </div>
@@ -825,50 +823,50 @@ function AyahActions({ index, similar, onClose: closeNow, onToast, onStudy, onIm
           }}
         >
           <Icon name="play" />
-          <span>استماع</span>
+          <span>{t('استماع')}</span>
         </button>
         <button className="sheet-button" onClick={() => onStudy('tafsir')}>
           <Icon name="book" />
-          <span>تفسير</span>
+          <span>{t('تفسير')}</span>
         </button>
         <button className={'sheet-button' + (similar ? ' badge-host' : '')} onClick={() => onStudy('similar')}>
           <Icon name="layers" />
-          <span>متشابهات</span>
+          <span>{t('متشابهات')}</span>
           {similar > 0 && <b className="count">{arabicDigits(similar)}</b>}
         </button>
         <button className={'sheet-button' + (noteMap[index] ? ' active' : '')} onClick={() => onStudy('note')}>
           <Icon name="pen" />
-          <span>تدبّر</span>
+          <span>{t('تدبّر')}</span>
         </button>
         <button
           className={'sheet-button' + (marked ? ' active' : '')}
           onClick={() => {
             toggleBookmark(index)
-            onToast(marked ? 'أُزيلت العلامة' : 'أُضيفت العلامة')
+            onToast(marked ? t('أُزيلت العلامة') : t('أُضيفت العلامة'))
           }}
         >
           <Icon name={marked ? 'bookmarkFilled' : 'bookmark'} />
-          <span>{marked ? 'إزالة' : 'علامة'}</span>
+          <span>{marked ? t('إزالة') : t('علامة')}</span>
         </button>
         <button className={'sheet-button' + (mark?.ayah === index ? ' active' : '')} onClick={onWirdMark}>
           <Icon name="flag" />
-          <span>علامة الورد</span>
+          <span>{t('علامة الورد')}</span>
         </button>
         <button className="sheet-button" onClick={onImage}>
           <Icon name="image" />
-          <span>صورة</span>
+          <span>{t('صورة')}</span>
         </button>
         <button className="sheet-button" onClick={onVideo}>
           <Icon name="video" />
-          <span>فيديو</span>
+          <span>{t('فيديو')}</span>
         </button>
         <button className="sheet-button" onClick={copy}>
           <Icon name="copy" />
-          <span>نسخ</span>
+          <span>{t('نسخ')}</span>
         </button>
         <button className="sheet-button" onClick={share}>
           <Icon name="share" />
-          <span>مشاركة</span>
+          <span>{t('مشاركة')}</span>
         </button>
       </div>
     </div>

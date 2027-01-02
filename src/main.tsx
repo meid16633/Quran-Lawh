@@ -2,7 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Capacitor } from '@capacitor/core'
 import { App } from './App'
+import { dir, lang } from './lib/i18n'
 import './styles.css'
+
+// The interface language (the mushaf and the texts of the Quran and hadith stay right to left, see styles.css).
+document.documentElement.lang = lang
+document.documentElement.dir = dir
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

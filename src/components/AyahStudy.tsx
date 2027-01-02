@@ -18,6 +18,7 @@ import { useStore } from '../lib/store'
 import { words } from '../lib/words'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
+import { t, locale } from '../lib/i18n'
 
 export type StudyTab = 'tafsir' | 'translation' | 'nuzul' | 'irab' | 'words' | 'similar' | 'note'
 
@@ -40,15 +41,15 @@ export function AyahStudy({ index, tab: initialTab, onClose }: { index: number; 
   const similarCount = data?.similar[i]?.length ?? 0
 
   return (
-    <Sheet title={`${surah.name} • آية ${arabicDigits(q.ayahNo(i))}`} onClose={onClose}>
+    <Sheet title={t('{0} • آية {1}', surah.name, arabicDigits(q.ayahNo(i)))} onClose={onClose}>
       <div className="study-ayah">
-        <button className="icon-button" aria-label="الآية السابقة" disabled={i === 0} onClick={() => setI(i - 1)}>
+        <button className="icon-button" aria-label={t('الآية السابقة')} disabled={i === 0} onClick={() => setI(i - 1)}>
           <Icon name="chevronRight" />
         </button>
         <p className="quran-font">
           {q.text[i]} {arabicDigits(q.ayahNo(i))}
         </p>
-        <button className="icon-button" aria-label="الآية التالية" disabled={i === q.text.length - 1} onClick={() => setI(i + 1)}>
+        <button className="icon-button" aria-label={t('الآية التالية')} disabled={i === q.text.length - 1} onClick={() => setI(i + 1)}>
           <Icon name="chevronLeft" />
         </button>
       </div>
@@ -56,13 +57,13 @@ export function AyahStudy({ index, tab: initialTab, onClose }: { index: number; 
       <div className="chips study-tabs" role="tablist">
         {(
           [
-            ['tafsir', 'التفسير'],
-            ['translation', 'الترجمة'],
-            ['nuzul', 'أسباب النزول'],
-            ['irab', 'الإعراب والصرف'],
-            ['words', 'المعاني'],
-            ['similar', similarCount ? `المتشابهات (${arabicDigits(similarCount)})` : 'المتشابهات'],
-            ['note', 'تدبّري'],
+            ['tafsir', t('التفسير')],
+            ['translation', t('الترجمة')],
+            ['nuzul', t('أسباب النزول')],
+            ['irab', t('الإعراب والصرف')],
+            ['words', t('المعاني')],
+            ['similar', similarCount ? t('المتشابهات ({0})', arabicDigits(similarCount)) : t('المتشابهات')],
+            ['note', t('تدبّري')],
           ] as const
         ).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className="chip" onClick={() => setTab(id)}>
@@ -80,9 +81,9 @@ export function AyahStudy({ index, tab: initialTab, onClose }: { index: number; 
       ) : tab === 'tafsir' ? (
         <BookView kind="tafsir" index={i} muyassar={data?.tafsir.muyassar[i]} muyassarFailed={failed} />
       ) : failed ? (
-        <p className="muted">تعذّر تحميل البيانات. أعد فتح التطبيق وهو متصل بالإنترنت مرة واحدة.</p>
+        <p className="muted">{t('تعذّر تحميل البيانات. أعد فتح التطبيق وهو متصل بالإنترنت مرة واحدة.')}</p>
       ) : !data ? (
-        <p className="muted">جارٍ التحميل…</p>
+        <p className="muted">{t('جارٍ التحميل…')}</p>
       ) : tab === 'words' ? (
         <WordMeanings text={data.tafsir.gharib[i]} />
       ) : (
@@ -93,9 +94,9 @@ export function AyahStudy({ index, tab: initialTab, onClose }: { index: number; 
 }
 
 const KIND_EMPTY: Record<BookKind, string> = {
-  tafsir: 'لا يوجد في هذا التفسير كلام على هذه الآية.',
-  nuzul: 'لم يذكر الواحدي لهذه الآية سببًا للنزول. أكثر الآيات نزلت ابتداءً بلا سبب خاص.',
-  irab: 'لم يتكلم هذا الكتاب على إعراب هذه الآية.',
+  tafsir: t('لا يوجد في هذا التفسير كلام على هذه الآية.'),
+  nuzul: t('لم يذكر الواحدي لهذه الآية سببًا للنزول. أكثر الآيات نزلت ابتداءً بلا سبب خاص.'),
+  irab: t('لم يتكلم هذا الكتاب على إعراب هذه الآية.'),
 }
 
 /** A book read on demand: chips to choose it, then its passage on the ayah. Al-Muyassar stays built in. */
@@ -122,11 +123,10 @@ function BookView({
   return (
     <div className="study-text">
       {(kind === 'tafsir' || books.length > 1) && (
-        <div className="chips compact book-chips" role="radiogroup" aria-label="الكتاب">
+        <div className="chips compact book-chips" role="radiogroup" aria-label={t('الكتاب')}>
           {kind === 'tafsir' && (
             <button role="radio" aria-checked={chosen === 'muyassar'} className="chip" onClick={() => choose('muyassar')}>
-              الميسر
-            </button>
+              {t('الميسر')}</button>
           )}
           {books.map((b) => (
             <button key={b.id} role="radio" aria-checked={chosen === b.id} className="chip" onClick={() => choose(b.id)}>
@@ -142,10 +142,10 @@ function BookView({
           {muyassar.split(/\n+/).map((p, k) => (
             <p key={k}>{p}</p>
           ))}
-          <p className="muted">التفسير الميسر – مجمع الملك فهد لطباعة المصحف الشريف</p>
+          <p className="muted">{t('التفسير الميسر – مجمع الملك فهد لطباعة المصحف الشريف')}</p>
         </>
       ) : (
-        <p className="muted">{muyassarFailed ? 'تعذّر تحميل البيانات. أعد فتح التطبيق وهو متصل بالإنترنت مرة واحدة.' : 'جارٍ التحميل…'}</p>
+        <p className="muted">{muyassarFailed ? t('تعذّر تحميل البيانات. أعد فتح التطبيق وهو متصل بالإنترنت مرة واحدة.') : t('جارٍ التحميل…')}</p>
       )}
     </div>
   )
@@ -165,8 +165,8 @@ function Passage({ book, surah, ayah }: { book: Book; surah: number; ayah: numbe
     }
   }, [book, surah, ayah])
 
-  if (failed) return <p className="muted">تعذّر تحميل {book.short}. يحتاج أول فتح لكل سورة اتصالًا بالإنترنت، ثم يبقى على جهازك.</p>
-  if (found === undefined) return <p className="muted">جارٍ التحميل…</p>
+  if (failed) return <p className="muted">{t('تعذّر تحميل')}{' '}{book.short}{t('. يحتاج أول فتح لكل سورة اتصالًا بالإنترنت، ثم يبقى على جهازك.')}</p>
+  if (found === undefined) return <p className="muted">{t('جارٍ التحميل…')}</p>
   if (found === null) return <p className="muted">{KIND_EMPTY[book.kind]}</p>
   const [a, b, text] = found.passage
   return (
@@ -174,8 +174,8 @@ function Passage({ book, surah, ayah }: { book: Book; surah: number; ayah: numbe
       {(found.nearest || a !== b) && (
         <p className="passage-range">
           {found.nearest
-            ? `لم يفرد لهذه الآية كلامًا، وهذا ما قبلها: الآية ${arabicDigits(a)}${a !== b ? `–${arabicDigits(b)}` : ''}`
-            : `الآيات ${arabicDigits(a)}–${arabicDigits(b)}`}
+            ? t('لم يفرد لهذه الآية كلامًا، وهذا ما قبلها: الآية {0}{1}', arabicDigits(a), a !== b ? `–${arabicDigits(b)}` : '')
+            : t('الآيات {0}–{1}', arabicDigits(a), arabicDigits(b))}
         </p>
       )}
       {text.split(/\n+/).map((p, k) => (
@@ -199,29 +199,29 @@ function Passage({ book, surah, ayah }: { book: Book; surah: number; ayah: numbe
 
 function TranslationView({ index }: { index: number }) {
   const prefs = useStore(studyPrefs)
-  const t = TRANSLATIONS.find((x) => x.id === prefs.lang) ?? TRANSLATIONS[0]
+  const tr = TRANSLATIONS.find((x) => x.id === prefs.lang) ?? TRANSLATIONS[0]
   const [text, setText] = useState<string[] | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     let live = true
     setText(null)
     setFailed(false)
-    loadTranslation(t).then(
+    loadTranslation(tr).then(
       (all) => live && setText(all),
       () => live && setFailed(true),
     )
     return () => {
       live = false
     }
-  }, [t])
+  }, [tr])
   return (
     <div className="study-text">
-      <div className="chips compact book-chips" role="radiogroup" aria-label="اللغة">
+      <div className="chips compact book-chips" role="radiogroup" aria-label={t('اللغة')}>
         {TRANSLATIONS.map((x) => (
           <button
             key={x.id}
             role="radio"
-            aria-checked={x.id === t.id}
+            aria-checked={x.id === tr.id}
             className="chip"
             onClick={() => studyPrefs.set((p) => ({ ...p, lang: x.id }))}
           >
@@ -230,25 +230,23 @@ function TranslationView({ index }: { index: number }) {
         ))}
       </div>
       {failed ? (
-        <p className="muted">تعذّر تحميل الترجمة. يحتاج أول فتح لها اتصالًا بالإنترنت، ثم تبقى على جهازك.</p>
+        <p className="muted">{t('تعذّر تحميل الترجمة. يحتاج أول فتح لها اتصالًا بالإنترنت، ثم تبقى على جهازك.')}</p>
       ) : !text ? (
-        <p className="muted">جارٍ التحميل…</p>
+        <p className="muted">{t('جارٍ التحميل…')}</p>
       ) : (
-        <p className="translation-text" dir={t.dir} lang={t.id}>
+        <p className="translation-text" dir={tr.dir} lang={tr.id}>
           {text[index]}
         </p>
       )}
       <p className="muted">
-        ترجمة معاني القرآن إلى {t.language}: {t.translator} (من موقع Tanzil). الترجمة بيان
-        للمعنى، وليست قرآنًا.
-      </p>
+        {t('ترجمة معاني القرآن إلى')}{' '}{tr.language}: {tr.translator} {t('(من موقع Tanzil). الترجمة بيان للمعنى، وليست قرآنًا.')}</p>
     </div>
   )
 }
 
 function WordMeanings({ text }: { text: string }) {
   const meanings = parseGharib(text)
-  if (!meanings.length) return <p className="muted">لا توجد في هذه الآية كلمات غريبة تحتاج إلى بيان.</p>
+  if (!meanings.length) return <p className="muted">{t('لا توجد في هذه الآية كلمات غريبة تحتاج إلى بيان.')}</p>
   return (
     <>
       <dl className="meanings">
@@ -259,18 +257,18 @@ function WordMeanings({ text }: { text: string }) {
           </div>
         ))}
       </dl>
-      <p className="muted">الميسر في غريب القرآن الكريم</p>
+      <p className="muted">{t('الميسر في غريب القرآن الكريم')}</p>
     </>
   )
 }
 
 function SimilarList({ index, list, onGo }: { index: number; list: [number, number][]; onGo: () => void }) {
   const q = useQuran()
-  if (!list.length) return <p className="muted">لا توجد آيات قريبة اللفظ من هذه الآية.</p>
+  if (!list.length) return <p className="muted">{t('لا توجد آيات قريبة اللفظ من هذه الآية.')}</p>
   const base = words(q.text[index])
   return (
     <>
-      <p className="muted">الكلمات الملوّنة هي مواضع الاختلاف عن هذه الآية، وهي التي يكثر الخطأ فيها عند الحفظ.</p>
+      <p className="muted">{t('الكلمات الملوّنة هي مواضع الاختلاف عن هذه الآية، وهي التي يكثر الخطأ فيها عند الحفظ.')}</p>
       <ul className="similar-list">
         {list.map(([j, score]) => {
           const w = words(q.text[j])
@@ -285,8 +283,7 @@ function SimilarList({ index, list, onGo }: { index: number; list: [number, numb
                 }}
               >
                 <span className="row-sub">
-                  {q.surahs[q.surahOf(j)].name} • آية {arabicDigits(q.ayahNo(j))} • تشابه {arabicDigits(score)}٪
-                </span>
+                  {q.surahs[q.surahOf(j)].name} {t('• آية')}{' '}{arabicDigits(q.ayahNo(j))} {t('• تشابه')}{' '}{arabicDigits(score)}{t('٪')}</span>
                 <span className="quran-font similar-text">
                   {w.map((x, k) => (
                     <span key={k} className={shared[k] ? undefined : 'diff'}>
@@ -311,17 +308,17 @@ function NoteEditor({ ayah }: { ayah: number }) {
     <div className="note-editor">
       <textarea
         className="note-text"
-        placeholder="اكتب ما وقع في قلبك من هذه الآية: معنى، أو عبرة، أو دعاء، أو عمل تنوي أن تعمل به…"
+        placeholder={t('اكتب ما وقع في قلبك من هذه الآية: معنى، أو عبرة، أو دعاء، أو عمل تنوي أن تعمل به…')}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onBlur={() => saveNote(ayah, text)}
       />
       <div className="note-actions">
         <button className="button" disabled={saved} onClick={() => saveNote(ayah, text)}>
-          {saved && text ? 'محفوظ ✓' : 'حفظ'}
+          {saved && text ? t('محفوظ ✓') : t('حفظ')}
         </button>
         {all[ayah] && (
-          <span className="muted">آخر تعديل {new Date(all[ayah].at).toLocaleDateString('ar-EG')}</span>
+          <span className="muted">{t('آخر تعديل')}{' '}{new Date(all[ayah].at).toLocaleDateString(locale)}</span>
         )}
       </div>
     </div>

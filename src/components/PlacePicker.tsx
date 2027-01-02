@@ -3,6 +3,7 @@ import { currentPlace } from '../lib/location'
 import { CITIES, type Place } from '../lib/prayer'
 import { prayerPrefs } from '../lib/prayerPrefs'
 import { Icon } from './Icon'
+import { t } from '../lib/i18n'
 
 /** Choose where prayer times and the qibla are worked out for: the device's location (asked for here) or a city. */
 export function PlacePicker({ onDone }: { onDone?: () => void }) {
@@ -29,10 +30,10 @@ export function PlacePicker({ onDone }: { onDone?: () => void }) {
           }
         }}
       >
-        <Icon name="pin" size={20} /> {busy ? 'جارٍ تحديد موقعك…' : 'استخدم موقعي'}
+        <Icon name="pin" size={20} /> {busy ? t('جارٍ تحديد موقعك…') : t('استخدم موقعي')}
       </button>
       {error && <p className="notice">{error}</p>}
-      <p className="muted">أو اختر مدينة:</p>
+      <p className="muted">{t('أو اختر مدينة:')}</p>
       <div className="chips">
         {CITIES.map((c) => (
           <button key={c.name} className="chip" onClick={() => choose(c, c.method)}>

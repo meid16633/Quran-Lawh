@@ -3,6 +3,7 @@ import { arabicDigits } from '../lib/quran'
 import { GROUPS, RECITERS, type ReciterGroup, favoriteReciters, toggleFavorite } from '../lib/reciters'
 import { useStore } from '../lib/store'
 import { Icon } from './Icon'
+import { t } from '../lib/i18n'
 
 type Filter = 'favorites' | 'all' | ReciterGroup
 
@@ -21,11 +22,11 @@ export function ReciterPicker({ value, onChange }: { value: string; onChange: (i
 
   return (
     <div className="reciter-picker">
-      <div className="chips compact book-chips" role="radiogroup" aria-label="نوع التلاوة">
+      <div className="chips compact book-chips" role="radiogroup" aria-label={t('نوع التلاوة')}>
         {(
           [
-            ['favorites', `★ المفضّلون${favorites.length ? ` (${arabicDigits(favorites.length)})` : ''}`],
-            ['all', 'الكل'],
+            ['favorites', t('★ المفضّلون{0}', favorites.length ? ` (${arabicDigits(favorites.length)})` : '')],
+            ['all', t('الكل')],
             ...GROUPS,
           ] as [Filter, string][]
         ).map(([id, label]) => (
@@ -35,7 +36,7 @@ export function ReciterPicker({ value, onChange }: { value: string; onChange: (i
         ))}
       </div>
       {filter === 'favorites' && !shown.length && (
-        <p className="muted">اضغط النجمة بجانب أي قارئ ليظهر هنا أولًا.</p>
+        <p className="muted">{t('اضغط النجمة بجانب أي قارئ ليظهر هنا أولًا.')}</p>
       )}
       <div className="reciter-list">
         {shown.map((r) => {
@@ -48,7 +49,7 @@ export function ReciterPicker({ value, onChange }: { value: string; onChange: (i
               </button>
               <button
                 className={'icon-button star' + (fav ? ' on' : '')}
-                aria-label={fav ? `إزالة ${r.name} من المفضّلين` : `إضافة ${r.name} إلى المفضّلين`}
+                aria-label={fav ? t('إزالة {0} من المفضّلين', r.name) : t('إضافة {0} إلى المفضّلين', r.name)}
                 aria-pressed={fav}
                 onClick={() => toggleFavorite(r.id)}
               >

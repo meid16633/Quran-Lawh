@@ -19,6 +19,7 @@ import { arabicDigits } from '../lib/quran'
 import { back, navigate } from '../lib/router'
 import { useStore } from '../lib/store'
 import { prayerPeriod, usePrayerTimes } from '../lib/useNow'
+import { t } from '../lib/i18n'
 
 // Opened from a screen that was scrolled down, it still begins at the top.
 // (Without braces: newer browsers return a promise from scrollTo, which React would take for a clean-up.)
@@ -30,7 +31,7 @@ const useTop = () =>
 function Header({ title }: { title: string }) {
   return (
     <header className="topbar">
-      <button className="icon-button" aria-label="رجوع" onClick={back}>
+      <button className="icon-button" aria-label={t('رجوع')} onClick={back}>
         <Icon name="chevronRight" />
       </button>
       <h1 className="topbar-title">{title}</h1>
@@ -63,35 +64,35 @@ export function AdhkarHub() {
     if (!c.counted) return null
     const items = c.sections.flatMap((s) => s.items)
     const done = doneOf(items, countsNow(counts, c.id, periodOf(c.id, new Date(), prayerPeriod(times))))
-    return done === items.length ? 'أتممتها ✓' : done ? `${arabicDigits(done)} من ${arabicDigits(items.length)}` : null
+    return done === items.length ? t('أتممتها ✓') : done ? t('{0} من {1}', arabicDigits(done), arabicDigits(items.length)) : null
   }
   const day = (when: When) => {
     const total = listFor(when).length
     const done = doneToday(state, when)
-    return done === total ? 'أتممتها ✓' : done ? `${arabicDigits(done)} من ${arabicDigits(total)}` : null
+    return done === total ? t('أتممتها ✓') : done ? t('{0} من {1}', arabicDigits(done), arabicDigits(total)) : null
   }
 
   const rows: { id: string; title: string; sub: string; status: string | null }[] = [
-    { id: 'morning', title: 'أذكار الصباح', sub: 'من الفجر إلى العصر', status: day('morning') },
-    { id: 'evening', title: 'أذكار المساء', sub: 'من العصر إلى الليل', status: day('evening') },
+    { id: 'morning', title: t('أذكار الصباح'), sub: t('من الفجر إلى العصر'), status: day('morning') },
+    { id: 'evening', title: t('أذكار المساء'), sub: t('من العصر إلى الليل'), status: day('evening') },
     ...DUA_CATEGORIES.map((c) => ({ id: c.id, title: c.title, sub: c.sub, status: progress(c) })),
   ]
 
   return (
     <div className="screen">
-      <Header title="الأذكار والأدعية" />
+      <Header title={t('الأذكار والأدعية')} />
       <main className="content">
         <input
           className="input"
           type="search"
-          placeholder="ابحث في الأذكار والأدعية"
+          placeholder={t('ابحث في الأذكار والأدعية')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="بحث في الأذكار"
+          aria-label={t('بحث في الأذكار')}
         />
         {deferred.trim().length >= 2 ? (
           <>
-            <p className="result-count">{found.length ? `${arabicDigits(found.length)} نتيجة` : 'لا توجد نتائج'}</p>
+            <p className="result-count">{found.length ? t('{0} نتيجة', arabicDigits(found.length)) : t('لا توجد نتائج')}</p>
             {found.map((f) => (
               <DhikrCard key={f.key} dhikr={f.dhikr} favKey={f.key} place={f.place} />
             ))}
@@ -115,10 +116,9 @@ export function AdhkarHub() {
               ))}
             </ul>
             <h2 className="section-title">
-              <Icon name="star" size={18} /> المفضلة
-            </h2>
+              <Icon name="star" size={18} /> {t('المفضلة')}</h2>
             {favs.length === 0 ? (
-              <p className="empty">اضغط النجمة تحت أي ذكر ليظهر هنا.</p>
+              <p className="empty">{t('اضغط النجمة تحت أي ذكر ليظهر هنا.')}</p>
             ) : (
               favs.map((key) => {
                 const f = findByKey(key)
@@ -128,9 +128,7 @@ export function AdhkarHub() {
           </>
         )}
         <p className="muted center">
-          الأذكار من «حصن المسلم»، وروجعت ألفاظها كلمة كلمة على كتب الحديث المذكورة تحت كل ذكر. والآيات من نص المصحف
-          نفسه.
-        </p>
+          {t('الأذكار من «حصن المسلم»، وروجعت ألفاظها كلمة كلمة على كتب الحديث المذكورة تحت كل ذكر. والآيات من نص المصحف نفسه.')}</p>
       </main>
     </div>
   )
@@ -159,13 +157,13 @@ export function Adhkar({ initial }: { initial?: When }) {
 
   return (
     <div className="screen">
-      <Header title="أذكار الصباح والمساء" />
+      <Header title={t('أذكار الصباح والمساء')} />
       <main className="content">
         <div className="tabs" role="tablist">
           {(
             [
-              ['morning', 'الصباح'],
-              ['evening', 'المساء'],
+              ['morning', t('الصباح')],
+              ['evening', t('المساء')],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -202,9 +200,7 @@ export function Adhkar({ initial }: { initial?: When }) {
           />
         ))}
         <p className="muted center">
-          الأذكار من «حصن المسلم»، وروجعت ألفاظها كلمة كلمة على كتب الحديث المذكورة تحت كل ذكر. والآيات من نص المصحف
-          نفسه.
-        </p>
+          {t('الأذكار من «حصن المسلم»، وروجعت ألفاظها كلمة كلمة على كتب الحديث المذكورة تحت كل ذكر. والآيات من نص المصحف نفسه.')}</p>
       </main>
     </div>
   )
@@ -217,12 +213,11 @@ function Progress({ done, total, onClear }: { done: number; total: number; onCle
         <span className="bar-fill" style={{ width: `${(done / total) * 100}%` }} />
       </span>
       <span className="muted">
-        {done === total ? 'أتممتها، تقبل الله' : `${arabicDigits(done)} من ${arabicDigits(total)}`}
+        {done === total ? t('أتممتها، تقبل الله') : t('{0} من {1}', arabicDigits(done), arabicDigits(total))}
       </span>
       {onClear && (
         <button className="text-button" onClick={onClear}>
-          ابدأ من جديد
-        </button>
+          {t('ابدأ من جديد')}</button>
       )}
     </div>
   )
@@ -258,7 +253,7 @@ export function DuaList({ id }: { id: string }) {
       <Header title={category.title} />
       <main className="content">
         {category.id === 'salah' && (
-          <p className="muted">{times ? 'يبدأ العدّ من جديد مع كل صلاة.' : 'اضغط «ابدأ من جديد» بعد كل صلاة.'}</p>
+          <p className="muted">{times ? t('يبدأ العدّ من جديد مع كل صلاة.') : t('اضغط «ابدأ من جديد» بعد كل صلاة.')}</p>
         )}
         {category.counted && (
           <Progress
@@ -306,8 +301,7 @@ export function DuaList({ id }: { id: string }) {
           </div>
         ))}
         <p className="muted center">
-          من «حصن المسلم»، وروجعت ألفاظها كلمة كلمة على كتب الحديث المذكورة تحت كل ذكر. والآيات من نص المصحف نفسه.
-        </p>
+          {t('من «حصن المسلم»، وروجعت ألفاظها كلمة كلمة على كتب الحديث المذكورة تحت كل ذكر. والآيات من نص المصحف نفسه.')}</p>
       </main>
     </div>
   )

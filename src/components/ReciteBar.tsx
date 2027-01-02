@@ -4,6 +4,7 @@ import { player } from '../lib/player'
 import { arabicDigits } from '../lib/quran'
 import { Recorder, type Take, deleteTake, recordingSupported, saveTake, takesOf } from '../lib/recorder'
 import { Icon } from './Icon'
+import { t, locale } from '../lib/i18n'
 
 interface Props {
   page: number
@@ -58,7 +59,7 @@ export function ReciteBar({ page, pen, marks, onPen, onRevealAll, onToast, onClo
   }
 
   const start = async () => {
-    if (!recordingSupported()) return onToast('التسجيل غير مدعوم في هذا المتصفح')
+    if (!recordingSupported()) return onToast(t('التسجيل غير مدعوم في هذا المتصفح'))
     player.stop()
     stopMine()
     const r = new Recorder()
@@ -66,7 +67,7 @@ export function ReciteBar({ page, pen, marks, onPen, onRevealAll, onToast, onClo
       await r.start()
     } catch (e) {
       const denied = e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'SecurityError')
-      return onToast(denied ? 'اسمح للتطبيق باستخدام الميكروفون من إعدادات الهاتف' : 'تعذّر تشغيل الميكروفون')
+      return onToast(denied ? t('اسمح للتطبيق باستخدام الميكروفون من إعدادات الهاتف') : t('تعذّر تشغيل الميكروفون'))
     }
     recorder.current = r
     setElapsed(0)
@@ -81,13 +82,13 @@ export function ReciteBar({ page, pen, marks, onPen, onRevealAll, onToast, onClo
     setRecording(false)
     try {
       const { blob, duration } = await r.stop()
-      if (duration < 1) return onToast('التسجيل قصير جدًا')
+      if (duration < 1) return onToast(t('التسجيل قصير جدًا'))
       const take = await saveTake(page, blob, duration)
       setCurrent(take)
       setTakes(await takesOf(page))
-      onToast('حُفظ التسجيل. استمع إليه وعلّم أخطاءك')
+      onToast(t('حُفظ التسجيل. استمع إليه وعلّم أخطاءك'))
     } catch {
-      onToast('تعذّر حفظ التسجيل')
+      onToast(t('تعذّر حفظ التسجيل'))
     }
   }
 
@@ -105,7 +106,7 @@ export function ReciteBar({ page, pen, marks, onPen, onRevealAll, onToast, onClo
     }
     void a.play().then(
       () => setMine(thenReciter ? 'compare' : 'mine'),
-      () => onToast('تعذّر تشغيل التسجيل'),
+      () => onToast(t('تعذّر تشغيل التسجيل')),
     )
   }
 
@@ -126,9 +127,8 @@ export function ReciteBar({ page, pen, marks, onPen, onRevealAll, onToast, onClo
     <div className="hifz-bar recite-bar">
       <div className="hifz-row">
         <strong className="recite-title">
-          <Icon name="mic" size={18} /> سمّع لنفسك
-        </strong>
-        <button className="icon-button" aria-label="إغلاق التسميع" onClick={onClose}>
+          <Icon name="mic" size={18} /> {t('سمّع لنفسك')}</strong>
+        <button className="icon-button" aria-label={t('إغلاق التسميع')} onClick={onClose}>
           <Icon name="close" size={20} />
         </button>
       </div>
@@ -138,50 +138,43 @@ export function ReciteBar({ page, pen, marks, onPen, onRevealAll, onToast, onClo
           <span className="rec-dot" aria-hidden="true" />
           <span className="rec-time">{clock(elapsed)}</span>
           <button className="tool big primary danger-fill" onClick={stop}>
-            <Icon name="stop" size={18} /> إيقاف وحفظ
-          </button>
+            <Icon name="stop" size={18} /> {t('إيقاف وحفظ')}</button>
         </div>
       ) : current ? (
         <>
           <div className="hifz-row actions">
             <button className={'tool big' + (mine === 'mine' ? ' active' : '')} onClick={() => (mine ? stopMine() : playMine(false))}>
-              <Icon name={mine === 'mine' ? 'pause' : 'play'} size={18} /> تلاوتي
-            </button>
+              <Icon name={mine === 'mine' ? 'pause' : 'play'} size={18} /> {t('تلاوتي')}</button>
             <button className="tool big" onClick={playReciter}>
-              <Icon name="headphones" size={18} /> الشيخ
-            </button>
+              <Icon name="headphones" size={18} /> {t('الشيخ')}</button>
             <button className={'tool big' + (mine === 'compare' ? ' active' : '')} onClick={() => (mine ? stopMine() : playMine(true))}>
-              <Icon name="refresh" size={18} /> قارن
-            </button>
+              <Icon name="refresh" size={18} /> {t('قارن')}</button>
           </div>
           <div className="hifz-row actions">
             <button className="tool big" onClick={onRevealAll}>
-              اكشف الصفحة
-            </button>
+              {t('اكشف الصفحة')}</button>
             <button className={'tool big' + (pen ? ' active danger' : '')} aria-pressed={pen} onClick={onPen}>
-              <Icon name="pen" size={18} /> {pen ? `الأخطاء: ${arabicDigits(marks)}` : 'علّم أخطائي'}
+              <Icon name="pen" size={18} /> {pen ? t('الأخطاء: {0}', arabicDigits(marks)) : t('علّم أخطائي')}
             </button>
-            <button className="tool big" aria-label="حذف التسجيل" onClick={remove}>
+            <button className="tool big" aria-label={t('حذف التسجيل')} onClick={remove}>
               <Icon name="trash" size={18} />
             </button>
           </div>
           <p className="hint">
-            «قارن» يشغّل تسجيلك ثم تلاوة الشيخ للصفحة نفسها. اكشف الصفحة واستمع لتسجيلك، واضغط على كل كلمة أخطأت فيها.
-          </p>
+            {t('«قارن» يشغّل تسجيلك ثم تلاوة الشيخ للصفحة نفسها. اكشف الصفحة واستمع لتسجيلك، واضغط على كل كلمة أخطأت فيها.')}</p>
         </>
       ) : (
         <p className="hint">
-          سمّع الصفحة من حفظك والكلمات مخفية، ثم استمع لتسجيلك وقارنه بتلاوة الشيخ. التسجيلات تبقى على جهازك فقط.
-        </p>
+          {t('سمّع الصفحة من حفظك والكلمات مخفية، ثم استمع لتسجيلك وقارنه بتلاوة الشيخ. التسجيلات تبقى على جهازك فقط.')}</p>
       )}
 
       {!recording && (
         <div className="hifz-row actions">
           <button className="tool big primary" onClick={start}>
-            <span className="rec-dot still" aria-hidden="true" /> {current ? 'سجّل من جديد' : 'ابدأ التسجيل'}
+            <span className="rec-dot still" aria-hidden="true" /> {current ? t('سجّل من جديد') : t('ابدأ التسجيل')}
           </button>
           {takes.length > 0 && (
-            <div className="chips compact takes" role="radiogroup" aria-label="تسجيلاتك لهذه الصفحة">
+            <div className="chips compact takes" role="radiogroup" aria-label={t('تسجيلاتك لهذه الصفحة')}>
               {takes.map((t) => (
                 <button
                   key={t.id}
@@ -206,6 +199,6 @@ export function ReciteBar({ page, pen, marks, onPen, onRevealAll, onToast, onClo
 
 function formatTake(t: Take): string {
   const d = new Date(t.at)
-  const when = d.toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+  const when = d.toLocaleString(locale, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
   return `${when} • ${clock(t.duration)}`
 }

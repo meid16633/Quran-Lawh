@@ -1,4 +1,5 @@
 import { CARD_THEMES, type CardTheme, roundRect, wrapWords } from './ayahImage'
+import { t } from './i18n'
 
 /**
  * Ayahs as a short video to share: each ayah in turn on a card, drawn on a canvas and recorded by the browser itself
@@ -106,7 +107,7 @@ export function drawSlide(ctx: CanvasRenderingContext2D, slide: Slide, theme: Ca
     ctx.fill()
   }
   ctx.font = '34px Hafs'
-  ctx.fillText('لَوْح', W / 2, 1190)
+  ctx.fillText(t('لَوْح'), W / 2, 1190)
 }
 
 /** Records a canvas, with an optional sound track, into one file. */

@@ -3,6 +3,7 @@ import { allDuas, type CategoryId, type DuaCategory, type DuaSection } from '../
 import { adhkarDay } from './adhkar'
 import { normalize } from './search'
 import { createStore } from './store'
+import { t } from './i18n'
 
 /** Starred adhkar, by key («morning/mulk», «mawaqif/karb/karb»), the latest first. */
 export const favourites = createStore<string[]>('lawh:adhkar-fav', [])
@@ -50,7 +51,7 @@ export interface Found {
   dhikr: Dhikr
 }
 
-const WHEN_NAMES: Record<When, string> = { morning: 'أذكار الصباح', evening: 'أذكار المساء' }
+const WHEN_NAMES: Record<When, string> = { morning: t('أذكار الصباح'), evening: t('أذكار المساء') }
 
 /** Every dhikr in the app with a key, where it opens and the name of its place. */
 export function everyDhikr(): Found[] {

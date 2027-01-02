@@ -1,3 +1,4 @@
+import { locale, hijriLocale } from './i18n'
 const DAY = 86_400_000
 
 /** Whole days since 1970-01-01 in the device's local time zone. */
@@ -26,10 +27,10 @@ export function dateOfDay(day: number): Date {
 /** "الخميس ١٤ مايو ٢٠٢٧" and its Hijri date, when the device supports the Umm al-Qura calendar. */
 export function formatDay(day: number): { gregorian: string; hijri: string | null } {
   const date = dateOfDay(day)
-  const gregorian = date.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const gregorian = date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   let hijri: string | null = null
   try {
-    hijri = date.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-arab', { day: 'numeric', month: 'long', year: 'numeric' })
+    hijri = date.toLocaleDateString(hijriLocale, { day: 'numeric', month: 'long', year: 'numeric' })
   } catch {
     // calendar not supported
   }

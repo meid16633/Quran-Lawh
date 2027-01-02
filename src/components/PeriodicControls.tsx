@@ -19,26 +19,27 @@ import {
 import { arabicDigits } from '../lib/quran'
 import { useStore } from '../lib/store'
 import { Icon } from './Icon'
+import { t, locale } from '../lib/i18n'
 
 const KINDS: [Kind, string][] = [
-  ['ayah', 'آيات'],
-  ['hadith', 'أحاديث'],
-  ['dhikr', 'أذكار'],
+  ['ayah', t('آيات')],
+  ['hadith', t('أحاديث')],
+  ['dhikr', t('أذكار')],
 ]
 
 const UNITS: [Unit, string][] = [
-  ['minute', 'دقيقة'],
-  ['hour', 'ساعة'],
-  ['day', 'يوم'],
+  ['minute', t('دقيقة')],
+  ['hour', t('ساعة')],
+  ['day', t('يوم')],
 ]
 
 const PRESETS: [number, Unit, string][] = [
-  [15, 'minute', 'ربع ساعة'],
-  [30, 'minute', 'نصف ساعة'],
-  [1, 'hour', 'ساعة'],
-  [3, 'hour', '٣ ساعات'],
-  [6, 'hour', '٦ ساعات'],
-  [1, 'day', 'يوميًا'],
+  [15, 'minute', t('ربع ساعة')],
+  [30, 'minute', t('نصف ساعة')],
+  [1, 'hour', t('ساعة')],
+  [3, 'hour', t('٣ ساعات')],
+  [6, 'hour', t('٦ ساعات')],
+  [1, 'day', t('يوميًا')],
 ]
 
 /** «آية وذكر على شاشة القفل»: what to show, how often, and when to stay quiet. */
@@ -56,9 +57,9 @@ export function PeriodicControls() {
     const ok = await applyPeriodic(q, next)
     if (!ok && next.enabled) {
       periodic.set({ ...next, enabled: false })
-      setMessage('لم يُسمح بالإشعارات. فعّلها للتطبيق من إعدادات الهاتف ثم حاول مرة أخرى.')
+      setMessage(t('لم يُسمح بالإشعارات. فعّلها للتطبيق من إعدادات الهاتف ثم حاول مرة أخرى.'))
     } else {
-      setMessage(next.enabled ? `ستظهر لك ${describe(next)}.` : null)
+      setMessage(next.enabled ? t('ستظهر لك {0}.', describe(next)) : null)
     }
   }
 
@@ -70,7 +71,7 @@ export function PeriodicControls() {
   const preview = async () => {
     if (native) {
       const ok = await previewPeriodic(q, p)
-      setMessage(ok ? 'سيظهر إشعار تجريبي بعد ثوانٍ.' : 'لم يُسمح بالإشعارات. فعّلها من إعدادات الهاتف.')
+      setMessage(ok ? t('سيظهر إشعار تجريبي بعد ثوانٍ.') : t('لم يُسمح بالإشعارات. فعّلها من إعدادات الهاتف.'))
     } else {
       setSample(nudges(q, p, [new Date()], Date.now())[0])
     }
@@ -83,9 +84,9 @@ export function PeriodicControls() {
     a.download = 'lawh-adhkar.ics'
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
-    const until = last.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })
+    const until = last.toLocaleDateString(locale, { day: 'numeric', month: 'long' })
     setMessage(
-      `افتح الملف واختر «إضافة الكل»: ${arabicDigits(CALENDAR_EVENTS)} تنبيه حتى ${until}، وبعدها أضف ملفًا جديدًا من هنا.`,
+      t('افتح الملف واختر «إضافة الكل»: {0} تنبيه حتى {1}، وبعدها أضف ملفًا جديدًا من هنا.', arabicDigits(CALENDAR_EVENTS), until),
     )
   }
 
@@ -96,13 +97,13 @@ export function PeriodicControls() {
       {native && (
         <label className="toggle-row">
           <input type="checkbox" checked={p.enabled} onChange={(e) => void update({ enabled: e.target.checked })} />
-          <span>أظهر لي آية أو حديثًا أو ذكرًا على شاشة القفل</span>
+          <span>{t('أظهر لي آية أو حديثًا أو ذكرًا على شاشة القفل')}</span>
         </label>
       )}
 
       <div className="field">
-        <div className="field-label">ماذا يظهر</div>
-        <div className="chips" role="group" aria-label="ماذا يظهر">
+        <div className="field-label">{t('ماذا يظهر')}</div>
+        <div className="chips" role="group" aria-label={t('ماذا يظهر')}>
           {KINDS.map(([k, label]) => (
             <button key={k} className="chip" aria-pressed={p.kinds.includes(k)} onClick={() => toggleKind(k)}>
               {label}
@@ -112,8 +113,8 @@ export function PeriodicControls() {
       </div>
 
       <div className="field">
-        <div className="field-label">كل كم؟</div>
-        <div className="chips" role="radiogroup" aria-label="كل كم">
+        <div className="field-label">{t('كل كم؟')}</div>
+        <div className="chips" role="radiogroup" aria-label={t('كل كم')}>
           {PRESETS.map(([every, unit, label]) => (
             <button
               key={label}
@@ -127,7 +128,7 @@ export function PeriodicControls() {
           ))}
         </div>
         <div className="interval-row">
-          <span>أو كل</span>
+          <span>{t('أو كل')}</span>
           <input
             className="input number-input"
             type="number"
@@ -135,13 +136,13 @@ export function PeriodicControls() {
             min={1}
             max={999}
             value={p.every}
-            aria-label="العدد"
+            aria-label={t('العدد')}
             onChange={(e) => {
               const every = Math.min(999, Math.max(1, Math.round(Number(e.target.value) || 1)))
               void update({ every })
             }}
           />
-          <select className="input" value={p.unit} aria-label="الوحدة" onChange={(e) => void update({ unit: e.target.value as Unit })}>
+          <select className="input" value={p.unit} aria-label={t('الوحدة')} onChange={(e) => void update({ unit: e.target.value as Unit })}>
             {UNITS.map(([u, label]) => (
               <option key={u} value={u}>
                 {label}
@@ -149,12 +150,12 @@ export function PeriodicControls() {
             ))}
           </select>
         </div>
-        {tooShort && <p className="muted">أقصر مدة {arabicDigits(MIN_MINUTES)} دقيقة، فستظهر كل {arabicDigits(MIN_MINUTES)} دقيقة.</p>}
+        {tooShort && <p className="muted">{t('أقصر مدة')}{' '}{arabicDigits(MIN_MINUTES)} {t('دقيقة، فستظهر كل')}{' '}{arabicDigits(MIN_MINUTES)} {t('دقيقة.')}</p>}
       </div>
 
       {p.unit === 'day' ? (
         <label className="toggle-row">
-          <span>في الساعة</span>
+          <span>{t('في الساعة')}</span>
           <input className="input time-input" type="time" value={p.time} onChange={(e) => void update({ time: e.target.value })} />
         </label>
       ) : (
@@ -165,24 +166,24 @@ export function PeriodicControls() {
               checked={p.quiet.enabled}
               onChange={(e) => void update({ quiet: { ...p.quiet, enabled: e.target.checked } })}
             />
-            <span>لا تُظهر شيئًا وقت النوم</span>
+            <span>{t('لا تُظهر شيئًا وقت النوم')}</span>
           </label>
           {p.quiet.enabled && (
             <div className="interval-row">
-              <span>من</span>
+              <span>{t('من')}</span>
               <input
                 className="input time-input"
                 type="time"
                 value={p.quiet.from}
-                aria-label="من"
+                aria-label={t('من')}
                 onChange={(e) => void update({ quiet: { ...p.quiet, from: e.target.value } })}
               />
-              <span>إلى</span>
+              <span>{t('إلى')}</span>
               <input
                 className="input time-input"
                 type="time"
                 value={p.quiet.to}
-                aria-label="إلى"
+                aria-label={t('إلى')}
                 onChange={(e) => void update({ quiet: { ...p.quiet, to: e.target.value } })}
               />
             </div>
@@ -193,7 +194,7 @@ export function PeriodicControls() {
       {native && (
         <label className="toggle-row">
           <input type="checkbox" checked={p.sound} onChange={(e) => void update({ sound: e.target.checked })} />
-          <span>بصوت التنبيه</span>
+          <span>{t('بصوت التنبيه')}</span>
         </label>
       )}
 
@@ -206,23 +207,22 @@ export function PeriodicControls() {
 
       <div className="button-row">
         <button className="button secondary" onClick={() => void preview()}>
-          <Icon name="bell" size={18} /> {native ? 'جرّب الآن' : 'مثال آخر'}
+          <Icon name="bell" size={18} /> {native ? t('جرّب الآن') : t('مثال آخر')}
         </button>
         {!native && calendarAllowed(p) && (
           <button className="button secondary" onClick={addToCalendar}>
-            <Icon name="calendar" size={18} /> أضف إلى التقويم
-          </button>
+            <Icon name="calendar" size={18} /> {t('أضف إلى التقويم')}</button>
         )}
       </div>
       {!native && (
         <p className="muted">
           {calendarAllowed(p)
-            ? 'على الآيفون لا يستطيع الموقع إظهار إشعارات وحده، فتُضاف التذكيرات إلى تقويم الهاتف وتظهر تنبيهاته على شاشة القفل.'
-            : 'على الآيفون تُضاف التذكيرات إلى تقويم الهاتف، وهذا يناسب مدة ساعة أو أكثر. في تطبيق أندرويد تعمل كل المدد.'}
+            ? t('على الآيفون لا يستطيع الموقع إظهار إشعارات وحده، فتُضاف التذكيرات إلى تقويم الهاتف وتظهر تنبيهاته على شاشة القفل.')
+            : t('على الآيفون تُضاف التذكيرات إلى تقويم الهاتف، وهذا يناسب مدة ساعة أو أكثر. في تطبيق أندرويد تعمل كل المدد.')}
         </p>
       )}
       {native && p.enabled && (
-        <p className="muted">تُجدَّد التذكيرات كلما فتحت التطبيق، فإن لم تفتحه طويلًا تتوقف بعد {describeBatch(p)}.</p>
+        <p className="muted">{t('تُجدَّد التذكيرات كلما فتحت التطبيق، فإن لم تفتحه طويلًا تتوقف بعد')}{' '}{describeBatch(p)}.</p>
       )}
       {message && <p className="muted">{message}</p>}
     </div>
@@ -231,17 +231,17 @@ export function PeriodicControls() {
 
 function describe(p: Periodic): string {
   const n = Math.max(1, Math.round(p.every))
-  const what = p.kinds.length === 3 ? 'آية أو حديث أو ذكر' : p.kinds.map((k) => KINDS.find(([x]) => x === k)![1]).join(' و')
-  if (p.unit === 'day') return `${what} ${n === 1 ? 'كل يوم' : `كل ${arabicDigits(n)} أيام`} الساعة ${arabicDigits(p.time)}`
+  const what = p.kinds.length === 3 ? t('آية أو حديث أو ذكر') : p.kinds.map((k) => KINDS.find(([x]) => x === k)![1]).join(t(' و'))
+  if (p.unit === 'day') return t('{0} {1} الساعة {2}', what, n === 1 ? 'كل يوم' : `كل ${arabicDigits(n)} أيام`, arabicDigits(p.time))
   const minutes = intervalMs(p) / 60_000
   const every =
-    minutes === 60 ? 'كل ساعة' : minutes % 60 ? `كل ${arabicDigits(minutes)} دقيقة` : `كل ${arabicDigits(minutes / 60)} ساعات`
+    minutes === 60 ? t('كل ساعة') : minutes % 60 ? t('كل {0} دقيقة', arabicDigits(minutes)) : t('كل {0} ساعات', arabicDigits(minutes / 60))
   return `${what} ${every}`
 }
 
 /** How long a scheduled batch lasts, in words (longer in fact, since quiet hours are skipped). */
 function describeBatch(p: Periodic): string {
   const days = (intervalMs(p) * BATCH) / 86_400_000
-  if (days < 2) return `${arabicDigits(Math.round(days * 24))} ساعة تقريبًا`
-  return `${arabicDigits(Math.round(days))} يومًا تقريبًا`
+  if (days < 2) return t('{0} ساعة تقريبًا', arabicDigits(Math.round(days * 24)))
+  return t('{0} يومًا تقريبًا', arabicDigits(Math.round(days)))
 }

@@ -12,7 +12,7 @@ import { dayNumber } from '../lib/dates'
 import { khatma, memorized, wirdMark } from '../lib/hifz'
 import { khatmaStatus } from '../lib/khatma'
 import { notes } from '../lib/notes'
-import { arabicDigits } from '../lib/quran'
+import { arabicDigits, mushafDigits } from '../lib/quran'
 import { navigate } from '../lib/router'
 import { isDue } from '../lib/srs'
 import { verseOnly } from '../lib/words'
@@ -20,6 +20,7 @@ import { hijri } from '../lib/hijri'
 import { PRAYER_NAMES, remaining } from '../lib/prayer'
 import { usePrayerTimes } from '../lib/useNow'
 import { bookmarks, lastRead, toggleBookmark, useStore } from '../lib/store'
+import { t, locale } from '../lib/i18n'
 
 type Tab = 'surahs' | 'juz' | 'bookmarks' | 'notes'
 
@@ -49,8 +50,8 @@ export function Home() {
   return (
     <TabLayout tab="mushaf">
       <TopBar>
-        <span className="logo">لَوْح</span>
-        <span className="tagline">احفظ وراجع</span>
+        <span className="logo">{t('لَوْح')}</span>
+        <span className="tagline">{t('احفظ وراجع')}</span>
       </TopBar>
 
       <main className="content">
@@ -65,10 +66,10 @@ export function Home() {
         <div className="tabs" role="tablist">
           {(
             [
-              ['surahs', 'السور'],
-              ['juz', 'الأجزاء'],
-              ['bookmarks', 'العلامات'],
-              ['notes', 'تدبّراتي'],
+              ['surahs', t('السور')],
+              ['juz', t('الأجزاء')],
+              ['bookmarks', t('العلامات')],
+              ['notes', t('تدبّراتي')],
             ] as const
           ).map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} className="tab" onClick={() => setTab(id)}>
@@ -97,22 +98,22 @@ function TodayCards() {
     <div className="today">
       <button className="card mini" onClick={() => navigate('wird')}>
         <Icon name="calendar" />
-        <span className="mini-title">ورد اليوم</span>
+        <span className="mini-title">{t('ورد اليوم')}</span>
         <span className="mini-sub">
           {!wird
-            ? 'خطط لختمتك'
+            ? t('خطط لختمتك')
             : wird.finished
-              ? 'ختمت، ما شاء الله'
+              ? t('ختمت، ما شاء الله')
               : wird.doneToday
-                ? 'أتممته ✓'
-                : `المتبقي ${count(wird.to - wird.from + 1, pagesWord)}`}
+                ? t('أتممته ✓')
+                : t('المتبقي {0}', count(wird.to - wird.from + 1, pagesWord))}
         </span>
       </button>
       <button className="card mini" onClick={() => navigate('hifz')}>
         <Icon name="cap" />
-        <span className="mini-title">مراجعة اليوم</span>
+        <span className="mini-title">{t('مراجعة اليوم')}</span>
         <span className="mini-sub">
-          {Object.keys(memo).length === 0 ? 'سجّل ما تحفظه' : due === 0 ? 'لا شيء اليوم ✓' : count(due, pagesWord)}
+          {Object.keys(memo).length === 0 ? t('سجّل ما تحفظه') : due === 0 ? t('لا شيء اليوم ✓') : count(due, pagesWord)}
         </span>
       </button>
     </div>
@@ -125,12 +126,12 @@ function DayStrip() {
   const h = hijri(now)
   return (
     <button className="day-strip" onClick={() => navigate('today')}>
-      <span className="day-strip-date">{h?.text ?? now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}</span>
+      <span className="day-strip-date">{h?.text ?? now.toLocaleDateString(locale, { day: 'numeric', month: 'long' })}</span>
       <span className="day-strip-prayer">
         <Icon name="clock" size={16} />
         {times
-          ? `${PRAYER_NAMES[times.next.id]} بعد ${remaining(times.next.at.getTime() - now.getTime())}`
-          : 'مواقيت الصلاة'}
+          ? t('{0} بعد {1}', PRAYER_NAMES[times.next.id], remaining(times.next.at.getTime() - now.getTime()))
+          : t('مواقيت الصلاة')}
       </span>
       <Icon name="chevronLeft" size={16} />
     </button>
@@ -147,9 +148,9 @@ function AdhkarCard() {
     <button className="card adhkar-link" onClick={() => navigate(`adhkar/${when}`)}>
       <Icon name={when === 'morning' ? 'sun' : 'moon'} />
       <span className="row-main">
-        <span className="mini-title">{when === 'morning' ? 'أذكار الصباح' : 'أذكار المساء'}</span>
+        <span className="mini-title">{when === 'morning' ? t('أذكار الصباح') : t('أذكار المساء')}</span>
         <span className="mini-sub">
-          {done === total ? 'أتممتها، تقبل الله ✓' : done ? `${arabicDigits(done)} من ${arabicDigits(total)}` : 'بعدّاد لكل ذكر'}
+          {done === total ? t('أتممتها، تقبل الله ✓') : done ? t('{0} من {1}', arabicDigits(done), arabicDigits(total)) : t('بعدّاد لكل ذكر')}
         </span>
       </span>
       <Icon name="chevronLeft" size={18} />
@@ -170,17 +171,16 @@ function ContinueCard() {
       <div className="continue-group">
         <button className="card continue" onClick={() => navigate(`read/${mark.page}?a=${mark.ayah}`)}>
           <span className="card-label">
-            <Icon name="flag" size={16} /> تابع وردك
-          </span>
+            <Icon name="flag" size={16} /> {t('تابع وردك')}</span>
           <span className="card-title quran-font">{q.surahs[q.surahOf(mark.ayah)].name}</span>
           <span className="card-sub">
-            آية {arabicDigits(q.ayahNo(mark.ayah))} • الصفحة {arabicDigits(mark.page)} • الجزء {arabicDigits(q.juzOf(mark.ayah))}
-            {wird && !wird.finished && (wird.doneToday ? ' • أتممت ورد اليوم ✓' : ` • ورد اليوم حتى ص ${arabicDigits(wird.to)}`)}
+            {t('آية')}{' '}{arabicDigits(q.ayahNo(mark.ayah))} {t('• الصفحة')}{' '}{arabicDigits(mark.page)} {t('• الجزء')}{' '}{arabicDigits(q.juzOf(mark.ayah))}
+            {wird && !wird.finished && (wird.doneToday ? t(' • أتممت ورد اليوم ✓') : t(' • ورد اليوم حتى ص {0}', arabicDigits(wird.to)))}
           </span>
         </button>
         {last && last.page !== mark.page && (
           <button className="last-opened" onClick={() => navigate(`read/${last.page}`)}>
-            آخر صفحة فتحتها: {q.surahs[q.surahOf(q.pageRange(last.page)[0])].name} • ص {arabicDigits(last.page)}
+            {t('آخر صفحة فتحتها:')}{' '}{q.surahs[q.surahOf(q.pageRange(last.page)[0])].name} {t('• ص')}{' '}{arabicDigits(last.page)}
             <Icon name="chevronLeft" size={18} />
           </button>
         )}
@@ -191,9 +191,9 @@ function ContinueCard() {
   if (!last) {
     return (
       <button className="card continue" onClick={() => navigate('read/1')}>
-        <span className="card-label">ابدأ القراءة</span>
+        <span className="card-label">{t('ابدأ القراءة')}</span>
         <span className="card-title quran-font">{q.surahs[0].name}</span>
-        <span className="card-sub">الصفحة {arabicDigits(1)}</span>
+        <span className="card-sub">{t('الصفحة')}{' '}{arabicDigits(1)}</span>
       </button>
     )
   }
@@ -201,10 +201,10 @@ function ContinueCard() {
   const surah = q.surahs[q.surahOf(first)]
   return (
     <button className="card continue" onClick={() => navigate(`read/${last.page}`)}>
-      <span className="card-label">تابع من حيث توقفت</span>
+      <span className="card-label">{t('تابع من حيث توقفت')}</span>
       <span className="card-title quran-font">{surah.name}</span>
       <span className="card-sub">
-        الصفحة {arabicDigits(last.page)} • الجزء {arabicDigits(q.juzOf(first))}
+        {t('الصفحة')}{' '}{arabicDigits(last.page)} {t('• الجزء')}{' '}{arabicDigits(q.juzOf(first))}
       </span>
     </button>
   )
@@ -226,14 +226,13 @@ function GoToPage() {
       <input
         className="input"
         inputMode="numeric"
-        placeholder={`انتقل إلى صفحة (١–${arabicDigits(q.pageCount)})`}
+        placeholder={t('انتقل إلى صفحة (١–{0})', arabicDigits(q.pageCount))}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        aria-label="رقم الصفحة"
+        aria-label={t('رقم الصفحة')}
       />
       <button className="button" disabled={!valid}>
-        انتقال
-      </button>
+        {t('انتقال')}</button>
     </form>
   )
 }
@@ -252,10 +251,9 @@ function SurahList() {
               <span className="row-main">
                 <span className="row-title quran-font">{s.name}</span>
                 <span className="row-sub">
-                  {s.meccan ? 'مكية' : 'مدنية'} • {arabicDigits(s.ayahs)} آية
-                </span>
+                  {s.meccan ? t('مكية') : t('مدنية')} • {arabicDigits(s.ayahs)} {t('آية')}</span>
               </span>
-              <span className="row-end">ص {arabicDigits(page)}</span>
+              <span className="row-end">{t('ص')}{' '}{arabicDigits(page)}</span>
             </button>
           </li>
         )
@@ -277,13 +275,13 @@ function JuzList() {
             <button className="row" onClick={() => navigate(`read/${page}`)}>
               <span className="badge">{arabicDigits(j + 1)}</span>
               <span className="row-main">
-                <span className="row-title">الجزء {arabicDigits(j + 1)}</span>
+                <span className="row-title">{t('الجزء')}{' '}{arabicDigits(j + 1)}</span>
                 <span className="row-sub">
                   <span className="quran-font">{words}</span> • {q.surahs[q.surahOf(start)].name}{' '}
                   {arabicDigits(q.ayahNo(start))}
                 </span>
               </span>
-              <span className="row-end">ص {arabicDigits(page)}</span>
+              <span className="row-end">{t('ص')}{' '}{arabicDigits(page)}</span>
             </button>
           </li>
         )
@@ -296,7 +294,7 @@ function BookmarkList() {
   const q = useQuran()
   const list = useStore(bookmarks)
   if (list.length === 0) {
-    return <p className="empty">لا توجد علامات بعد. اضغط على أي آية أثناء القراءة لإضافة علامة.</p>
+    return <p className="empty">{t('لا توجد علامات بعد. اضغط على أي آية أثناء القراءة لإضافة علامة.')}</p>
   }
   return (
     <ul className="list">
@@ -308,13 +306,13 @@ function BookmarkList() {
             <button className="row" onClick={() => navigate(`read/${page}?a=${b.i}`)}>
               <span className="row-main">
                 <span className="row-title">
-                  {q.surahs[s].name} • آية {arabicDigits(q.ayahNo(b.i))}
+                  {q.surahs[s].name} {t('• آية')}{' '}{arabicDigits(q.ayahNo(b.i))}
                 </span>
                 <span className="row-sub quran-font snippet">{q.text[b.i]}</span>
               </span>
-              <span className="row-end">ص {arabicDigits(page)}</span>
+              <span className="row-end">{t('ص')}{' '}{arabicDigits(page)}</span>
             </button>
-            <button className="icon-button" aria-label="حذف العلامة" onClick={() => toggleBookmark(b.i)}>
+            <button className="icon-button" aria-label={t('حذف العلامة')} onClick={() => toggleBookmark(b.i)}>
               <Icon name="close" size={18} />
             </button>
           </li>
@@ -330,20 +328,18 @@ function DailyAyah() {
   const [sharing, setSharing] = useState(false)
   return (
     <section className="card daily">
-      <span className="card-label">آية اليوم</span>
+      <span className="card-label">{t('آية اليوم')}</span>
       <p className="quran-font daily-text">
-        {verseOnly(q.text[i])} {arabicDigits(q.ayahNo(i))}
+        {verseOnly(q.text[i])} {mushafDigits(q.ayahNo(i))}
       </p>
       <div className="daily-foot">
         <span className="muted">
-          {q.surahs[q.surahOf(i)].name} • آية {arabicDigits(q.ayahNo(i))}
+          {q.surahs[q.surahOf(i)].name} {t('• آية')}{' '}{arabicDigits(q.ayahNo(i))}
         </span>
         <button className="text-button" onClick={() => navigate(`read/${q.pageOf(i)}?a=${i}`)}>
-          في المصحف
-        </button>
+          {t('في المصحف')}</button>
         <button className="text-button" onClick={() => setSharing(true)}>
-          <Icon name="image" size={18} /> صورة
-        </button>
+          <Icon name="image" size={18} /> {t('صورة')}</button>
       </div>
       {sharing && <ShareImage index={i} onClose={() => setSharing(false)} />}
     </section>
@@ -359,8 +355,7 @@ function NotesList() {
   if (!list.length) {
     return (
       <p className="empty">
-        لم تكتب تدبّرات بعد. اضغط على أي آية أثناء القراءة، ثم «تدبّر»، واكتب ما وقع في قلبك منها.
-      </p>
+        {t('لم تكتب تدبّرات بعد. اضغط على أي آية أثناء القراءة، ثم «تدبّر»، واكتب ما وقع في قلبك منها.')}</p>
     )
   }
   return (
@@ -370,8 +365,8 @@ function NotesList() {
           <button className="row note-row" onClick={() => navigate(`read/${q.pageOf(n.i)}?a=${n.i}`)}>
             <span className="row-main">
               <span className="row-sub">
-                {q.surahs[q.surahOf(n.i)].name} • آية {arabicDigits(q.ayahNo(n.i))} •{' '}
-                {new Date(n.at).toLocaleDateString('ar-EG')}
+                {q.surahs[q.surahOf(n.i)].name} {t('• آية')}{' '}{arabicDigits(q.ayahNo(n.i))} •{' '}
+                {new Date(n.at).toLocaleDateString(locale)}
               </span>
               <span className="quran-font snippet">{q.text[n.i]}</span>
               <span className="note-body">{n.text}</span>

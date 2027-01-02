@@ -1,3 +1,5 @@
+import { t, locale } from './i18n'
+import { arabicDigits } from './quran'
 /**
  * Prayer times, worked out on the device: nothing is fetched. The sun's position comes from the US Naval Observatory's
  * "approximate solar coordinates" (public domain, good to about a minute of time for these purposes), and each
@@ -15,12 +17,12 @@ export const PRAYERS: PrayerId[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib'
 export const FARD: PrayerId[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
 
 export const PRAYER_NAMES: Record<PrayerId, string> = {
-  fajr: 'الفجر',
-  sunrise: 'الشروق',
-  dhuhr: 'الظهر',
-  asr: 'العصر',
-  maghrib: 'المغرب',
-  isha: 'العشاء',
+  fajr: t('الفجر'),
+  sunrise: t('الشروق'),
+  dhuhr: t('الظهر'),
+  asr: t('العصر'),
+  maghrib: t('المغرب'),
+  isha: t('العشاء'),
 }
 
 export type MethodId = 'umm-al-qura' | 'egypt' | 'mwl' | 'karachi' | 'isna' | 'kuwait' | 'qatar'
@@ -35,13 +37,13 @@ export interface Method {
 
 /** As each authority publishes them. */
 export const METHODS: Method[] = [
-  { id: 'umm-al-qura', name: 'أم القرى (السعودية)', fajr: 18.5, isha: { minutes: 90, ramadan: 120 } },
-  { id: 'egypt', name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: { angle: 17.5 } },
-  { id: 'mwl', name: 'رابطة العالم الإسلامي', fajr: 18, isha: { angle: 17 } },
-  { id: 'karachi', name: 'جامعة العلوم الإسلامية بكراتشي', fajr: 18, isha: { angle: 18 } },
-  { id: 'isna', name: 'أمريكا الشمالية (ISNA)', fajr: 15, isha: { angle: 15 } },
-  { id: 'kuwait', name: 'الكويت', fajr: 18, isha: { angle: 17.5 } },
-  { id: 'qatar', name: 'قطر', fajr: 18, isha: { minutes: 90 } },
+  { id: 'umm-al-qura', name: t('أم القرى (السعودية)'), fajr: 18.5, isha: { minutes: 90, ramadan: 120 } },
+  { id: 'egypt', name: t('الهيئة المصرية العامة للمساحة'), fajr: 19.5, isha: { angle: 17.5 } },
+  { id: 'mwl', name: t('رابطة العالم الإسلامي'), fajr: 18, isha: { angle: 17 } },
+  { id: 'karachi', name: t('جامعة العلوم الإسلامية بكراتشي'), fajr: 18, isha: { angle: 18 } },
+  { id: 'isna', name: t('أمريكا الشمالية (ISNA)'), fajr: 15, isha: { angle: 15 } },
+  { id: 'kuwait', name: t('الكويت'), fajr: 18, isha: { angle: 17.5 } },
+  { id: 'qatar', name: t('قطر'), fajr: 18, isha: { minutes: 90 } },
 ]
 
 export const methodById = (id: MethodId): Method => METHODS.find((m) => m.id === id) ?? METHODS[0]
@@ -64,18 +66,18 @@ export interface PrayerPrefs {
 
 /** A few cities, for choosing without sharing the location. */
 export const CITIES: (Place & { method: MethodId })[] = [
-  { name: 'مكة المكرمة', lat: 21.4225, lng: 39.8262, method: 'umm-al-qura' },
-  { name: 'المدينة المنورة', lat: 24.4672, lng: 39.6111, method: 'umm-al-qura' },
-  { name: 'الرياض', lat: 24.7136, lng: 46.6753, method: 'umm-al-qura' },
-  { name: 'جدة', lat: 21.4858, lng: 39.1925, method: 'umm-al-qura' },
-  { name: 'الدمام', lat: 26.4207, lng: 50.0888, method: 'umm-al-qura' },
-  { name: 'الطائف', lat: 21.2703, lng: 40.4158, method: 'umm-al-qura' },
-  { name: 'تبوك', lat: 28.3838, lng: 36.555, method: 'umm-al-qura' },
-  { name: 'أبها', lat: 18.2164, lng: 42.5053, method: 'umm-al-qura' },
-  { name: 'القاهرة', lat: 30.0444, lng: 31.2357, method: 'egypt' },
-  { name: 'الإسكندرية', lat: 31.2001, lng: 29.9187, method: 'egypt' },
-  { name: 'الكويت', lat: 29.3759, lng: 47.9774, method: 'kuwait' },
-  { name: 'الدوحة', lat: 25.2854, lng: 51.531, method: 'qatar' },
+  { name: t('مكة المكرمة'), lat: 21.4225, lng: 39.8262, method: 'umm-al-qura' },
+  { name: t('المدينة المنورة'), lat: 24.4672, lng: 39.6111, method: 'umm-al-qura' },
+  { name: t('الرياض'), lat: 24.7136, lng: 46.6753, method: 'umm-al-qura' },
+  { name: t('جدة'), lat: 21.4858, lng: 39.1925, method: 'umm-al-qura' },
+  { name: t('الدمام'), lat: 26.4207, lng: 50.0888, method: 'umm-al-qura' },
+  { name: t('الطائف'), lat: 21.2703, lng: 40.4158, method: 'umm-al-qura' },
+  { name: t('تبوك'), lat: 28.3838, lng: 36.555, method: 'umm-al-qura' },
+  { name: t('أبها'), lat: 18.2164, lng: 42.5053, method: 'umm-al-qura' },
+  { name: t('القاهرة'), lat: 30.0444, lng: 31.2357, method: 'egypt' },
+  { name: t('الإسكندرية'), lat: 31.2001, lng: 29.9187, method: 'egypt' },
+  { name: t('الكويت'), lat: 29.3759, lng: 47.9774, method: 'kuwait' },
+  { name: t('الدوحة'), lat: 25.2854, lng: 51.531, method: 'qatar' },
 ]
 
 const RAD = Math.PI / 180
@@ -194,26 +196,24 @@ export function timesFor(
 
 /** «٣:٠٥ م» in the device's clock. */
 export function clock(d: Date): string {
-  return d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })
+  return d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
 }
 
 /** «١ س ٢٠ د», or «٢٠ د», or «أقل من دقيقة». */
 export function remaining(ms: number): string {
   const minutes = Math.ceil(ms / 60_000)
-  if (minutes < 1) return 'أقل من دقيقة'
+  if (minutes < 1) return t('أقل من دقيقة')
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  const n = (x: number) => x.toLocaleString('ar-EG')
-  return h ? (m ? `${n(h)} س ${n(m)} د` : `${n(h)} س`) : `${n(m)} د`
+  const n = (x: number) => x.toLocaleString(locale)
+  return h ? (m ? t('{0} س {1} د', n(h), n(m)) : t('{0} س', n(h))) : t('{0} د', n(m))
 }
 
 /** «٠١:٢٠:٠٥» */
 export function countdown(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000))
   const p = (x: number) => String(x).padStart(2, '0')
-  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`.replace(/\d/g, (c) =>
-    String.fromCharCode(0x0660 + Number(c)),
-  )
+  return arabicDigits(`${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`)
 }
 
 /** The Kaaba. */

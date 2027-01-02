@@ -28,6 +28,7 @@ import { arabicDigits } from '../lib/quran'
 import { back, navigate } from '../lib/router'
 import { useStore } from '../lib/store'
 import { usePrayerTimes } from '../lib/useNow'
+import { t, locale } from '../lib/i18n'
 
 /** Prayer times at the chosen place, the time left to the next prayer, how they are worked out, and alerts. */
 export function Prayer() {
@@ -42,36 +43,35 @@ export function Prayer() {
   return (
     <div className="screen">
       <header className="topbar">
-        <button className="icon-button" aria-label="رجوع" onClick={back}>
+        <button className="icon-button" aria-label={t('رجوع')} onClick={back}>
           <Icon name="chevronRight" />
         </button>
-        <h1 className="topbar-title">مواقيت الصلاة</h1>
+        <h1 className="topbar-title">{t('مواقيت الصلاة')}</h1>
       </header>
       <main className="content">
         {!times || picking ? (
           <section className="card">
-            <span className="card-title small">{times ? 'غيّر المكان' : 'أين تصلي؟'}</span>
-            <p className="muted">تُحسب المواقيت والقبلة على جهازك من موقعك التقريبي، ولا يُرسل الموقع إلى أي مكان.</p>
+            <span className="card-title small">{times ? t('غيّر المكان') : t('أين تصلي؟')}</span>
+            <p className="muted">{t('تُحسب المواقيت والقبلة على جهازك من موقعك التقريبي، ولا يُرسل الموقع إلى أي مكان.')}</p>
             <PlacePicker onDone={() => setPicking(false)} />
             {times && (
               <button className="text-button" onClick={() => setPicking(false)}>
-                إلغاء
-              </button>
+                {t('إلغاء')}</button>
             )}
           </section>
         ) : (
           <>
             <section className="card prayer-hero">
-              <span className="card-label">الصلاة القادمة</span>
+              <span className="card-label">{t('الصلاة القادمة')}</span>
               <span className="prayer-next">
                 {PRAYER_NAMES[times.next.id]} <small>{clock(times.next.at)}</small>
               </span>
-              <span className="prayer-count" aria-label={`بعد ${remaining(times.next.at.getTime() - now.getTime())}`}>
+              <span className="prayer-count" aria-label={t('بعد {0}', remaining(times.next.at.getTime() - now.getTime()))}>
                 {countdown(times.next.at.getTime() - now.getTime())}
               </span>
               <span className="prayer-date">
                 {h ? `${h.text} • ` : ''}
-                {now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}
+                {now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
               </span>
             </section>
 
@@ -84,10 +84,10 @@ export function Prayer() {
                     }
                   >
                     <span className="row-main">
-                      <span className="row-title">{PRAYER_NAMES[id]}</span>
+                      <span className="row-title" data-now={t('الآن')}>{PRAYER_NAMES[id]}</span>
                     </span>
                     {id === times.next.id && (
-                      <span className="prayer-left">بعد {remaining(times.next.at.getTime() - now.getTime())}</span>
+                      <span className="prayer-left">{t('بعد')}{' '}{remaining(times.next.at.getTime() - now.getTime())}</span>
                     )}
                     <span className="row-end prayer-time">{clock(times.today[id])}</span>
                   </div>
@@ -98,8 +98,8 @@ export function Prayer() {
             <button className="card adhkar-link" onClick={() => navigate('qibla')}>
               <Icon name="kaaba" />
               <span className="row-main">
-                <span className="mini-title">اتجاه القبلة</span>
-                <span className="mini-sub">بالبوصلة</span>
+                <span className="mini-title">{t('اتجاه القبلة')}</span>
+                <span className="mini-sub">{t('بالبوصلة')}</span>
               </span>
               <Icon name="chevronLeft" size={18} />
             </button>
@@ -107,19 +107,19 @@ export function Prayer() {
             <Alerts />
 
             <section className="card settings-section">
-              <h2>طريقة الحساب</h2>
+              <h2>{t('طريقة الحساب')}</h2>
               <button className="row place-row" onClick={() => setPicking(true)}>
                 <Icon name="pin" size={20} />
                 <span className="row-main">
-                  <span className="row-title">{prefs.place!.name || 'موقعي'}</span>
+                  <span className="row-title">{prefs.place!.name || t('موقعي')}</span>
                   <span className="row-sub">
-                    {arabicDigits(prefs.place!.lat.toFixed(2))}، {arabicDigits(prefs.place!.lng.toFixed(2))}
+                    {arabicDigits(prefs.place!.lat.toFixed(2))}{t('،')}{' '}{arabicDigits(prefs.place!.lng.toFixed(2))}
                   </span>
                 </span>
-                <span className="text-button">تغيير</span>
+                <span className="text-button">{t('تغيير')}</span>
               </button>
               <label className="field">
-                <span className="field-label">الطريقة</span>
+                <span className="field-label">{t('الطريقة')}</span>
                 <select
                   className="input"
                   value={prefs.method}
@@ -134,12 +134,12 @@ export function Prayer() {
               </label>
               <p className="muted">{describe(prefs.method)}</p>
               <div className="field">
-                <span className="field-label">العصر</span>
-                <div className="segmented" role="radiogroup" aria-label="حساب العصر">
+                <span className="field-label">{t('العصر')}</span>
+                <div className="segmented" role="radiogroup" aria-label={t('حساب العصر')}>
                   {(
                     [
-                      [1, 'الجمهور'],
-                      [2, 'الحنفي'],
+                      [1, t('الجمهور')],
+                      [2, t('الحنفي')],
                     ] as const
                   ).map(([v, label]) => (
                     <button
@@ -159,9 +159,9 @@ export function Prayer() {
                   checked={prefs.inReader}
                   onChange={(e) => prayerPrefs.set((p) => ({ ...p, inReader: e.target.checked }))}
                 />
-                <span>أظهر الصلاة القادمة أعلى صفحة المصحف</span>
+                <span>{t('أظهر الصلاة القادمة أعلى صفحة المصحف')}</span>
               </label>
-              <p className="muted">قد يختلف الوقت دقيقة أو دقيقتين عن تقويم مسجدك، بحسب ما يضيفه من احتياط.</p>
+              <p className="muted">{t('قد يختلف الوقت دقيقة أو دقيقتين عن تقويم مسجدك، بحسب ما يضيفه من احتياط.')}</p>
             </section>
           </>
         )}
@@ -174,9 +174,9 @@ function describe(id: MethodId): string {
   const m = methodById(id)
   const isha =
     'angle' in m.isha
-      ? `والعشاء ${arabicDigits(m.isha.angle)}°`
-      : `والعشاء بعد المغرب بـ${arabicDigits(m.isha.minutes)} دقيقة${m.isha.ramadan ? ` (${arabicDigits(m.isha.ramadan)} في رمضان)` : ''}`
-  return `الفجر عند انخفاض الشمس ${arabicDigits(m.fajr)}° تحت الأفق، ${isha}.`
+      ? t('والعشاء {0}°', arabicDigits(m.isha.angle))
+      : t('والعشاء بعد المغرب بـ{0} دقيقة{1}', arabicDigits(m.isha.minutes), m.isha.ramadan ? ` (${arabicDigits(m.isha.ramadan)} في رمضان)` : '')
+  return t('الفجر عند انخفاض الشمس {0}° تحت الأفق، {1}.', arabicDigits(m.fajr), isha)
 }
 
 /** A set number of minutes before each prayer: notifications in the Android app, calendar alerts on iPhone. */
@@ -193,7 +193,7 @@ function Alerts() {
     const ok = await applyPrayerAlerts(prefs, next, ask)
     if (!ok && next.enabled) {
       prayerAlerts.set({ ...next, enabled: false })
-      setMessage('لم يُسمح بالإشعارات. فعّلها للوح من إعدادات الهاتف ثم حاول مرة أخرى.')
+      setMessage(t('لم يُسمح بالإشعارات. فعّلها للوح من إعدادات الهاتف ثم حاول مرة أخرى.'))
     } else setMessage(null)
   }
 
@@ -207,15 +207,15 @@ function Alerts() {
     link.download = 'lawh-prayer.ics'
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
-    const until = last?.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) ?? ''
+    const until = last?.toLocaleDateString(locale, { day: 'numeric', month: 'long' }) ?? ''
     setMessage(
-      `افتح الملف واختر «إضافة الكل»: مواقيت ${arabicDigits(CALENDAR_DAYS)} يومًا حتى ${until}، وبعدها أضف ملفًا جديدًا من هنا. إن غيّرت المدة أو المكان فأضف الملف من جديد.`,
+      t('افتح الملف واختر «إضافة الكل»: مواقيت {0} يومًا حتى {1}، وبعدها أضف ملفًا جديدًا من هنا. إن غيّرت المدة أو المكان فأضف الملف من جديد.', arabicDigits(CALENDAR_DAYS), until),
     )
   }
 
   return (
     <section className="card settings-section">
-      <h2>التنبيه قبل الصلاة</h2>
+      <h2>{t('التنبيه قبل الصلاة')}</h2>
       {native && (
         <label className="toggle-row">
           <input
@@ -223,12 +223,12 @@ function Alerts() {
             checked={a.enabled}
             onChange={(e) => void update({ enabled: e.target.checked }, e.target.checked)}
           />
-          <span>نبّهني قبل كل صلاة</span>
+          <span>{t('نبّهني قبل كل صلاة')}</span>
         </label>
       )}
       <div className="field">
-        <span className="field-label">قبلها بـ</span>
-        <div className="chips" role="radiogroup" aria-label="قبل الصلاة بكم دقيقة">
+        <span className="field-label">{t('قبلها بـ')}</span>
+        <div className="chips" role="radiogroup" aria-label={t('قبل الصلاة بكم دقيقة')}>
           {BEFORE_CHOICES.map((m) => (
             <button
               key={m}
@@ -237,14 +237,13 @@ function Alerts() {
               className="chip"
               onClick={() => void update({ before: m })}
             >
-              {arabicDigits(m)} د
-            </button>
+              {arabicDigits(m)} {t('د')}</button>
           ))}
         </div>
       </div>
       <div className="field">
-        <span className="field-label">لأي صلاة</span>
-        <div className="chips" role="group" aria-label="الصلوات">
+        <span className="field-label">{t('لأي صلاة')}</span>
+        <div className="chips" role="group" aria-label={t('الصلوات')}>
           {FARD.map((id) => (
             <button key={id} className="chip" aria-pressed={!a.off.includes(id)} onClick={() => toggle(id)}>
               {PRAYER_NAMES[id]}
@@ -255,12 +254,9 @@ function Alerts() {
       {!native && (
         <>
           <p className="muted">
-            تطبيق الويب على الآيفون لا يستطيع إرسال إشعار وهو مغلق، فتُضاف التنبيهات إلى تقويم الهاتف: حدث عند كل صلاة
-            وتنبيه قبلها بالمدة التي اخترتها.
-          </p>
+            {t('تطبيق الويب على الآيفون لا يستطيع إرسال إشعار وهو مغلق، فتُضاف التنبيهات إلى تقويم الهاتف: حدث عند كل صلاة وتنبيه قبلها بالمدة التي اخترتها.')}</p>
           <button className="button wide secondary" onClick={addToCalendar}>
-            <Icon name="calendar" size={20} /> أضف التنبيهات إلى التقويم
-          </button>
+            <Icon name="calendar" size={20} /> {t('أضف التنبيهات إلى التقويم')}</button>
         </>
       )}
       {message && <p className="notice">{message}</p>}

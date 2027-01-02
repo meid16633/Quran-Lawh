@@ -8,6 +8,7 @@ import { RECITERS } from '../lib/reciters'
 import { back, navigate } from '../lib/router'
 import { SearchIndex, jumps, normalize } from '../lib/search'
 import { useStore } from '../lib/store'
+import { t } from '../lib/i18n'
 
 let cached: { quran: Quran; index: SearchIndex } | null = null
 
@@ -19,12 +20,12 @@ function useSearchIndex(): SearchIndex {
 
 /** Ready searches, opened at once: surahs people look for most, and Ayat al-Kursi, as [label, surah, ayah]. */
 const SUGGESTIONS: [string, number, number][] = [
-  ['الكهف', 18, 1],
-  ['الملك', 67, 1],
-  ['الواقعة', 56, 1],
-  ['الرحمن', 55, 1],
-  ['البقرة', 2, 1],
-  ['آية الكرسي', 2, 255],
+  [t('الكهف'), 18, 1],
+  [t('الملك'), 67, 1],
+  [t('الواقعة'), 56, 1],
+  [t('الرحمن'), 55, 1],
+  [t('البقرة'), 2, 1],
+  [t('آية الكرسي'), 2, 255],
 ]
 
 type Revelation = 'all' | 'meccan' | 'medinan'
@@ -84,17 +85,17 @@ export function Search({ initialQuery }: { initialQuery: string }) {
   return (
     <div className="screen">
       <header className="topbar">
-        <button className="icon-button" aria-label="رجوع" onClick={back}>
+        <button className="icon-button" aria-label={t('رجوع')} onClick={back}>
           <Icon name="chevronRight" />
         </button>
         <input
           className="input search-input"
           type="search"
           autoFocus
-          placeholder="كلمة، سورة، ٢:٢٥٥، صفحة، جزء، قارئ"
+          placeholder={t('كلمة، سورة، ٢:٢٥٥، صفحة، جزء، قارئ')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="بحث"
+          aria-label={t('بحث')}
         />
         <VoiceButton onText={setQuery} onError={setMessage} />
       </header>
@@ -103,7 +104,7 @@ export function Search({ initialQuery }: { initialQuery: string }) {
 
         {!query.trim() && (
           <>
-            <h2 className="section-title">اقتراحات</h2>
+            <h2 className="section-title">{t('اقتراحات')}</h2>
             <div className="chips suggestions">
               {SUGGESTIONS.map(([label, surah, ayah]) => {
                 const i = q.indexOf(surah, ayah)
@@ -119,9 +120,7 @@ export function Search({ initialQuery }: { initialQuery: string }) {
               })}
             </div>
             <p className="muted">
-              ابحث بكلمة من الآية دون تشكيل، أو باسم سورة، أو بالموضع (٢:٢٥٥ أو البقرة ٢٥٥)، أو برقم الصفحة (ص ٥٠)، أو
-              بالجزء (جزء ٣ أو جزء عم)، أو باسم قارئ.
-            </p>
+              {t('ابحث بكلمة من الآية دون تشكيل، أو باسم سورة، أو بالموضع (٢:٢٥٥ أو البقرة ٢٥٥)، أو برقم الصفحة (ص ٥٠)، أو بالجزء (جزء ٣ أو جزء عم)، أو باسم قارئ.')}</p>
           </>
         )}
 
@@ -137,7 +136,7 @@ export function Search({ initialQuery }: { initialQuery: string }) {
                   )
                 }
               >
-                <span className="card-label">{p.page ? 'الصفحة' : p.juz ? 'الجزء' : 'السورة'}</span>
+                <span className="card-label">{p.page ? t('الصفحة') : p.juz ? t('الجزء') : t('السورة')}</span>
                 <span className="card-title">
                   {p.page ? arabicDigits(p.page) : p.juz ? arabicDigits(p.juz) : q.surahs[p.surah!].name}
                 </span>
@@ -148,9 +147,9 @@ export function Search({ initialQuery }: { initialQuery: string }) {
 
         {ref !== null && (
           <button className="card" onClick={() => openAyah(ref)}>
-            <span className="card-label">انتقل إلى</span>
+            <span className="card-label">{t('انتقل إلى')}</span>
             <span className="card-title">
-              {q.surahs[q.surahOf(ref)].name} • آية {arabicDigits(q.ayahNo(ref))}
+              {q.surahs[q.surahOf(ref)].name} {t('• آية')}{' '}{arabicDigits(q.ayahNo(ref))}
             </span>
           </button>
         )}
@@ -163,7 +162,7 @@ export function Search({ initialQuery }: { initialQuery: string }) {
                   className="row"
                   onClick={() => {
                     playerSettings.set((p) => ({ ...p, reciter: r.id }))
-                    setMessage(`صار القارئ ${r.name}. اضغط أي آية في المصحف ثم «استماع».`)
+                    setMessage(t('صار القارئ {0}. اضغط أي آية في المصحف ثم «استماع».', r.name))
                   }}
                 >
                   <span className="cat-icon">
@@ -171,9 +170,9 @@ export function Search({ initialQuery }: { initialQuery: string }) {
                   </span>
                   <span className="row-main">
                     <span className="row-title">{r.name}</span>
-                    <span className="row-sub">قارئ{r.note ? ` • ${r.note}` : ''}</span>
+                    <span className="row-sub">{t('قارئ')}{r.note ? ` • ${r.note}` : ''}</span>
                   </span>
-                  <span className="row-end">{player.reciter === r.id ? <Icon name="check" size={18} /> : 'اختر'}</span>
+                  <span className="row-end">{player.reciter === r.id ? <Icon name="check" size={18} /> : t('اختر')}</span>
                 </button>
               </li>
             ))}
@@ -189,7 +188,7 @@ export function Search({ initialQuery }: { initialQuery: string }) {
                   <span className="row-main">
                     <span className="row-title quran-font">{q.surahs[s].name}</span>
                     <span className="row-sub">
-                      سورة {q.surahs[s].meccan ? 'مكية' : 'مدنية'} • {arabicDigits(q.surahs[s].ayahs)} آية • ص{' '}
+                      {t('سورة')}{' '}{q.surahs[s].meccan ? t('مكية') : t('مدنية')} • {arabicDigits(q.surahs[s].ayahs)} {t('آية • ص')}{' '}
                       {arabicDigits(q.pageOf(q.surahStarts[s]))}
                     </span>
                   </span>
@@ -203,22 +202,22 @@ export function Search({ initialQuery }: { initialQuery: string }) {
           <button className="card adhkar-link" onClick={() => open('adhkar')}>
             <Icon name="hands" />
             <span className="row-main">
-              <span className="mini-title">في الأذكار والأدعية</span>
-              <span className="mini-sub">{arabicDigits(adhkar)} نتيجة، ابحث عنها هناك</span>
+              <span className="mini-title">{t('في الأذكار والأدعية')}</span>
+              <span className="mini-sub">{arabicDigits(adhkar)} {t('نتيجة، ابحث عنها هناك')}</span>
             </span>
             <Icon name="chevronLeft" size={18} />
           </button>
         )}
 
         {searching && (
-          <div className="search-filters" role="group" aria-label="تصفية الآيات">
+          <div className="search-filters" role="group" aria-label={t('تصفية الآيات')}>
             <Icon name="filter" size={18} />
             <div className="chips compact">
               {(
                 [
-                  ['all', 'الكل'],
-                  ['meccan', 'المكية'],
-                  ['medinan', 'المدنية'],
+                  ['all', t('الكل')],
+                  ['meccan', t('المكية')],
+                  ['medinan', t('المدنية')],
                 ] as const
               ).map(([id, label]) => (
                 <button key={id} className="chip" aria-pressed={revelation === id} onClick={() => setRevelation(id)}>
@@ -230,12 +229,12 @@ export function Search({ initialQuery }: { initialQuery: string }) {
               className="input juz-select"
               value={juz}
               onChange={(e) => setJuz(Number(e.target.value))}
-              aria-label="الجزء"
+              aria-label={t('الجزء')}
             >
-              <option value={0}>كل الأجزاء</option>
+              <option value={0}>{t('كل الأجزاء')}</option>
               {Array.from({ length: 30 }, (_, k) => (
                 <option key={k} value={k + 1}>
-                  الجزء {arabicDigits(k + 1)}
+                  {t('الجزء')}{' '}{arabicDigits(k + 1)}
                 </option>
               ))}
             </select>
@@ -245,10 +244,10 @@ export function Search({ initialQuery }: { initialQuery: string }) {
         {searching && (ayahs.total > 0 || (!surahs.length && !reciters.length && !places.length && ref === null)) && (
           <p className="result-count">
             {ayahs.total === 0
-              ? 'لا توجد آيات'
+              ? t('لا توجد آيات')
               : ayahs.total > ayahs.results.length
-                ? `${arabicDigits(ayahs.total)} آية (يُعرض أول ${arabicDigits(ayahs.results.length)})`
-                : `${arabicDigits(ayahs.total)} آية`}
+                ? t('{0} آية (يُعرض أول {1})', arabicDigits(ayahs.total), arabicDigits(ayahs.results.length))
+                : t('{0} آية', arabicDigits(ayahs.total))}
           </p>
         )}
 
@@ -259,8 +258,7 @@ export function Search({ initialQuery }: { initialQuery: string }) {
                 <button className="row result" onClick={() => openAyah(i)}>
                   <span className="row-main">
                     <span className="row-sub">
-                      {q.surahs[q.surahOf(i)].name} • آية {arabicDigits(q.ayahNo(i))} • ص {arabicDigits(q.pageOf(i))} •
-                      الجزء {arabicDigits(q.juzOf(i))}
+                      {q.surahs[q.surahOf(i)].name} {t('• آية')}{' '}{arabicDigits(q.ayahNo(i))} {t('• ص')}{' '}{arabicDigits(q.pageOf(i))} {t('• الجزء')}{' '}{arabicDigits(q.juzOf(i))}
                     </span>
                     <span className="quran-font result-text">{q.text[i]}</span>
                   </span>
@@ -290,10 +288,10 @@ function VoiceButton({ onText, onError }: { onText: (t: string) => void; onError
     r.onerror = (e) =>
       onError(
         e.error === 'not-allowed' || e.error === 'service-not-allowed'
-          ? 'لم يُسمح باستخدام الميكروفون أو التعرّف على الكلام. فعّلهما من إعدادات الهاتف.'
+          ? t('لم يُسمح باستخدام الميكروفون أو التعرّف على الكلام. فعّلهما من إعدادات الهاتف.')
           : e.error === 'no-speech'
-            ? 'لم أسمع شيئًا. اضغط الميكروفون وتكلّم.'
-            : 'تعذّر البحث بالصوت الآن.',
+            ? t('لم أسمع شيئًا. اضغط الميكروفون وتكلّم.')
+            : t('تعذّر البحث بالصوت الآن.'),
       )
     r.onend = () => setListening(false)
     rec.current = r
@@ -304,7 +302,7 @@ function VoiceButton({ onText, onError }: { onText: (t: string) => void; onError
   return (
     <button
       className={'icon-button mic' + (listening ? ' on' : '')}
-      aria-label={listening ? 'إيقاف الاستماع' : 'ابحث بصوتك'}
+      aria-label={listening ? t('إيقاف الاستماع') : t('ابحث بصوتك')}
       aria-pressed={listening}
       onClick={toggle}
     >

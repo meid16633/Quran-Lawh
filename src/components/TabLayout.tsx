@@ -2,14 +2,15 @@ import type { ReactNode } from 'react'
 import { navigate } from '../lib/router'
 import { Icon, type IconName } from './Icon'
 import { PlayerBar } from './PlayerBar'
+import { t } from '../lib/i18n'
 
 export type Tab = 'mushaf' | 'today' | 'hifz' | 'wird'
 
 const TABS: [Tab, string, IconName, string][] = [
-  ['mushaf', 'المصحف', 'book', ''],
-  ['today', 'اليوم', 'today', 'today'],
-  ['hifz', 'الحفظ', 'cap', 'hifz'],
-  ['wird', 'الورد', 'calendar', 'wird'],
+  ['mushaf', t('المصحف'), 'book', ''],
+  ['today', t('اليوم'), 'today', 'today'],
+  ['hifz', t('الحفظ'), 'cap', 'hifz'],
+  ['wird', t('الورد'), 'calendar', 'wird'],
 ]
 
 /** The main screens share a bottom navigation, with the mini player above it. */
@@ -19,7 +20,7 @@ export function TabLayout({ tab, children }: { tab: Tab; children: ReactNode }) 
       {children}
       <div className="nav-stack">
         <PlayerBar />
-        <nav className="bottom-nav" aria-label="التنقل">
+        <nav className="bottom-nav" aria-label={t('التنقل')}>
           {TABS.map(([id, label, icon, path]) => (
             <button
               key={id}

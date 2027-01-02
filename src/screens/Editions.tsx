@@ -9,6 +9,7 @@ import { arabicDigits, type Quran } from '../lib/quran'
 import { back, navigate } from '../lib/router'
 import { createStore, readerPrefs, useStore } from '../lib/store'
 import { usePageSwipe } from '../lib/swipe'
+import { t } from '../lib/i18n'
 
 /** The last page read in each riwaya. */
 const editionPages = createStore<Record<string, number>>('lawh:edition-pages', {})
@@ -18,18 +19,16 @@ export function EditionList() {
   return (
     <div className="screen">
       <header className="topbar">
-        <button className="icon-button" aria-label="رجوع" onClick={back}>
+        <button className="icon-button" aria-label={t('رجوع')} onClick={back}>
           <Icon name="chevronRight" />
         </button>
-        <h1 className="topbar-title">روايات المصحف</h1>
+        <h1 className="topbar-title">{t('روايات المصحف')}</h1>
       </header>
       <main className="content">
         <section className="card hadith-intro">
           <p>
-            المصحف بروايات أخرى غير حفص، من الإصدار الرسمي لمجمع الملك فهد لطباعة المصحف الشريف، بخط كل رواية ورسمها
-            وترقيم آياتها وصفحاتها، دون أي تعديل. للقراءة فقط: العلامات والورد والحفظ والاستماع تبقى مع مصحف حفص.
-          </p>
-          <p className="muted">تُحمَّل كل رواية من موقع التطبيق أول مرة تفتحها (نحو ٧٥٠ ك.ب)، ثم تعمل بدون إنترنت.</p>
+            {t('المصحف بروايات أخرى غير حفص، من الإصدار الرسمي لمجمع الملك فهد لطباعة المصحف الشريف، بخط كل رواية ورسمها وترقيم آياتها وصفحاتها، دون أي تعديل. للقراءة فقط: العلامات والورد والحفظ والاستماع تبقى مع مصحف حفص.')}</p>
+          <p className="muted">{t('تُحمَّل كل رواية من موقع التطبيق أول مرة تفتحها (نحو ٧٥٠ ك.ب)، ثم تعمل بدون إنترنت.')}</p>
         </section>
         <ul className="list">
           {EDITIONS.map((e) => (
@@ -39,10 +38,10 @@ export function EditionList() {
                   <Icon name="book" size={18} />
                 </span>
                 <span className="row-main">
-                  <span className="row-title">رواية {e.name}</span>
+                  <span className="row-title">{t('رواية')}{' '}{e.name}</span>
                   <span className="row-sub">{e.where}</span>
                 </span>
-                {pages[e.id] && <span className="row-end">ص {arabicDigits(pages[e.id])}</span>}
+                {pages[e.id] && <span className="row-end">{t('ص')}{' '}{arabicDigits(pages[e.id])}</span>}
               </button>
             </li>
           ))}
@@ -65,14 +64,14 @@ export function EditionReader({ id, page }: { id: string; page: number }) {
     return (
       <div className="screen">
         <header className="topbar">
-          <button className="icon-button" aria-label="رجوع" onClick={back}>
+          <button className="icon-button" aria-label={t('رجوع')} onClick={back}>
             <Icon name="chevronRight" />
           </button>
-          <h1 className="topbar-title">روايات المصحف</h1>
+          <h1 className="topbar-title">{t('روايات المصحف')}</h1>
         </header>
         <main className="content">
           <p className="muted">
-            {edition ? 'تعذّر تحميل هذه الرواية. افتحها مرة وأنت متصل بالإنترنت، ثم تعمل بدونه.' : 'هذه الرواية غير موجودة.'}
+            {edition ? t('تعذّر تحميل هذه الرواية. افتحها مرة وأنت متصل بالإنترنت، ثم تعمل بدونه.') : t('هذه الرواية غير موجودة.')}
           </p>
         </main>
       </div>
@@ -81,7 +80,7 @@ export function EditionReader({ id, page }: { id: string; page: number }) {
   if (!q) {
     return (
       <main className="center-screen">
-        <p className="muted">جارٍ تحميل رواية {edition.name}…</p>
+        <p className="muted">{t('جارٍ تحميل رواية')}{' '}{edition.name}…</p>
       </main>
     )
   }
@@ -157,17 +156,17 @@ function EditionPages({ id, name, page, q }: { id: string; name: string; page: n
   return (
     <div className={'reader edition-reader' + (chrome ? ' chrome' : '')} style={{ '--edition-font': `'${editionFont(id)}'` } as CSSProperties}>
       <header className={'reader-bar' + (chrome ? '' : ' hidden')}>
-        <button className="glass-button" aria-label="رجوع" onClick={back}>
+        <button className="glass-button" aria-label={t('رجوع')} onClick={back}>
           <Icon name="chevronRight" />
         </button>
-        <button className="glass-title" aria-label="فهرس السور" onClick={() => setIndexOpen(true)}>
+        <button className="glass-title" aria-label={t('فهرس السور')} onClick={() => setIndexOpen(true)}>
           <span className="glass-title-name quran-font">{q.surahs[q.surahOf(first)].name}</span>
           <span className="reader-meta">
-            رواية {name} • الجزء {arabicDigits(q.juzOf(first))}
+            {t('رواية')}{' '}{name} {t('• الجزء')}{' '}{arabicDigits(q.juzOf(first))}
           </span>
           <Icon name="chevronDown" size={16} />
         </button>
-        <button className="glass-button" aria-label="الروايات" onClick={() => navigate('editions', { replace: true })}>
+        <button className="glass-button" aria-label={t('الروايات')} onClick={() => navigate('editions', { replace: true })}>
           <Icon name="book" size={20} />
         </button>
       </header>
@@ -201,19 +200,19 @@ function EditionPages({ id, name, page, q }: { id: string; name: string; page: n
 
       <div className="bottom-stack floating" onClick={(e) => e.stopPropagation()}>
         <div className={'floating-bars' + (chrome ? '' : ' hidden')}>
-          <nav className="pager">
-            <button className="icon-button" aria-label="الصفحة السابقة" onClick={() => goTo(page - 1)} disabled={page <= 1}>
+          <nav className="pager" dir="rtl">
+            <button className="icon-button" aria-label={t('الصفحة السابقة')} onClick={() => goTo(page - 1)} disabled={page <= 1}>
               <Icon name="chevronRight" />
             </button>
             <span className="pager-mid">
               <span className="pager-label">
-                صفحة {arabicDigits(page)} من {arabicDigits(q.pageCount)}
+                {t('صفحة {0} من {1}', arabicDigits(page), arabicDigits(q.pageCount))}
               </span>
               <span className="position-line" aria-hidden="true">
                 <i style={{ width: `${(page / q.pageCount) * 100}%` }} />
               </span>
             </span>
-            <button className="icon-button" aria-label="الصفحة التالية" onClick={() => goTo(page + 1)} disabled={page >= q.pageCount}>
+            <button className="icon-button" aria-label={t('الصفحة التالية')} onClick={() => goTo(page + 1)} disabled={page >= q.pageCount}>
               <Icon name="chevronLeft" />
             </button>
           </nav>
@@ -221,7 +220,7 @@ function EditionPages({ id, name, page, q }: { id: string; name: string; page: n
       </div>
 
       {indexOpen && (
-        <Sheet title={`فهرس السور • رواية ${name}`} onClose={() => setIndexOpen(false)}>
+        <Sheet title={t('فهرس السور • رواية {0}', name)} onClose={() => setIndexOpen(false)}>
           {(close) => (
             <ul className="list edition-index">
               {q.surahs.map((s, i) => {
@@ -239,9 +238,9 @@ function EditionPages({ id, name, page, q }: { id: string; name: string; page: n
                       <span className="badge">{arabicDigits(i + 1)}</span>
                       <span className="row-main">
                         <span className="row-title quran-font">{s.name}</span>
-                        <span className="row-sub">{arabicDigits(s.ayahs)} آية</span>
+                        <span className="row-sub">{arabicDigits(s.ayahs)} {t('آية')}</span>
                       </span>
-                      <span className="row-end">ص {arabicDigits(p)}</span>
+                      <span className="row-end">{t('ص')}{' '}{arabicDigits(p)}</span>
                     </button>
                   </li>
                 )

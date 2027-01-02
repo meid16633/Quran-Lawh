@@ -1,6 +1,9 @@
 // English for the interface strings of the app, keyed by their Arabic (see lib/i18n.ts). Built from the strings the
 // code passes to t(); a string missing here is shown in Arabic. The Quran, hadith and adhkar themselves are never translated.
 export const EN: Record<string, string> = {
+  "صحيحا البخاري ومسلم كاملين من مشروع hadith-api (ملكية عامة)، وطوبق كل حديث منهما آليًا كلمةً كلمة مع نسخة ثانية مستقلة من الكتاب (نسخة المكتبة الشاملة في مشروع OpenITI)، وما اختلف لفظه بين النسختين تُرك.": "The complete Sahih al-Bukhari and Sahih Muslim are from the hadith-api project (public domain), and every hadith was matched automatically word for word against a second, independent copy of its book (al-Maktaba al-Shamela's, in the OpenITI project); those whose wording differs between the two copies were left out.",
+  "روايات المصحف الأخرى": "Other riwayat of the mushaf",
+  "روايات ورش وقالون والدوري والسوسي وشعبة والبزي وقنبل من الإصدارات الرسمية لمجمع الملك فهد، بخطوطها، دون أي تعديل، وبشروط المجمع نفسها التي يُستعمل بها نص حفص.": "The riwayat of Warsh, Qalun, al-Duri, al-Susi, Shu'ba, al-Bazzi and Qunbul are the King Fahd Complex's official releases, with their fonts, without any change, under the same terms of the Complex as the Hafs text.",
   "الآن": "now",
   "ترقيم فتح الباري": "numbering of Fath al-Bari",
   "ترقيم محمد فؤاد عبد الباقي": "numbering of Muhammad Fu'ad 'Abd al-Baqi",
@@ -782,8 +785,8 @@ export const EN: Record<string, string> = {
   "فاتح": "Light",
   "المظهر": "Appearance",
   "طريقة القراءة": "Reading mode",
-  "تقليب الصفحات": "Turn pages",
-  "تمرير لأسفل": "Scroll",
+  "تقليب": "Turn pages",
+  "تمرير": "Scroll",
   "الصفحات تحت بعضها، تنتقل بينها بالسحب لأعلى، وكل صفحة كاملة بسطورها كما هي.": "The pages are one under another; move between them by scrolling up, and each page stays whole with its lines.",
   "صفحة كاملة على الشاشة، وتقلّب بالسحب يمينًا ويسارًا كالمصحف المطبوع.": "A whole page on the screen, turned by swiping right and left like a printed mushaf.",
   "صفحة المصحف": "Mushaf page",

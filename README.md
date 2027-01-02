@@ -11,7 +11,8 @@
 **Reading**
 - The Madinah mushaf text in Uthmani script with the King Fahd Complex Hafs font
 - Navigation by the 604 Madinah mushaf pages, with surah openings, basmala, juz and hizb-quarter
-- Pages follow your finger as you swipe (right for the next page, like a printed mushaf)
+- Pages follow your finger as you swipe (right for the next page, like a printed mushaf), or, as an option in the
+  settings, lie one under the other and are read by scrolling down (each page still whole, with its 15 lines)
 - Surah and juz index, "go to page", and continue from where you stopped
 - Search without diacritics, in modern spelling (الصلاة finds ٱلصَّلَوٰة), by surah name, or by reference (`2:255`, `البقرة ٢٥٥`)
 - Tap an ayah to listen from it, bookmark, copy or share it
@@ -31,6 +32,10 @@
 - The surah bands, the basmala ornaments, the page-number medallion and the ruled page edge are our own SVG drawings,
   made for this app (eight-pointed stars and plain rules, no images)
 - The 15 lines of the printed mushaf, each line with the same words (larger flowing text can be chosen in the settings)
+- Other riwayat, for reading: Warsh and Qalun from Nafi', al-Duri and al-Susi from Abu 'Amr, Shu'ba from 'Asim,
+  al-Bazzi and Qunbul from Ibn Kathir, each in its own King Fahd Complex font, spelling and page numbering
+- Ayahs as a short video to share (up to ten ayahs on a card, with your own recitation recorded as you read, or without
+  sound), made on the device
 - Morning and evening adhkar with a counter for each, starting over every day
 - Light, paper and night themes; works offline
 - Tajweed colours (madd by length, ghunnah, qalqalah, idgham, silent letters) with a colour guide, checked against a
@@ -99,8 +104,10 @@
   from the app's own site the first time it is opened and then kept on the device, and whole books can be downloaded
   for offline reading (تحميل بدون إنترنت → التفاسير والترجمات)
 
-**Hadith (الأحاديث)**
+**Hadith (كتب الحديث)**
 - Hadiths of al-Nawawi's Forty with Ibn Daqiq al-'Id's explanation, the books each is in, and a share button
+- The complete Sahih al-Bukhari and Sahih Muslim, with their chains, kitab by kitab: go to a hadith by its number,
+  share a hadith, and download a whole book for offline reading
 - Similar verses (المتشابهات) with the differing words highlighted
 - A reflection journal, ayah of the day, and ayahs shared as designed image cards
 
@@ -113,6 +120,11 @@
 **Offline listening**
 - Download surahs per reciter and listen without internet (EveryAyah allows CORS, so files are stored in
   Cache Storage and played from there)
+
+**Languages**
+- The interface in Arabic or English (Settings → App language). Only buttons, menus and messages change: the text of the
+  mushaf, the tafsirs, the hadiths and the adhkar stay in Arabic as they are, and the mushaf still turns like a printed
+  Arabic mushaf
 
 **Your data**
 - Everything stays on the device by default; no tracking
@@ -204,6 +216,39 @@ wording in this copy. The explanation is Ibn Daqiq al-'Id's (d. 702 AH) *Sharh a
 work, from the [OpenITI](https://github.com/OpenITI) corpus (text Shamela 0011244); page and manuscript markers and
 footnote numbers are removed.
 
+The other riwayat (`public/content/editions/`, built by `scripts/build-editions.mjs`) are the official King Fahd
+Glorious Qur'an Printing Complex releases of Warsh (v10), Qalun (v10), al-Duri (v9), al-Susi (v9), Shu'ba (v8),
+al-Bazzi (v7) and Qunbul (v7), with their fonts, from the same mirror and commit as the Hafs text
+([quran-data-kfgqpc](https://github.com/thetruetruth/quran-data-kfgqpc) 281dbbe). The Complex's terms let its texts
+and fonts be used, copied and distributed free of charge, but not sold or modified: the verse text is kept as
+published (only the trailing ayah number is removed) and the fonts are copied byte for byte. The number of ayahs of
+every surah is compared with [quran-meta](https://github.com/quran-center/quran-meta) (MIT), an independent table of
+each riwaya's counting; the one difference, al-Jinn in the Makki counting of al-Bazzi and Qunbul (28 ayahs in the
+release, 29 in quran-meta), is the release's, which gives the known Makki total of 6220. A unit test pins a SHA-256
+checksum of each riwaya's text. They are read on demand from the app's own site, like the books below, and are for
+reading only: bookmarks, the wird, memorization, listening and tajweed stay with the Hafs mushaf.
+
+The complete books of hadith (`public/content/hadith/`, built by `scripts/build-hadith-books.mjs`) are the text of
+[fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) (pinned to df57907), released into the public
+domain (The Unlicense); the names of the kitabs are from [hadith-json](https://github.com/AhmedBaset/hadith-json).
+Every hadith is checked against a second, independent transcription of the same book, al-Maktaba al-Shamela's as kept
+in the [OpenITI](https://github.com/OpenITI/0275AH) corpus (Shamela 1681 for al-Bukhari, 1727 for Muslim): each clause
+of the hadith, ignoring diacritics, the spelling of hamza and alef and formulas such as «صلى الله عليه وسلم», must be
+found in order in the book, with at most four words of the book between two of its words. A hadith with one clause not
+found is left out: al-Bukhari keeps 6571 of 7580 hadiths, Muslim 6870 of 7360, and each kitab says how many it left
+out. The vowel marks are those of hadith-api; the check compares the letters. OpenITI is only read by the build, never
+shipped. Al-Bukhari is numbered as in *Fath al-Bari*, Muslim as by Muhammad Fu'ad 'Abd al-Baqi (who gives a repeated
+hadith the number it first had).
+
+Videos of ayahs (`src/lib/ayahVideo.ts`) are drawn on a canvas and recorded by the browser itself (MediaRecorder),
+with the reader's own voice from the microphone or without sound; nothing is sent anywhere, and the file goes to the
+system's share sheet. The reciters' recordings are not put into videos: EveryAyah's files are free to listen to, but
+neither EveryAyah nor the reciters grant a licence to copy them into files passed on to others, so they are left out.
+
+The interface strings (`src/i18n/`) are written in Arabic in the code and passed through `t()` (`src/lib/i18n.ts`);
+each other language is a dictionary from those Arabic strings, and a test fails if the English one lacks any. The
+translations are ours.
+
 Prayer times (`src/lib/prayer.ts`) are worked out on the device, with nothing fetched: the sun's position from the US
 Naval Observatory's *approximate solar coordinates* (public domain) and the standard formulas for each prayer, with the
 angles each authority publishes: Umm al-Qura (Fajr 18.5°, Isha 90 minutes after Maghrib, 120 in Ramadan), the Egyptian
@@ -236,6 +281,8 @@ npm run tajweed -- <quran-tajweed> <quran-ws>   # regenerate public/data/tajweed
 node --experimental-strip-types scripts/check-adhkar.mjs <hadith-json>   # check every dhikr against its book
 npm run content -- <tafsir_api> <quran-json>   # regenerate public/content (see the script header)
 node scripts/build-hadith.mjs <hadith-json> <OpenITI 0725AH>   # regenerate and check public/data/hadith.json
+node scripts/build-editions.mjs <quran-data-kfgqpc>   # regenerate public/content/editions (see the script header)
+node scripts/build-hadith-books.mjs <hadith-api> <hadith-json> <OpenITI 0275AH>   # regenerate and check public/content/hadith
 npm run icons      # regenerate icons from public/favicon.svg (needs Playwright)
 ```
 
@@ -263,5 +310,7 @@ Questions and suggestions: quranlawh@gmail.com
 The app's source code is released under the [MIT License](LICENSE).
 Third-party content keeps its own terms: the Quran text, tafsir and font are © King Fahd Glorious Qur'an
 Printing Complex; quran-meta is MIT; tafsir_api is MIT; the classical tafsirs and Ibn Daqiq al-'Id's explanation are in
-the public domain; the translations are Tanzil's, for non-commercial use only; the tajweed annotations (cpfair/quran-tajweed and
+the public domain; the other riwayat and their fonts are © King Fahd Glorious Qur'an Printing Complex, under the same
+terms as the Hafs text; the complete books of hadith are from hadith-api, in the public domain; the translations are
+Tanzil's, for non-commercial use only; the tajweed annotations (cpfair/quran-tajweed and
 quran-ws/quran-tajweed) are CC BY 4.0.

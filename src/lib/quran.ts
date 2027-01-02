@@ -18,6 +18,12 @@ export interface QuranData {
   juz: number[]
   hizbQuarters: number[]
   sajdas: number[]
+  /** Another riwaya (public/content/editions): its id and name, and its basmala as written in it. */
+  id?: string
+  name?: string
+  basmala?: string
+  /** The basmala is al-Fatiha's first ayah in this riwaya's counting (as in Hafs). */
+  basmalaCounted?: boolean
 }
 
 /** Where the lines of the printed mushaf break (public/data/lines.json, built by scripts/build-lines.mjs). */
@@ -81,6 +87,21 @@ export class Quran {
 
   get source() {
     return this.data.source
+  }
+
+  /** The riwaya shown, when it is not the Hafs text of the app. */
+  get edition(): { id: string; name: string } | null {
+    return this.data.id ? { id: this.data.id, name: this.data.name ?? '' } : null
+  }
+
+  /** The basmala as written in this text. */
+  get basmala(): string {
+    return this.data.basmala ?? this.text[0]
+  }
+
+  /** Al-Fatiha's first ayah is the basmala itself (so it is not written again above it). */
+  get basmalaCounted(): boolean {
+    return this.data.basmalaCounted ?? true
   }
 
   /** 0-based surah index of an ayah index. */

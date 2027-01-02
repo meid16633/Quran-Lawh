@@ -1,0 +1,51 @@
+[
+ {
+  "id": "warsh",
+  "name": "ورش عن نافع",
+  "ayahs": 6214,
+  "sha256": "ecc3b0a90e1c763d64aa696aeb6d01bb5767e36bfc9bf820e4876b52ec52e8f8",
+  "kb": 736
+ },
+ {
+  "id": "qaloon",
+  "name": "قالون عن نافع",
+  "ayahs": 6214,
+  "sha256": "98ee6b84213cb33a5ad204a992f101d894687447f66d0977d7b393e1da70070e",
+  "kb": 734
+ },
+ {
+  "id": "doori",
+  "name": "الدوري عن أبي عمرو",
+  "ayahs": 6217,
+  "sha256": "2b6a34df98c82688b13691c503261ce9e2da14226df62e611608e6ea86244b03",
+  "kb": 735
+ },
+ {
+  "id": "soosi",
+  "name": "السوسي عن أبي عمرو",
+  "ayahs": 6217,
+  "sha256": "ee7eb0afcbd946137cdd42b8991d085cc0c19d3ff0b5c93b0358fd534acd8395",
+  "kb": 738
+ },
+ {
+  "id": "bazzi",
+  "name": "البزي عن ابن كثير",
+  "ayahs": 6220,
+  "sha256": "4dac6672629af9be0798ab32ad58bf16402b76829cfa46387c9332955cad66c0",
+  "kb": 716
+ },
+ {
+  "id": "qumbul",
+  "name": "قنبل عن ابن كثير",
+  "ayahs": 6220,
+  "sha256": "12b5cf2765bb811aca79d03f0356e1153c590e410fb881778bd7fbce20cefc36",
+  "kb": 716
+ },
+ {
+  "id": "shouba",
+  "name": "شعبة عن عاصم",
+  "ayahs": 6236,
+  "sha256": "15c938b47123f4e3bed0b14f4dd40df235a358fa71f0f9a0d19063944f91206b",
+  "kb": 712
+ }
+]

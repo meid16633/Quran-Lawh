@@ -186,6 +186,11 @@ export function Today() {
             <span className="mini-title">الأحاديث</span>
             <span className="mini-sub">من الأربعين النووية بشرحها</span>
           </button>
+          <button className="card mini" onClick={() => navigate('editions')}>
+            <Icon name="book" />
+            <span className="mini-title">روايات المصحف</span>
+            <span className="mini-sub">ورش وقالون والدوري وغيرها</span>
+          </button>
           <button className="card mini" onClick={() => navigate('playlist')}>
             <Icon name="playlist" />
             <span className="mini-title">قائمة التشغيل</span>

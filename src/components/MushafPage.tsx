@@ -59,7 +59,8 @@ export const MushafPage = memo(function MushafPage(p: Props) {
   const scale = p.scale ?? 1
   const scaled = scale > 1
 
-  const content = [page, p.tajweed ? 't' : '', p.wirdEnds ? 'w' : ''].join('/')
+  const edition = q.edition
+  const content = [edition?.id ?? '', page, p.tajweed ? 't' : '', p.wirdEnds ? 'w' : ''].join('/')
   useFitPage(bodyRef, pageRef, `${content}/${marked ? mark.ayah : ''}`, !p.printed && !scaled)
   useFitLines(bodyRef, pageRef, content, p.printed && !scaled)
 
@@ -146,8 +147,8 @@ export const MushafPage = memo(function MushafPage(p: Props) {
         blocks.push(
           <div key={`h${s}`} className="surah-opening">
             <SurahFrame surah={s} />
-            {/* Al-Fatiha's first ayah is the basmala itself; At-Tawbah has none. */}
-            {s !== 0 && s !== 8 && <Basmala text={q.text[0]} block />}
+            {/* Al-Fatiha's first ayah is the basmala itself (in Hafs and some riwayat); At-Tawbah has none. */}
+            {(s !== 0 || !q.basmalaCounted) && s !== 8 && <Basmala text={q.basmala} block />}
           </div>,
         )
       }
@@ -166,7 +167,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
             {line.kind === 'surah' ? (
               <SurahFrame surah={line.surah} />
             ) : line.kind === 'basmala' ? (
-              <Basmala text={q.text[0]} />
+              <Basmala text={q.basmala} />
             ) : (
               <span className="mline-text" data-middle={line.middle || undefined}>
                 {line.pieces.map((x, n) => (
@@ -214,10 +215,16 @@ export const MushafPage = memo(function MushafPage(p: Props) {
             {q.surahs[q.surahOf(first)].name}
           </button>
         </span>
-        {(p.stacked ? p.stacked.current : p.offset === 0 && !p.mini) ? <NextPrayer /> : <Icon name="tune" size={16} />}
+        {edition ? (
+          <span className="page-edition">{edition.name}</span>
+        ) : (p.stacked ? p.stacked.current : p.offset === 0 && !p.mini) ? (
+          <NextPrayer />
+        ) : (
+          <Icon name="tune" size={16} />
+        )}
         <span className="page-juz">
           الجزء {arabicDigits(q.juzOf(first))}
-          <button
+          {!edition && <button
             className={'page-mark' + (marked ? ' on' : '')}
             aria-label="ضع علامة الورد على هذه الصفحة"
             aria-pressed={marked}
@@ -229,7 +236,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
             }}
           >
             <Icon name={marked ? 'bookmarkFilled' : 'bookmark'} size={20} />
-          </button>
+          </button>}
         </span>
       </header>
       <div className={'page-body' + (scaled ? ' overflowing scaled' : '')} ref={bodyRef}>
@@ -256,7 +263,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
       <footer className={'page-foot' + (page % 2 ? '' : ' left')}>
         <span className="page-plate">
           <PageMedallion page={page} />
-          <span className={'page-hizb' + (quarterStarts ? ' starts' : '')}>{hizbLabel(quarter)}</span>
+          {!edition && <span className={'page-hizb' + (quarterStarts ? ' starts' : '')}>{hizbLabel(quarter)}</span>}
         </span>
       </footer>
     </section>

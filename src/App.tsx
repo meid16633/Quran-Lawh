@@ -18,6 +18,7 @@ import { Prayer } from './screens/Prayer'
 import { Qibla } from './screens/Qibla'
 import { Today } from './screens/Today'
 import { Downloads } from './screens/Downloads'
+import { EditionList, EditionReader } from './screens/Editions'
 import { Playlist } from './screens/Playlist'
 import { HadithList, HadithPage } from './screens/Hadith'
 import { Hifz } from './screens/Hifz'
@@ -181,6 +182,10 @@ export function App() {
     content = <Qibla />
   } else if (screen === 'downloads') {
     content = <Downloads books={route.params.get('t') === 'books'} />
+  } else if (screen === 'editions') {
+    content = <EditionList />
+  } else if (screen === 'edition' && arg) {
+    content = <EditionReader id={arg} page={Number(route.path[2]) || 1} />
   } else if (screen === 'playlist') {
     content = <Playlist />
   } else if (screen === 'hadith') {

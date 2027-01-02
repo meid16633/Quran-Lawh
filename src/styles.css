@@ -4189,3 +4189,16 @@ a.button {
 .mushaf-page.stacked::after {
   display: none;
 }
+
+/* ---- other riwayat (screens/Editions.tsx): the same page, in the riwaya's own font ---- */
+.edition-reader .ayat,
+.edition-reader .quran-font,
+.edition-reader .basmala-text,
+.edition-index .quran-font {
+  font-family: var(--edition-font), 'Hafs', serif;
+}
+
+.page-edition {
+  font-size: 12px;
+  opacity: 0.8;
+}

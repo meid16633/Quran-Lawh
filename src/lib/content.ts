@@ -21,7 +21,7 @@ export const translationUrl = (t: Translation) => `${contentBase()}translation/$
 const supported = () => typeof caches !== 'undefined'
 
 /** Reads a file, from the device when it was kept, otherwise from the site (and keeps it). */
-async function getJson<T>(url: string): Promise<T> {
+export async function getJson<T>(url: string): Promise<T> {
   if (supported()) {
     try {
       const hit = await (await caches.open(CACHE)).match(url)

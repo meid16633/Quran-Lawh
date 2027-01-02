@@ -11,6 +11,7 @@ import { ScrollColumn } from '../components/ScrollColumn'
 import { SurahIndex } from '../components/SurahIndex'
 import { ReciteBar } from '../components/ReciteBar'
 import { ShareImage } from '../components/ShareImage'
+import { AyahVideo } from '../components/AyahVideo'
 import { CLOSE_MS, Sheet, useClosing } from '../components/Sheet'
 import { TajweedGuide } from '../components/TajweedGuide'
 import { count, mistakesWord } from '../lib/arabic'
@@ -71,6 +72,7 @@ export function Reader({ page, highlight, review }: Props) {
   const [grading, setGrading] = useState(false)
   const [study, setStudy] = useState<{ index: number; tab: StudyTab } | null>(null)
   const [sharing, setSharing] = useState<number | null>(null)
+  const [filming, setFilming] = useState<number | null>(null)
   const [similar, setSimilar] = useState<SimilarData | null>(null)
   const [tajweed, setTajweed] = useState<TajweedData | null>(null)
   const [guide, setGuide] = useState(false)
@@ -95,6 +97,7 @@ export function Reader({ page, highlight, review }: Props) {
     setGrading(false)
     setStudy(null)
     setSharing(null)
+    setFilming(null)
     setReciting(false)
   }
 
@@ -523,6 +526,7 @@ export function Reader({ page, highlight, review }: Props) {
             onToast={showToast}
             onStudy={(tab) => setStudy({ index: selected, tab })}
             onImage={() => setSharing(selected)}
+            onVideo={() => setFilming(selected)}
             onWirdMark={() => {
               setWirdMark(selected, page)
               setSelected(null)
@@ -571,6 +575,7 @@ export function Reader({ page, highlight, review }: Props) {
       {playerOpen && <PlayerSheet onClose={() => setPlayerOpen(false)} />}
       {study && <AyahStudy index={study.index} tab={study.tab} onClose={() => setStudy(null)} />}
       {sharing !== null && <ShareImage index={sharing} onClose={() => setSharing(null)} />}
+      {filming !== null && <AyahVideo index={filming} onClose={() => setFilming(null)} />}
       {grading && <GradeSheet page={page} mistakes={marks.size} onClose={() => setGrading(false)} />}
       {guide && <TajweedGuide onClose={() => setGuide(false)} />}
       {toast && <div className="toast">{toast}</div>}
@@ -768,10 +773,11 @@ interface AyahActionsProps {
   onToast: (m: string) => void
   onStudy: (tab: StudyTab) => void
   onImage: () => void
+  onVideo: () => void
   onWirdMark: () => void
 }
 
-function AyahActions({ index, similar, onClose: closeNow, onToast, onStudy, onImage, onWirdMark }: AyahActionsProps) {
+function AyahActions({ index, similar, onClose: closeNow, onToast, onStudy, onImage, onVideo, onWirdMark }: AyahActionsProps) {
   const q = useQuran()
   const [closing, onClose] = useClosing(closeNow)
   const marks = useStore(bookmarks)
@@ -851,6 +857,10 @@ function AyahActions({ index, similar, onClose: closeNow, onToast, onStudy, onIm
         <button className="sheet-button" onClick={onImage}>
           <Icon name="image" />
           <span>صورة</span>
+        </button>
+        <button className="sheet-button" onClick={onVideo}>
+          <Icon name="video" />
+          <span>فيديو</span>
         </button>
         <button className="sheet-button" onClick={copy}>
           <Icon name="copy" />

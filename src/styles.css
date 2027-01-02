@@ -4202,3 +4202,33 @@ a.button {
   font-size: 12px;
   opacity: 0.8;
 }
+
+/* ---- complete books of hadith (screens/Hadith.tsx) ---- */
+.kitab-head {
+  margin: 0 4px 10px;
+  font-size: 13px;
+}
+
+.book-hadith {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.book-hadith .hadith-text {
+  font-size: 17px;
+  line-height: 2;
+  margin-top: 4px;
+}
+
+.book-hadith .hadith-num {
+  align-self: flex-start;
+  min-width: 36px;
+  width: auto;
+  padding: 0 10px;
+  border-radius: 14px;
+}
+
+.book-hadith .text-button {
+  align-self: flex-start;
+  margin-top: 2px;
+}

@@ -20,7 +20,7 @@ import { Today } from './screens/Today'
 import { Downloads } from './screens/Downloads'
 import { EditionList, EditionReader } from './screens/Editions'
 import { Playlist } from './screens/Playlist'
-import { HadithList, HadithPage } from './screens/Hadith'
+import { HadithBookScreen, HadithLibrary, HadithList, HadithPage, KitabScreen } from './screens/Hadith'
 import { Hifz } from './screens/Hifz'
 import { Home } from './screens/Home'
 import { Quiz } from './screens/Quiz'
@@ -189,7 +189,19 @@ export function App() {
   } else if (screen === 'playlist') {
     content = <Playlist />
   } else if (screen === 'hadith') {
-    content = arg ? <HadithPage n={Number(arg)} /> : <HadithList />
+    const kitab = route.path[2]
+    const h = route.params.get('h')
+    content = !arg ? (
+      <HadithLibrary />
+    ) : arg === 'nawawi' ? (
+      <HadithList />
+    ) : /^\d+$/.test(arg) ? (
+      <HadithPage n={Number(arg)} />
+    ) : kitab !== undefined ? (
+      <KitabScreen id={arg} n={Number(kitab)} highlight={h === null ? null : Number(h)} />
+    ) : (
+      <HadithBookScreen id={arg} />
+    )
   } else if (screen === 'quiz') {
     content = <Quiz />
   } else if (screen === 'wird') {

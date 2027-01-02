@@ -183,8 +183,8 @@ export function Today() {
           </button>
           <button className="card mini" onClick={() => navigate('hadith')}>
             <Icon name="quote" />
-            <span className="mini-title">الأحاديث</span>
-            <span className="mini-sub">من الأربعين النووية بشرحها</span>
+            <span className="mini-title">كتب الحديث</span>
+            <span className="mini-sub">البخاري ومسلم والأربعون النووية</span>
           </button>
           <button className="card mini" onClick={() => navigate('editions')}>
             <Icon name="book" />

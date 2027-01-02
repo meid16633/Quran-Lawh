@@ -122,6 +122,8 @@ export interface ReaderPrefs {
   tapHintSeen: boolean
   /** Size of the Quran text from the side slider: 1 is the whole printed page on screen, up to 2 for larger text. */
   scale: number
+  /** Pages one under the other, read by scrolling down, instead of turned sideways one at a time. */
+  scroll: boolean
 }
 
 export const readerPrefs = createStore<ReaderPrefs>('lawh:reader', {
@@ -133,6 +135,7 @@ export const readerPrefs = createStore<ReaderPrefs>('lawh:reader', {
   tajweedGuideSeen: false,
   tapHintSeen: false,
   scale: 1,
+  scroll: false,
 })
 
 export const settings = createStore<Settings>('lawh:settings', { theme: 'auto' })

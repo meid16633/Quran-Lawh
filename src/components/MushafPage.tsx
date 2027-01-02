@@ -45,6 +45,8 @@ interface Props {
   roomyFoot?: boolean
   /** A copy shown small (the way back to an earlier page): nothing on it can be touched. */
   mini?: boolean
+  /** Vertical scrolling: the page lies at this height in a column of pages, instead of beside the one being read. */
+  stacked?: { top: number; height: number; current: boolean }
 }
 
 export const MushafPage = memo(function MushafPage(p: Props) {
@@ -186,9 +188,18 @@ export const MushafPage = memo(function MushafPage(p: Props) {
 
   return (
     <section
-      className={'mushaf-page' + (p.offset === 0 && !p.mini ? ' current' : '') + (p.roomyFoot ? ' roomy-foot' : '')}
-      style={{ transform: `translateX(calc(${-p.offset} * (100% + var(--page-gap))))` }}
-      inert={p.offset !== 0 || p.mini}
+      className={
+        'mushaf-page' +
+        ((p.stacked ? p.stacked.current : p.offset === 0 && !p.mini) ? ' current' : '') +
+        (p.stacked ? ' stacked' : '') +
+        (p.roomyFoot ? ' roomy-foot' : '')
+      }
+      style={
+        p.stacked
+          ? { top: p.stacked.top, height: p.stacked.height }
+          : { transform: `translateX(calc(${-p.offset} * (100% + var(--page-gap))))` }
+      }
+      inert={p.stacked ? false : p.offset !== 0 || p.mini}
     >
       <header className="page-head">
         <span className="page-surah">
@@ -203,7 +214,7 @@ export const MushafPage = memo(function MushafPage(p: Props) {
             {q.surahs[q.surahOf(first)].name}
           </button>
         </span>
-        {p.offset === 0 && !p.mini ? <NextPrayer /> : <Icon name="tune" size={16} />}
+        {(p.stacked ? p.stacked.current : p.offset === 0 && !p.mini) ? <NextPrayer /> : <Icon name="tune" size={16} />}
         <span className="page-juz">
           الجزء {arabicDigits(q.juzOf(first))}
           <button

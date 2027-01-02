@@ -4166,3 +4166,26 @@ a.button {
   text-align: center;
   padding: 24px 0;
 }
+
+/* ---- vertical scrolling (readerPrefs.scroll): the pages one under the other ---- */
+.page-view.scroll-mode {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  -webkit-overflow-scrolling: touch;
+}
+
+.page-column {
+  position: relative;
+  width: 100%;
+}
+
+.mushaf-page.stacked {
+  bottom: auto;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.mushaf-page.stacked::after {
+  display: none;
+}

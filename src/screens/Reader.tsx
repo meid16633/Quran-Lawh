@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AyahStudy, type StudyTab } from '../components/AyahStudy'
 import { Icon } from '../components/Icon'
 import { MushafPage, type PageActions } from '../components/MushafPage'
@@ -128,7 +128,9 @@ export function Reader({ page, highlight, review }: Props) {
   }
 
   const mode = prefs.hifz
-  const scale = prefs.scale > 1 ? prefs.scale : 1
+  // Scrolling down through the pages: each page is the whole page as in page mode, one under the other.
+  const scrolling = prefs.scroll
+  const scale = prefs.scale > 1 && !scrolling ? prefs.scale : 1
   const playing = pstate.status !== 'idle' && pstate.pos && !pstate.pos.basmala ? pstate.pos.i : null
   const suffix = review ? '?review=1' : ''
 
@@ -148,7 +150,7 @@ export function Reader({ page, highlight, review }: Props) {
     setChrome(false)
     setSelected(null)
     returnTrail.set(trailTo === null || trailTo === p ? null : { page: trailTo, turns: 0 })
-    const count = flipSheets(page, p)
+    const count = scrolling ? 0 : flipSheets(page, p)
     if (count && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       swipe.flyTo(count)
       setFlight({ from: page, to: p, sheets: count })
@@ -197,6 +199,8 @@ export function Reader({ page, highlight, review }: Props) {
       if (indexOpen || toolsOpen) return
       if (e.key === 'ArrowLeft') goTo(page + 1)
       else if (e.key === 'ArrowRight') goTo(page - 1)
+      else return
+      if (scrolling) e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -365,15 +369,40 @@ export function Reader({ page, highlight, review }: Props) {
           (pen ? ' pen-mode' : '') +
           (mode !== 'off' ? ' below-bar' : '') +
           (tools ? ' above-tools' : '') +
-          (flying ? ' flying' : '')
+          (flying ? ' flying' : '') +
+          (scrolling ? ' scroll-mode' : '')
         }
-        onTouchStart={swipe.onTouchStart}
-        onTouchMove={swipe.onTouchMove}
-        onTouchEnd={swipe.onTouchEnd}
-        onTouchCancel={swipe.onTouchCancel}
-        onClickCapture={(e) => swipe.wasDragged() && e.stopPropagation()}
+        onTouchStart={scrolling ? undefined : swipe.onTouchStart}
+        onTouchMove={scrolling ? undefined : swipe.onTouchMove}
+        onTouchEnd={scrolling ? undefined : swipe.onTouchEnd}
+        onTouchCancel={scrolling ? undefined : swipe.onTouchCancel}
+        onClickCapture={(e) => !scrolling && swipe.wasDragged() && e.stopPropagation()}
         onClick={() => (selected !== null ? setSelected(null) : setChrome((c) => !c))}
       >
+        {scrolling ? (
+          <ScrollColumn
+            page={page}
+            count={q.pageCount}
+            onPage={(p) => {
+              setSelected(null)
+              goTo(p)
+            }}
+            render={(p, top, height) => (
+              <MushafPage
+                key={p}
+                page={p}
+                offset={0}
+                stacked={{ top, height, current: p === page }}
+                {...pageProps(p)}
+                selected={p === page ? selected : null}
+                playing={p === page ? playing : null}
+                revealed={p === page ? revealed : NONE}
+                marks={p === page ? marks : NONE}
+                actions={p === page ? actions : null}
+              />
+            )}
+          />
+        ) : (
         <div className="page-track" ref={trackRef}>
           {flying && (
             <>
@@ -408,6 +437,7 @@ export function Reader({ page, highlight, review }: Props) {
             />
           ))}
         </div>
+        )}
         {/* Behind the tools the page dims; a tap on it puts them away. */}
         <div
           className={'page-dim' + (chrome && selected === null && !tools ? ' on' : '')}
@@ -430,7 +460,7 @@ export function Reader({ page, highlight, review }: Props) {
         />
       )}
 
-      {chrome && !tools && selected === null && (
+      {chrome && !tools && selected === null && !scrolling && (
         <FontSlider value={scale} onChange={(v) => readerPrefs.set((p) => ({ ...p, scale: v }))} />
       )}
 
@@ -543,6 +573,73 @@ export function Reader({ page, highlight, review }: Props) {
       {grading && <GradeSheet page={page} mistakes={marks.size} onClose={() => setGrading(false)} />}
       {guide && <TajweedGuide onClose={() => setGuide(false)} />}
       {toast && <div className="toast">{toast}</div>}
+    </div>
+  )
+}
+
+interface ColumnProps {
+  page: number
+  count: number
+  /** The page in the middle of the screen changed by scrolling. */
+  onPage: (page: number) => void
+  render: (page: number, top: number, height: number) => ReactNode
+}
+
+/**
+ * The pages one under the other, scrolled through. Every page keeps the height of the screen, so it is laid out exactly
+ * as in page mode; only the pages on or near the screen are drawn.
+ */
+function ScrollColumn({ page, count, onPage, render }: ColumnProps) {
+  // The scrolling element is the page view around the column.
+  const column = useRef<HTMLDivElement>(null)
+  const view = { get current() { return column.current?.parentElement ?? null } }
+  const [height, setHeight] = useState(0)
+  const [top, setTop] = useState(0)
+  // The page reached by scrolling, so that the scroll position is not set again when the route follows it.
+  const scrolled = useRef(page)
+
+  useLayoutEffect(() => {
+    const el = view.current
+    if (!el) return
+    const measure = () => setHeight(el.clientHeight)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  // Opened on a page, or sent to one (the index, a search, the recitation): scroll to it.
+  useLayoutEffect(() => {
+    const el = view.current
+    if (!el || !height) return
+    if (scrolled.current === page && Math.abs(el.scrollTop - (page - 1) * height) < height) return
+    scrolled.current = page
+    el.scrollTop = (page - 1) * height
+    setTop(el.scrollTop)
+  }, [page, height])
+
+  useEffect(() => {
+    const el = view.current
+    if (!el || !height) return
+    const onScroll = () => {
+      setTop(el.scrollTop)
+      const at = Math.min(count, Math.max(1, Math.floor((el.scrollTop + height / 2) / height) + 1))
+      if (at !== scrolled.current) {
+        scrolled.current = at
+        onPage(at)
+      }
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  })
+
+  const from = height ? Math.max(1, Math.floor(top / height)) : page
+  const to = height ? Math.min(count, Math.ceil((top + height) / height) + 1) : page
+  const shown: number[] = []
+  for (let p = from; p <= to; p++) shown.push(p)
+  return (
+    <div className="page-column" ref={column} style={{ height: height * count }}>
+      {height > 0 && shown.map((p) => render(p, (p - 1) * height, height))}
     </div>
   )
 }

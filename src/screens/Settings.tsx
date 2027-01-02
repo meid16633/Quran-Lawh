@@ -56,6 +56,23 @@ export function SettingsScreen() {
           </div>
         </section>
 
+        <section className="card settings-section">
+          <h2>طريقة القراءة</h2>
+          <div className="segmented" role="radiogroup" aria-label="طريقة القراءة">
+            <button role="radio" aria-checked={!prefs.scroll} onClick={() => readerPrefs.set((p) => ({ ...p, scroll: false }))}>
+              تقليب الصفحات
+            </button>
+            <button role="radio" aria-checked={prefs.scroll} onClick={() => readerPrefs.set((p) => ({ ...p, scroll: true }))}>
+              تمرير لأسفل
+            </button>
+          </div>
+          <p className="muted">
+            {prefs.scroll
+              ? 'الصفحات تحت بعضها، تنتقل بينها بالسحب لأعلى، وكل صفحة كاملة بسطورها كما هي.'
+              : 'صفحة كاملة على الشاشة، وتقلّب بالسحب يمينًا ويسارًا كالمصحف المطبوع.'}
+          </p>
+        </section>
+
         {q.hasLines && (
           <section className="card settings-section">
             <h2>صفحة المصحف</h2>
